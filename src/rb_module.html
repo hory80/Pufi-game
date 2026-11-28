@@ -37,6 +37,16 @@
 @keyframes rbStarIn{to{transform:scale(1)}}
 .rb-pGain{font-size:clamp(1.8rem,5vh,2.6rem);font-weight:900;color:#7A5A00;opacity:0;animation:rbGainA .9s forwards}
 @keyframes rbGainA{0%{opacity:0;transform:translateY(20px) scale(.6)}40%{opacity:1;transform:none scale(1.15)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.rb-who{flex:0 0 auto;font-size:clamp(2rem,6vh,2.8rem);background:#fff;border:3px solid #FFD23F;border-radius:50%;width:clamp(52px,8.5vh,72px);height:clamp(52px,8.5vh,72px);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 0 #E8C34A}
+.rb-who.rbJoy{animation:rbJoyA .8s}
+.rb-chr{transform-box:fill-box;transform-origin:bottom center;animation:rbSw 2.4s ease-in-out infinite}
+.rb-chr.happy{animation:rbChrJ .5s ease-in-out infinite alternate}@keyframes rbChrJ{to{transform:translateY(-14px) scale(1.15)}}
+.rb-pWho{display:flex;align-items:center;gap:8px;animation:rbRev .6s cubic-bezier(.3,1.6,.5,1)}
+.rb-pWho span{font-size:clamp(2.6rem,8vh,4rem)}
+.rb-pWho b{background:#fff;border-radius:18px;padding:8px 14px;font-size:clamp(1.1rem,3vh,1.5rem);box-shadow:0 4px 0 #E8C34A;border:3px solid #FFD23F}
+.rb-spic{font-size:clamp(2.2rem,min(10vh,14vw),5.5rem);letter-spacing:4px;white-space:nowrap;animation:rbStBob 1.6s ease-in-out infinite;text-align:center}
+.rb-story .rb-bubble{font-size:clamp(1.05rem,2.6vh,1.35rem);line-height:1.35;cursor:pointer}
+.rb-sbtn{font-size:1.5rem;padding:6px 12px}
 .rb-hubw{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%}
 .rb-hubbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rb-hubbar .rb-bubble{flex:1 1 220px}
@@ -392,12 +402,23 @@ let gen=0;
 function setTop(showAll){ $('back').textContent=X().back; $('all').hidden=!showAll; $('all').textContent=data.all?X().allOn:X().allOff; pill(); }
 function frame(task,dotsN){
   main.innerHTML='';
-  const head=el('div','rb-head'); const face=el('div','rb-face',roboSVG()); const bub=el('div','rb-bubble'); bub.textContent=task||'';
+  curWho=null; const head=el('div','rb-head'); const face=el('div','rb-face',roboSVG()); const bub=el('div','rb-bubble'); bub.textContent=task||'';
   const dots=el('div','rb-dots'); for(let i=0;i<(dotsN||0);i++) dots.appendChild(el('span'));
   head.append(face,bub,dots); const stage=el('div','rb-stage'); const ctrl=el('div','rb-ctrl');
   main.append(head,stage,ctrl);
   return {head,face,bub,dots,stage,ctrl,set:t=>{ bub.textContent=t; }, dot:n=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<n))};
 }
+let curWho=null;
+const ST=()=>window.__rbStory?window.__rbStory():null;
+function mission(F,kind,li,then){ const S=ST(), m=S&&S[kind]&&S[kind][li]; curWho=null; if(!m){ then&&then(); return; } curWho=m[0];
+  const chip=el('button','rb-who',m[0]); F.face.after(chip); chip.onclick=()=>{ react(chip,'rbJoy',800); F.set(m[0]+' '+m[1]); sp(m[1]); };
+  const orig=F.bub.textContent, txt=m[0]+' '+m[1], g=gen; F.set(txt); react(chip,'rbJoy',800);
+  sp(m[1]).then(()=>{ if(g!==gen) return; if(F.bub.textContent===txt) F.set(orig); then&&then(); }); }
+function storyCard(pic,text,after){ const S=ST(); const ov=el('div','rb-box rb-story'); ov.innerHTML=`<div class="rb-boxIn"><div class="rb-spic">${pic}</div><div class="rb-bubble" style="flex:0 0 auto">${text}</div><div class="rb-ctrl"></div></div>`;
+  root.appendChild(ov); sp(text); ov.querySelector('.rb-bubble').onclick=()=>sp(text);
+  ov.querySelector('.rb-ctrl').append(btn('▶ '+((S&&S.go)||'OK'),'go',()=>{ stopAll(); ov.remove(); after&&after(); })); }
+const ZPIC={prog:'🌪️🌼🔋🤖',circ:'🏚️💡🐱🔌',mech:'⚓⚙️⛵🏗️',sens:'👀👂🌡️🤖',col:'🌈🎨🖌️🤖'};
+function zoneStory(z,go){ const S=ST(); data.storyZ=data.storyZ||{}; if(!S||!S.zones[z]||data.storyZ[z]){ go(); return; } data.storyZ[z]=1; save(); storyCard(ZPIC[z],S.zones[z],go); }
 function finish(key,s,txt,onNext){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} 
   const gain=Math.max(0,s-(data.prog[key]||0)); const bx0=boxesFor(); data.bolts=(data.bolts||0)+gain;
   data.prog[key]=Math.max(data.prog[key]||0,s); save(); showGain(gain,boxesFor()>bx0||boxesFor()>0);
@@ -405,11 +426,11 @@ function finish(key,s,txt,onNext){ try{ window.__lvDone&&window.__lvDone(1); }ca
   $('ovNext').textContent=X().next; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toZone;
   $('ovNext').hidden=!onNext; curNext=onNext; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){}
   party(s,gain);
-  sp(X().done(s)); if(gain&&boxesFor()>bx0) timers.push(setTimeout(()=>{ if(!$('ov').hidden) sp(N_().boxReady); },2200));
+  const S_=ST(); sp((curWho&&S_?S_.thanks+' ':'')+X().done(s)); if(gain&&boxesFor()>bx0) timers.push(setTimeout(()=>{ if(!$('ov').hidden) sp(N_().boxReady); },2200));
 }
 function party(s,gain){ const old=document.querySelector('.rb-party'); if(old) old.remove(); const d=el('div','rb-party');
-  d.innerHTML=`<div class="rb-pIn"><div class="rb-pRobo">${roboSVG(null,'dance')}</div><div class="rb-pStars">${[0,1,2].map(i=>`<span class="${i<s?'on':''}" style="animation-delay:${.25+i*.32}s">★</span>`).join('')}</div>${gain?`<div class="rb-pGain" style="animation-delay:${.35+s*.32}s">+${gain} 🔩</div>`:''}</div>`;
-  root.appendChild(d); for(let i=0;i<s;i++) timers.push(setTimeout(()=>snd([660,880,1175][i],.22,'triangle',.12),250+i*320));
+  d.innerHTML=`<div class="rb-pIn">${curWho&&ST()?`<div class="rb-pWho"><span>${curWho}</span><b>${ST().thanks}</b></div>`:''}<div class="rb-pRobo">${roboSVG(null,'dance')}</div><div class="rb-pStars">${[0,1,2].map(i=>`<span class="${i<s?'on':''}" style="animation-delay:${.25+i*.32}s">★</span>`).join('')}</div>${gain?`<div class="rb-pGain" style="animation-delay:${.35+s*.32}s">+${gain} 🔩</div>`:''}</div>`;
+  root.appendChild(d); main.querySelectorAll('.rb-chr').forEach(c=>c.classList.add('happy')); for(let i=0;i<s;i++) timers.push(setTimeout(()=>snd([660,880,1175][i],.22,'triangle',.12),250+i*320));
   if(gain) timers.push(setTimeout(()=>snd(1400,.12,'square',.05),350+s*320));
   const end=()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),400); }; setTimeout(end,2300); }
 function showGain(n,gift){ let g=document.getElementById('rb-ovG'); if(!g){ g=el('div','rb-ovG'); g.id='rb-ovG'; $('ovT').after(g); } g.innerHTML=''; if(n) g.append(el('div','rb-gain','+'+n+' 🔩'));
@@ -460,13 +481,14 @@ function progLevel(li){
   const F=frame(L.loop&&L.max?X().loopIntro:P.st.size?X().starIntro:X().progIntro);
   const W=P.cols*100, H=P.rows*100;
   let s=`<svg viewBox="-16 -16 ${W+32} ${H+32}" preserveAspectRatio="xMidYMid meet"><rect x="-16" y="-10" width="${W+32}" height="${H+28}" rx="26" fill="#8A5A2B"/><rect x="-16" y="-16" width="${W+32}" height="${H+28}" rx="26" fill="#C98A4E"/><rect x="-6" y="-6" width="${W+12}" height="${H+12}" rx="18" fill="#7CC46A"/>`;
-  const FL=['🌼','🌷','🍀','🌸','🌱'];
+  const FL=['🌼','🌷','🍀','🌸','🌱']; const PW=ST()&&ST().prog[li];
   P.grid.forEach((row,r)=>row.forEach((t,c)=>{ const x=c*100,y=r*100;
     s+=`<rect x="${x+3}" y="${y+3}" width="94" height="94" rx="14" fill="${t==='~'?'#6EC1FF':((r+c)%2?'#D9F3CF':'#C7ECBA')}"/>`;
     if(t==='.'&&!P.st.has(r+','+c)&&!(P.start.r===r&&P.start.c===c)&&(r*7+c*5+li)%4===0) s+=`<text x="${x+(r%2?22:78)}" y="${y+(c%2?30:88)}" font-size="20" text-anchor="middle" opacity=".85">${FL[(r+c+li)%FL.length]}</text>`;
     if(t==='~') s+=`<text x="${x+50}" y="${y+64}" font-size="40" text-anchor="middle">🌊</text>`;
     if(t==='#') s+=`<text x="${x+50}" y="${y+70}" font-size="62" text-anchor="middle">🪨</text>`;
     if(t==='B') s+=`<g transform="translate(${x+50} ${y+50})"><circle r="40" fill="#FFF3A6" opacity=".7" class="rb-goal"/><text y="22" font-size="58" text-anchor="middle">🔋</text></g>`;
+    if(t==='B'&&PW) s+=`<text class="rb-chr" x="${x+84}" y="${y+30}" font-size="34" text-anchor="middle">${PW[0]}</text>`;
     if(P.st.has(r+','+c)) s+=`<text class="rb-star" data-k="${r},${c}" x="${x+50}" y="${y+68}" font-size="50" text-anchor="middle">⭐</text>`;
   }));
   s+=`<g id="rb-plan"></g><g id="rb-foot"></g><g id="rb-pb" style="transition:transform .38s ease-in-out"><ellipse cx="0" cy="62" rx="44" ry="10" fill="#000" opacity=".15"/><g class="rb-fc">${robo()}</g><text id="rb-fx" x="0" y="-80" font-size="40" text-anchor="middle"></text></g></svg>`;
@@ -499,7 +521,7 @@ function progLevel(li){
   const row1=el('div','rb-ctrl'); row1.append(pal,strip); const row2=el('div','rb-ctrl'); row2.append(clrB,hintB,runB);
   F.ctrl.style.flexDirection='column'; F.ctrl.append(row1,row2);
   F.bub.onclick=()=>sp(F.bub.textContent); F.face.onclick=F.bub.onclick;
-  spW(F.bub.textContent,10);
+  mission(F,'prog',li,()=>sp(F.bub.textContent));
   function resetStars(){ svg.querySelectorAll('.rb-star').forEach(t=>t.style.display=''); }
   async function fail(bi,kind,pos,dr,dc){
     errs++; boing(); drawStrip(-1,bi);
@@ -1085,7 +1107,7 @@ function circLevel(li){
     let s=`<svg viewBox="${bx0} ${by0} ${bx1-bx0} ${by1-by0}"><rect x="${bx0+4}" y="${by0+4}" width="${bx1-bx0-8}" height="${by1-by0-8}" rx="26" fill="#2F7D5B"/><rect x="${bx0+14}" y="${by0+14}" width="${bx1-bx0-28}" height="${by1-by0-28}" rx="20" fill="#3B9B6F"/>`;
     for(let i=0;i<18;i++) for(let j=0;j<11;j++){ const x=8+i*52, y=24+j*52; if(x>bx0+20&&x<bx1-20&&y>by0+20&&y<by1-20) s+=`<circle cx="${x}" cy="${y}" r="2.5" fill="rgba(255,255,255,.18)"/>`; }
     if(L.sun){ const on=sw.__sun; s+=`<g id="rb-sky" style="cursor:pointer"><circle cx="120" cy="96" r="70" fill="${on?'rgba(255,230,90,.25)':'rgba(255,255,255,.06)'}" class="${on?'rb-goal':''}"/><text x="120" y="122" font-size="78" text-anchor="middle">${on?'☀️':'🌥️'}</text>${on?[0,1,2].map(i=>`<line class="rb-beam" x1="${170+i*12}" y1="${130+i*10}" x2="${222+i*8}" y2="${210+i*14}" stroke="#FFE45C" stroke-width="5" stroke-dasharray="8 10" stroke-linecap="round"/>`).join(''):''}</g>`; }
-    if(L.st){ const c=L.chk||{}; const lit=okNow||(done&&((c.mat||c.press||c.seq)?true:checkGoal(E).on)); s+=`<text x="${bx1-60}" y="${by0+80}" font-size="58" text-anchor="middle">${lit?L.st[1]:L.st[0]}</text>`; }
+    if(L.st){ const c=L.chk||{}; const lit=okNow||(done&&((c.mat||c.press||c.seq)?true:checkGoal(E).on)); s+=`<text x="${bx1-60}" y="${by0+80}" font-size="58" text-anchor="middle">${lit?L.st[1]:L.st[0]}</text>`; const CW=ST()&&ST().circ[li]; if(CW) s+=`<text class="rb-chr${lit?' happy':''}" x="${bx1-135}" y="${by0+82}" font-size="50" text-anchor="middle">${CW[0]}</text>`; }
     const wpath=(p,q)=>{ const mx=(p[0]+q[0])/2, my=Math.max(p[1],q[1])+50; return `M${p[0]} ${p[1]} Q${mx} ${my} ${q[0]} ${q[1]}`; };
     wires.forEach((w,i)=>{ const d=wpath(T[w[0]],T[w[1]]); const act=!E.short&&wireActive(E,i); const fx=i<nFx;
       s+=`<g opacity="${act||fx||selW===i?1:.55}"><path d="${d}" stroke="${selW===i?'#FF5D7A':'#1C2A40'}" stroke-width="${selW===i?17:13}" fill="none" stroke-linecap="round"/><path class="rb-wire" data-i="${i}" d="${d}" stroke="${act||E.short?COLS2[i%6]:fx?'#C9D3E0':'#9AA5B8'}" stroke-width="8" fill="none" stroke-linecap="round" style="cursor:${fx?'default':'pointer'}"/></g>`;
@@ -1197,7 +1219,7 @@ function circLevel(li){
   render();
   if(L.chk&&L.chk.mat) matTray();
   else F.ctrl.append(btn(X().hint,'',hint),btn(X().clear,'',()=>{ selW=null; wires=(L.fx||[]).map(w=>w.slice()); said={}; after(); }));
-  sp(G()+(L.o===0?' '+X().circIntro:''));
+  mission(F,'circ',li,()=>sp(G()+(L.o===0?' '+X().circIntro:'')));
 }
 
 /* ================= 4. SENZORI ================= */
@@ -1757,7 +1779,7 @@ function home(){
   bolt.insertAdjacentHTML('beforeend',`<span class="rb-bbar"><i style="width:${Math.round(pr*100)}%"></i></span><span>🎁</span>`);
   bar.append(bub,bolt); if(boxesFor()>0){ const g=btn('🎁 '+N_().openBox,'go rb-gift',()=>openBox(()=>home())); bar.append(g); }
   const map=el('div','rb-map'); wrap.append(bar,map);
-  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(window.__gate&&window.__gate('rb',mis.z)) return; blip(); hubMode=true; mis.run(); hubMode=true; });
+  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(window.__gate&&window.__gate('rb',mis.z)) return; blip(); zoneStory(mis.z,()=>{ hubMode=true; mis.run(); hubMode=true; }); });
   if(mis) play.style.setProperty('--zc',ZCOL[mis.z]); else play.hidden=true;
   wrap.append(play); main.appendChild(wrap);
   const draw=()=>{ const r=map.getBoundingClientRect(); const port=r.height>r.width*1.05; const H=hubSVG(port); let s=H.svg;
@@ -1767,10 +1789,12 @@ function home(){
     if(mis) s+=`<text class="rb-arrow" x="${rp[0]}" y="${rp[1]-74}" font-size="40" text-anchor="middle">⬇️</text>`;
     map.innerHTML=s+'</svg>'; const svg=map.firstChild;
     svg.querySelectorAll('.rb-st').forEach(g=>g.onclick=()=>{ const z=g.dataset.z; blip(); react(g,'pop',500); hubMode=false;
-      if(z==='grid'){ window.openGrid(()=>home()); sp(window.__gridSay()); return; } ({prog:zoneProg,mech:zoneMech,circ:zoneCirc,sens:zoneSens,col:zoneCol,gar:garage})[z](); if(view!=='home') sp(z==='gar'?N_().garIntro:X().zoneSay[z]); });
+      if(z==='grid'){ window.openGrid(()=>home()); sp(window.__gridSay()); return; } const open=()=>{ ({prog:zoneProg,mech:zoneMech,circ:zoneCirc,sens:zoneSens,col:zoneCol,gar:garage})[z](); if(view!=='home') sp(z==='gar'?N_().garIntro:X().zoneSay[z]); }; if(z==='gar') open(); else zoneStory(z,open); });
     const rb=svg.querySelector('.rb-hubRobo'); rb.style.cursor='pointer'; rb.onclick=()=>{ react(rb,'happy'); robo2(); sp(bub.textContent); };
     svg.onpointermove=e=>{ const look=rb.querySelector('.rb-look'); if(!look) return; const q=pt(svg,e); const dx=Math.max(-1,Math.min(1,(q.x-rx)/300)), dy=Math.max(-1,Math.min(1,(q.y-ry)/300)); look.style.transform=`translate(${dx*5}px,${dy*3}px)`; }; };
   draw(); const ro=new ResizeObserver(()=>{ if(view==='home'&&map.isConnected) draw(); else ro.disconnect(); }); ro.observe(map);
+  const S=ST(); if(S){ const sb=btn('📖','rb-sbtn',()=>storyCard('🌪️🏝️🔋💡🤖',S.intro,()=>home())); sb.title=S.story; bar.prepend(sb); }
+  if(S&&!data.storyI){ data.storyI=1; data.hello=true; save(); storyCard('🌪️🏝️🔋💡🤖',S.intro,()=>sp(bub.textContent)); return; }
   if(!data.hello){ data.hello=true; save(); sp(X().hello); } else sp(bub.textContent);
 }
 /* --- cutia surpriză --- */

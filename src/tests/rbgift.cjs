@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{ const b=await chromium.launch(); const ph=process.argv[2]==='ph'; const p=await b.newPage({viewport:ph?{width:390,height:844}:{width:1180,height:820}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{ window.__said=[]; window.__nativeSay=t=>{ window.__said.push(t); return new Promise(r=>setTimeout(()=>r(true),20)); }; });
-await p.goto('file://'+__dirname+'/index.html'); await p.waitForTimeout(700); const SC=process.env.SC, S=async n=>{ await p.evaluate(()=>document.querySelectorAll('.confetti').forEach(c=>c.remove())); await p.screenshot({path:SC+'/'+n+(ph?'p':'')+'.png'}); };
+await p.addInitScript(()=>{ try{ if(!localStorage.getItem('rb_data')) localStorage.setItem('rb_data',JSON.stringify({storyI:1,hello:true,storyZ:{prog:1,circ:1,mech:1,sens:1,col:1}})); }catch(e){} }); await p.goto('file://'+__dirname+'/index.html'); await p.waitForTimeout(700); const SC=process.env.SC, S=async n=>{ await p.evaluate(()=>document.querySelectorAll('.confetti').forEach(c=>c.remove())); await p.screenshot({path:SC+'/'+n+(ph?'p':'')+'.png'}); };
 const L=process.argv[3]||'ro'; await p.evaluate(L=>{ started=true; window.__switchLang(L); window.openRobo(); },L); await p.waitForTimeout(800); await S('g0');
 await p.click('.rb-play',{force:true}); await p.waitForTimeout(800); await S('g1');
 const arrows=await p.evaluate(()=>[...document.querySelectorAll('#rb-main button')].map(b=>b.textContent.trim()).join('|')); console.log('buttons',arrows);

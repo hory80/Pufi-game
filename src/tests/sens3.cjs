@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1180,height:820}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+__dirname+'/index.html'); await p.waitForTimeout(900);
+await p.addInitScript(()=>{ try{ if(!localStorage.getItem('rb_data')) localStorage.setItem('rb_data',JSON.stringify({storyI:1,hello:true,storyZ:{prog:1,circ:1,mech:1,sens:1,col:1}})); }catch(e){} }); await p.goto('file://'+__dirname+'/index.html'); await p.waitForTimeout(900);
 const sens=['light','line','touch','sonar','thermo','sort'];
 const openLv=async(L,si,li)=>{ await p.evaluate(l=>window.__switchLang(l),L); await p.evaluate(()=>{ started=true; window.openRobo(); }); await p.waitForTimeout(80);
   await p.evaluate(()=>document.querySelector('.rb-st[data-z="sens"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))); await p.waitForTimeout(80);

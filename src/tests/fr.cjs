@@ -2,7 +2,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const p=await b.newPage({viewport:{width:1180,height:820}}); p.setDefaultTimeout(8000);
 p.on('pageerror',e=>console.log('ERR',e.message));
 const L=process.argv[2]||'fr';
-await p.goto('file://'+__dirname+'/index.html'); await p.evaluate(L=>{ localStorage.setItem('limba',L); },L); await p.reload(); await p.waitForTimeout(500);
+await p.addInitScript(()=>{ try{ if(!localStorage.getItem('rb_data')) localStorage.setItem('rb_data',JSON.stringify({storyI:1,hello:true,storyZ:{prog:1,circ:1,mech:1,sens:1,col:1}})); }catch(e){} }); await p.goto('file://'+__dirname+'/index.html'); await p.evaluate(L=>{ localStorage.setItem('limba',L); },L); await p.reload(); await p.waitForTimeout(500);
 const shot=async n=>{ await p.waitForTimeout(450); await p.screenshot({path:`${__dirname}/../${L}-${n}.png`}); };
 await shot('home');
 await p.evaluate(()=>document.querySelector('#hm-langs button').click()); await shot('picker'); await p.evaluate(()=>document.querySelector('.hm-par').remove());
