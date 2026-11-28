@@ -9180,48 +9180,161 @@ const DOTPIC={
  rocket10:{p:null,nm:'rocket'}
 };
 DOTPIC.rocket10=Object.assign({},DOTPIC.rocket,{nm:'rocket'});
-const DOTL=[{pics:['house','crown','fish'],a:1,s:1},{pics:['star','heart','rocket'],a:1,s:1},{pics:['tree','heart15','apple15'],a:1,s:1},{pics:['sun','heart20','apple20'],a:1,s:1},
- {pics:['star10','heart10','rocket10'],a:2,s:2},{pics:['rocket10','star10','heart10'],a:5,s:5},{pics:['heart10','rocket10','star10'],a:10,s:10},{pics:['apple20','sun','heart20'],a:20,s:-1}];
-function gDot(li){ const L=DOTL[li]; let ti=0, errs=0, busy=false, pic, nums, got, idle=0, wrongRow=0, pts; const F=frame('',3); const myGen=gen; const pics=shuf(L.pics);
-  const say0=()=>L.s<0?DX().back:L.s>1?DX().step(L.s):DX().intro;
-  function show(){ busy=false; got=0; wrongRow=0; idle=0; pic=DOTPIC[pics[ti]]; pts=pic.p; nums=pts.map((_,i)=>L.a+L.s*i);
+/* --- texte pentru cele 50 de niveluri + desenele noi --- */
+const HUADV={2:'kettesével',3:'hármasával',4:'négyesével',5:'ötösével',10:'tízesével'};
+const huTol=n=>{ const d=n%10, t=Math.floor(n%100/10); const f=d?{1:1,2:1,3:0,4:1,5:1,6:0,7:1,8:0,9:1}[d]:n%100===0?0:{1:1,2:0,3:0,4:1,5:1,6:0,7:1,8:0,9:1}[t]; return n+(f?'-től':'-tól'); };
+const DOTX2={
+ro:{r:(a,b)=>`De la ${a} la ${b}`,k:(s,b)=>`Din ${s} în ${s}, până la ${b}`,bk:(a,b)=>`Înapoi, de la ${a} la ${b}`,bks:(s,a)=>`Înapoi din ${s} în ${s}, de la ${a}`,rS:(a,b)=>`Unește punctele în ordine, de la ${a} la ${b}!`,backS:(a,b)=>`Numără înapoi, de la ${a} la ${b}!`,bstep:s=>`Numără înapoi din ${s} în ${s}!`,trap:'Atenție! Unele numere sunt capcane. Sari peste ele!',
+ nm:{cat:'O pisică!',boat:'O barcă cu pânze!',kite:'Un zmeu!',butterfly:'Un fluture!',mushroom:'O ciupercă!',bell:'Un clopoțel!',icecream:'O înghețată!',moon:'O lună!',car:'O mașină!',umbrella:'O umbrelă!',flower:'O floare!',castle:'Un castel!',whale:'O balenă!',dino:'Un dinozaur!',gift:'Un cadou!',gem:'Un diamant!'}},
+de:{r:(a,b)=>`Von ${a} bis ${b}`,k:(s,b)=>`In ${s}er-Schritten bis ${b}`,bk:(a,b)=>`Rückwärts von ${a} bis ${b}`,bks:(s,a)=>`Rückwärts in ${s}er-Schritten ab ${a}`,rS:(a,b)=>`Verbinde die Punkte der Reihe nach, von ${a} bis ${b}!`,backS:(a,b)=>`Zähle rückwärts von ${a} bis ${b}!`,bstep:s=>`Zähle rückwärts in ${s}er-Schritten!`,trap:'Achtung! Manche Zahlen sind Fallen. Lass sie aus!',
+ nm:{cat:'Eine Katze!',boat:'Ein Segelboot!',kite:'Ein Drachen!',butterfly:'Ein Schmetterling!',mushroom:'Ein Pilz!',bell:'Eine Glocke!',icecream:'Ein Eis!',moon:'Ein Mond!',car:'Ein Auto!',umbrella:'Ein Regenschirm!',flower:'Eine Blume!',castle:'Eine Burg!',whale:'Ein Wal!',dino:'Ein Dinosaurier!',gift:'Ein Geschenk!',gem:'Ein Diamant!'}},
+en:{r:(a,b)=>`From ${a} to ${b}`,k:(s,b)=>`Count by ${s}s to ${b}`,bk:(a,b)=>`Backwards from ${a} to ${b}`,bks:(s,a)=>`Backwards by ${s}s from ${a}`,rS:(a,b)=>`Join the dots in order, from ${a} to ${b}!`,backS:(a,b)=>`Count backwards from ${a} to ${b}!`,bstep:s=>`Count backwards by ${s}s!`,trap:'Careful! Some numbers are traps. Skip them!',
+ nm:{cat:'A cat!',boat:'A sailboat!',kite:'A kite!',butterfly:'A butterfly!',mushroom:'A mushroom!',bell:'A bell!',icecream:'An ice cream!',moon:'A moon!',car:'A car!',umbrella:'An umbrella!',flower:'A flower!',castle:'A castle!',whale:'A whale!',dino:'A dinosaur!',gift:'A present!',gem:'A diamond!'}},
+fr:{r:(a,b)=>`De ${a} à ${b}`,k:(s,b)=>`De ${s} en ${s} jusqu’à ${b}`,bk:(a,b)=>`À rebours, de ${a} à ${b}`,bks:(s,a)=>`À rebours de ${s} en ${s}, depuis ${a}`,rS:(a,b)=>`Relie les points dans l’ordre, de ${a} à ${b} !`,backS:(a,b)=>`Compte à rebours de ${a} à ${b} !`,bstep:s=>`Compte à rebours de ${s} en ${s} !`,trap:'Attention ! Certains nombres sont des pièges. Saute-les !',
+ nm:{cat:'Un chat !',boat:'Un voilier !',kite:'Un cerf-volant !',butterfly:'Un papillon !',mushroom:'Un champignon !',bell:'Une cloche !',icecream:'Une glace !',moon:'Une lune !',car:'Une voiture !',umbrella:'Un parapluie !',flower:'Une fleur !',castle:'Un château !',whale:'Une baleine !',dino:'Un dinosaure !',gift:'Un cadeau !',gem:'Un diamant !'}},
+es:{r:(a,b)=>`Del ${a} al ${b}`,k:(s,b)=>`De ${s} en ${s} hasta el ${b}`,bk:(a,b)=>`Hacia atrás, del ${a} al ${b}`,bks:(s,a)=>`Hacia atrás de ${s} en ${s}, desde el ${a}`,rS:(a,b)=>`¡Une los puntos en orden, del ${a} al ${b}!`,backS:(a,b)=>`¡Cuenta hacia atrás del ${a} al ${b}!`,bstep:s=>`¡Cuenta hacia atrás de ${s} en ${s}!`,trap:'¡Cuidado! Algunos números son trampas. ¡Sáltalos!',
+ nm:{cat:'¡Un gato!',boat:'¡Un velero!',kite:'¡Una cometa!',butterfly:'¡Una mariposa!',mushroom:'¡Una seta!',bell:'¡Una campana!',icecream:'¡Un helado!',moon:'¡Una luna!',car:'¡Un coche!',umbrella:'¡Un paraguas!',flower:'¡Una flor!',castle:'¡Un castillo!',whale:'¡Una ballena!',dino:'¡Un dinosaurio!',gift:'¡Un regalo!',gem:'¡Un diamante!'}},
+it:{r:(a,b)=>`Da ${a} a ${b}`,k:(s,b)=>`Di ${s} in ${s} fino a ${b}`,bk:(a,b)=>`All’indietro, da ${a} a ${b}`,bks:(s,a)=>`All’indietro di ${s} in ${s}, da ${a}`,rS:(a,b)=>`Unisci i puntini in ordine, da ${a} a ${b}!`,backS:(a,b)=>`Conta all’indietro da ${a} a ${b}!`,bstep:s=>`Conta all’indietro di ${s} in ${s}!`,trap:'Attenzione! Alcuni numeri sono trappole. Saltali!',
+ nm:{cat:'Un gatto!',boat:'Una barca a vela!',kite:'Un aquilone!',butterfly:'Una farfalla!',mushroom:'Un fungo!',bell:'Una campana!',icecream:'Un gelato!',moon:'Una luna!',car:'Una macchina!',umbrella:'Un ombrello!',flower:'Un fiore!',castle:'Un castello!',whale:'Una balena!',dino:'Un dinosauro!',gift:'Un regalo!',gem:'Un diamante!'}},
+pt:{r:(a,b)=>`De ${a} a ${b}`,k:(s,b)=>`De ${s} em ${s} até ${b}`,bk:(a,b)=>`De trás para a frente, de ${a} a ${b}`,bks:(s,a)=>`De trás para a frente de ${s} em ${s}, a partir de ${a}`,rS:(a,b)=>`Ligue os pontos em ordem, de ${a} a ${b}!`,backS:(a,b)=>`Conte de trás para a frente, de ${a} a ${b}!`,bstep:s=>`Conte de trás para a frente de ${s} em ${s}!`,trap:'Atenção! Alguns números são armadilhas. Pule esses números!',
+ nm:{cat:'Um gato!',boat:'Um barco a vela!',kite:'Uma pipa!',butterfly:'Uma borboleta!',mushroom:'Um cogumelo!',bell:'Um sino!',icecream:'Um sorvete!',moon:'Uma lua!',car:'Um carro!',umbrella:'Um guarda-chuva!',flower:'Uma flor!',castle:'Um castelo!',whale:'Uma baleia!',dino:'Um dinossauro!',gift:'Um presente!',gem:'Um diamante!'}},
+nl:{r:(a,b)=>`Van ${a} tot ${b}`,k:(s,b)=>`Met sprongen van ${s} tot ${b}`,bk:(a,b)=>`Terug van ${a} tot ${b}`,bks:(s,a)=>`Terug met sprongen van ${s}, vanaf ${a}`,rS:(a,b)=>`Verbind de stippen op volgorde, van ${a} tot ${b}!`,backS:(a,b)=>`Tel terug van ${a} tot ${b}!`,bstep:s=>`Tel terug met sprongen van ${s}!`,trap:'Let op! Sommige getallen zijn valkuilen. Sla ze over!',
+ nm:{cat:'Een kat!',boat:'Een zeilboot!',kite:'Een vlieger!',butterfly:'Een vlinder!',mushroom:'Een paddenstoel!',bell:'Een bel!',icecream:'Een ijsje!',moon:'Een maan!',car:'Een auto!',umbrella:'Een paraplu!',flower:'Een bloem!',castle:'Een kasteel!',whale:'Een walvis!',dino:'Een dinosaurus!',gift:'Een cadeau!',gem:'Een diamant!'}},
+pl:{r:(a,b)=>`Od ${a} do ${b}`,k:(s,b)=>`Co ${s} do ${b}`,bk:(a,b)=>`Wstecz, od ${a} do ${b}`,bks:(s,a)=>`Wstecz co ${s}, od ${a}`,rS:(a,b)=>`Połącz kropki po kolei, od ${a} do ${b}!`,backS:(a,b)=>`Licz wstecz od ${a} do ${b}!`,bstep:s=>`Licz wstecz co ${s}!`,trap:'Uwaga! Niektóre liczby to pułapki. Pomiń je!',
+ nm:{cat:'Kotek!',boat:'Żaglówka!',kite:'Latawiec!',butterfly:'Motyl!',mushroom:'Grzybek!',bell:'Dzwonek!',icecream:'Lody!',moon:'Księżyc!',car:'Samochód!',umbrella:'Parasol!',flower:'Kwiatek!',castle:'Zamek!',whale:'Wieloryb!',dino:'Dinozaur!',gift:'Prezent!',gem:'Diament!'}},
+uk:{r:(a,b)=>`Від ${a} до ${b}`,k:(s,b)=>`Через ${s} до ${b}`,bk:(a,b)=>`Назад, від ${a} до ${b}`,bks:(s,a)=>`Назад через ${s}, від ${a}`,rS:(a,b)=>`З’єднай крапки по черзі, від ${a} до ${b}!`,backS:(a,b)=>`Лічи назад від ${a} до ${b}!`,bstep:s=>`Лічи назад через ${s}!`,trap:'Увага! Деякі числа — пастки. Пропускай їх!',
+ nm:{cat:'Котик!',boat:'Вітрильник!',kite:'Повітряний змій!',butterfly:'Метелик!',mushroom:'Грибочок!',bell:'Дзвіночок!',icecream:'Морозиво!',moon:'Місяць!',car:'Машина!',umbrella:'Парасолька!',flower:'Квітка!',castle:'Замок!',whale:'Кит!',dino:'Динозавр!',gift:'Подарунок!',gem:'Діамант!'}},
+ru:{r:(a,b)=>`От ${a} до ${b}`,k:(s,b)=>`Через ${s} до ${b}`,bk:(a,b)=>`Назад, от ${a} до ${b}`,bks:(s,a)=>`Назад через ${s}, от ${a}`,rS:(a,b)=>`Соедини точки по порядку, от ${a} до ${b}!`,backS:(a,b)=>`Считай назад от ${a} до ${b}!`,bstep:s=>`Считай назад через ${s}!`,trap:'Внимание! Некоторые числа — ловушки. Пропускай их!',
+ nm:{cat:'Котик!',boat:'Парусник!',kite:'Воздушный змей!',butterfly:'Бабочка!',mushroom:'Грибок!',bell:'Колокольчик!',icecream:'Мороженое!',moon:'Луна!',car:'Машина!',umbrella:'Зонтик!',flower:'Цветок!',castle:'Замок!',whale:'Кит!',dino:'Динозавр!',gift:'Подарок!',gem:'Алмаз!'}},
+hu:{r:(a,b)=>`${huTol(a)} ${b}-ig`,k:(s,b)=>`${HUADV[s][0].toUpperCase()+HUADV[s].slice(1)} ${b}-ig`,bk:(a,b)=>`Visszafelé ${huTol(a)} ${b}-ig`,bks:(s,a)=>`Visszafelé ${HUADV[s]}, ${huTol(a)}`,rS:(a,b)=>`Kösd össze a pontokat sorban, ${huTol(a)} ${b}-ig!`,backS:(a,b)=>`Számolj visszafelé ${huTol(a)} ${b}-ig!`,bstep:s=>`Számolj visszafelé ${HUADV[s]}!`,trap:'Vigyázz! Néhány szám csapda. Hagyd ki őket!',
+ nm:{cat:'Egy cica!',boat:'Egy vitorlás!',kite:'Egy papírsárkány!',butterfly:'Egy pillangó!',mushroom:'Egy gomba!',bell:'Egy csengő!',icecream:'Egy fagyi!',moon:'Egy hold!',car:'Egy autó!',umbrella:'Egy esernyő!',flower:'Egy virág!',castle:'Egy vár!',whale:'Egy bálna!',dino:'Egy dinoszaurusz!',gift:'Egy ajándék!',gem:'Egy gyémánt!'}}
+};
+Object.keys(DOTX2).forEach(l=>{ const o=DOTX2[l]; Object.assign(DOTX[l].nm,o.nm); delete o.nm; Object.assign(DOTX[l],o); });
+DOTX.hu.step=n=>`Számolj ${HUADV[n]||n}, és kösd össze a pontokat!`;
+/* forme dese (curbe) */
+const curve=(n,f)=>[...Array(n)].map((_,i)=>f(i/n*2*Math.PI));
+const heartD=curve(160,t0=>{ const t=Math.PI+t0; const x=16*Math.pow(Math.sin(t),3), y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t); return [50+x*2.6,46-y*2.6]; });
+const appleD=applePts(160);
+const moonD=(()=>{ const o=[], R=42; for(let i=0;i<=60;i++){ const a=(-60-i*240/60)*Math.PI/180; o.push([50+R*Math.cos(a),50+R*Math.sin(a)]); } const cx=86, r=Math.hypot(71-cx,50-13.63), a0=Math.atan2(86.37-50,71-cx), a1=Math.atan2(13.63-50,71-cx)+2*Math.PI; for(let i=1;i<40;i++){ const a=a0+(a1-a0)*i/40; o.push([cx+r*Math.cos(a),50+r*Math.sin(a)]); } return o; })();
+const flowerD=curve(200,t=>{ const a=t-Math.PI/2, r=27+13*Math.cos(5*t); return [50+r*Math.cos(a),44+r*Math.sin(a)]; });
+/* împarte conturul în n puncte: păstrează colțurile, restul pe laturi după lungime */
+function dotRs(poly,n){ const m=poly.length; if(m===n) return poly.map(p=>p.slice());
+  const turn=i=>{ const a=poly[(i-1+m)%m], b=poly[i], c=poly[(i+1)%m]; const u=Math.atan2(b[1]-a[1],b[0]-a[0]), v=Math.atan2(c[1]-b[1],c[0]-b[0]); let d=Math.abs(v-u); if(d>Math.PI) d=2*Math.PI-d; return d; };
+  let cs=[...Array(m).keys()].filter(i=>turn(i)>.6); if(cs.length>n) cs=cs.sort((x,y)=>turn(y)-turn(x)).slice(0,n).sort((x,y)=>x-y); if(!cs.length) cs=[0];
+  const K=cs.length, segs=cs.map((c,k)=>{ const e=cs[(k+1)%K]+(k===K-1?m:0); const ps=[]; for(let j=c;j<=e;j++) ps.push(poly[j%m]); if(K===1&&ps.length===1){} let L=0; const cum=[0]; for(let j=1;j<ps.length;j++){ L+=Math.hypot(ps[j][0]-ps[j-1][0],ps[j][1]-ps[j-1][1]); cum.push(L); } return {ps,L,cum}; });
+  if(K===1){ const s=segs[0]; s.ps=poly.concat([poly[cs[0]]]).slice(cs[0]).concat(poly.slice(0,cs[0]+1)); s.cum=[0]; s.L=0; for(let j=1;j<s.ps.length;j++){ s.L+=Math.hypot(s.ps[j][0]-s.ps[j-1][0],s.ps[j][1]-s.ps[j-1][1]); s.cum.push(s.L); } }
+  const ex=n-K, tot=segs.reduce((a,s)=>a+s.L,0); const al=segs.map(s=>ex*s.L/tot), e=al.map(Math.floor); let rem=ex-e.reduce((a,b)=>a+b,0); al.map((v,i)=>[v-e[i],i]).sort((x,y)=>y[0]-x[0]).slice(0,rem).forEach(([_,i])=>e[i]++);
+  const at=(s,d)=>{ let j=1; while(j<s.cum.length-1&&s.cum[j]<d) j++; const t=(d-s.cum[j-1])/((s.cum[j]-s.cum[j-1])||1); return [s.ps[j-1][0]+(s.ps[j][0]-s.ps[j-1][0])*t, s.ps[j-1][1]+(s.ps[j][1]-s.ps[j-1][1])*t]; };
+  const out=[]; segs.forEach((s,k)=>{ out.push(s.ps[0].slice()); for(let j=1;j<=e[k];j++) out.push(at(s,s.L*j/(e[k]+1))); }); return out; }
+const dotCorners=poly=>{ const m=poly.length; return [...Array(m).keys()].filter(i=>{ const a=poly[(i-1+m)%m], b=poly[i], c=poly[(i+1)%m]; const u=Math.atan2(b[1]-a[1],b[0]-a[0]), v=Math.atan2(c[1]-b[1],c[0]-b[0]); let d=Math.abs(v-u); if(d>Math.PI) d=2*Math.PI-d; return d>.6; }).length||1; };
+const APPLEDECO=`<path d="M50 20 Q52 10 56 6" stroke="#7A4E2D" stroke-width="2.5" fill="none"/><path d="M54 14 Q66 6 72 14 Q62 20 54 14Z" fill="#3BC48A"/>`;
+const EYES=(x1,x2,y)=>`<circle cx="${x1}" cy="${y}" r="2.6" fill="#24325F"/><circle cx="${x2}" cy="${y}" r="2.6" fill="#24325F"/>`;
+/* toate desenele: b = contur de bază (orice număr de puncte) */
+const DSH={
+ house:{b:DOTPIC.house.p,fill:'#FFB4A2',deco:DOTPIC.house.deco,anim:'mwDotHop'},
+ crown:{b:DOTPIC.crown.p,fill:'#FFC83D',deco:DOTPIC.crown.deco,anim:'mwDotShine'},
+ fish:{b:DOTPIC.fish.p,fill:'#4ECDC4',deco:DOTPIC.fish.deco,anim:'mwDotSwim'},
+ star:{b:starPts(5,42,18),fill:'#FFD23F',deco:DOTPIC.star.deco,anim:'mwDotSpin'},
+ heart:{b:heartD,fix:{10:HEART10},fill:'#FF5D7A',deco:'',anim:'mwDotBeat'},
+ rocket:{b:DOTPIC.rocket.p,fill:'#E9EEF8',deco:DOTPIC.rocket.deco,anim:'mwDotFly'},
+ tree:{b:DOTPIC.tree.p,fill:'#3BC48A',deco:DOTPIC.tree.deco,anim:'mwDotHop'},
+ apple:{b:appleD,fill:'#FF6B6B',deco:APPLEDECO,anim:'mwDotHop'},
+ sun:{b:starPts(10,46,30),fill:'#FFC83D',deco:DOTPIC.sun.deco,anim:'mwDotSpin'},
+ cat:{b:[[20,42],[22,8],[42,28],[58,28],[78,8],[80,42],[86,60],[76,80],[50,90],[24,80],[14,60]],fill:'#FFB347',deco:EYES(38,62,52)+`<path d="M46 62 L54 62 L50 67Z" fill="#FF5D7A"/><path d="M50 67 Q44 74 40 70 M50 67 Q56 74 60 70 M28 64 L10 60 M28 68 L10 72 M72 64 L90 60 M72 68 L90 72" stroke="#24325F" stroke-width="1.4" fill="none"/>`,anim:'mwDotHop'},
+ boat:{b:[[10,62],[47,62],[47,8],[82,56],[53,56],[53,62],[90,62],[76,86],[24,86]],fill:'#FFFFFF',deco:`<path d="M10 62 L90 62 L76 86 L24 86Z" fill="#FF8A3D"/><path d="M47 8 L34 14 L47 18" fill="#FF5D7A"/><path d="M0 94 Q12 88 24 94 T48 94 T72 94 T96 94" stroke="#4AA8FF" stroke-width="2.5" fill="none"/>`,anim:'mwDotSwim'},
+ kite:{b:[[50,6],[78,38],[50,82],[22,38]],fill:'#FF5D7A',deco:`<path d="M50 6 L50 82 M22 38 L78 38" stroke="#24325F" stroke-width="1.4"/><path d="M50 82 Q40 92 52 98 Q62 104 50 110" stroke="#24325F" stroke-width="1.4" fill="none"/><path d="M42 92 l6 -3 l0 6Z M50 103 l6 -3 l0 6Z" fill="#FFC83D"/>`,anim:'mwDotFly'},
+ butterfly:{b:[[50,30],[64,12],[86,8],[92,26],[80,46],[90,62],[84,82],[66,84],[50,70],[34,84],[16,82],[10,62],[20,46],[8,26],[14,8],[36,12]],fill:'#B58CFF',deco:`<ellipse cx="50" cy="52" rx="4" ry="22" fill="#24325F"/><path d="M48 31 Q42 18 36 16 M52 31 Q58 18 64 16" stroke="#24325F" stroke-width="1.5" fill="none"/><circle cx="72" cy="28" r="6" fill="#FFC83D"/><circle cx="28" cy="28" r="6" fill="#FFC83D"/><circle cx="72" cy="66" r="4" fill="#FF5D7A"/><circle cx="28" cy="66" r="4" fill="#FF5D7A"/>`,anim:'mwDotBeat'},
+ mushroom:{b:[[10,52],[16,32],[32,16],[50,10],[68,16],[84,32],[90,52],[62,52],[64,88],[36,88],[38,52]],fill:'#FF5D5D',deco:`<path d="M38 52 L62 52 L64 88 L36 88Z" fill="#FFF3DA"/><circle cx="34" cy="34" r="6" fill="#fff"/><circle cx="58" cy="24" r="5" fill="#fff"/><circle cx="70" cy="40" r="4" fill="#fff"/><circle cx="46" cy="42" r="3.5" fill="#fff"/>`,anim:'mwDotHop'},
+ bell:{b:[[50,10],[62,16],[68,32],[70,54],[78,68],[88,76],[12,76],[22,68],[30,54],[32,32],[38,16]],fill:'#FFC83D',deco:`<circle cx="50" cy="84" r="6" fill="#E0A100" stroke="#24325F" stroke-width="1.4"/><path d="M40 8 Q50 0 60 8" stroke="#FF5D7A" stroke-width="3" fill="none"/>`,anim:'mwDotShine'},
+ icecream:{b:[[50,94],[30,50],[22,46],[18,36],[24,24],[36,20],[44,10],[56,10],[64,20],[76,24],[82,36],[78,46],[70,50]],fill:'#FF9ECF',deco:`<path d="M30 50 L70 50 L50 94Z" fill="#E8A65D"/><path d="M36 60 L58 82 M42 52 L62 72 M64 60 L42 82" stroke="#B5762F" stroke-width="1.2"/><circle cx="50" cy="6" r="5" fill="#E8303A"/>`,anim:'mwDotHop'},
+ moon:{b:moonD,fill:'#FFE27A',deco:`<path d="M20 46 Q24 50 28 46" stroke="#24325F" stroke-width="1.8" fill="none"/><path d="M20 60 Q26 66 32 60" stroke="#24325F" stroke-width="1.8" fill="none"/><text x="74" y="56" font-size="12">✨</text>`,anim:'mwDotShine'},
+ car:{b:[[6,72],[6,54],[16,49],[30,47],[40,28],[68,28],[80,47],[92,51],[94,72]],fill:'#4AA8FF',deco:`<path d="M42 32 L52 32 L52 46 L34 46Z M56 32 L66 32 L76 46 L56 46Z" fill="#BFE6FF" stroke="#24325F" stroke-width="1.2"/><circle cx="26" cy="74" r="9" fill="#24325F"/><circle cx="26" cy="74" r="3.5" fill="#ccc"/><circle cx="74" cy="74" r="9" fill="#24325F"/><circle cx="74" cy="74" r="3.5" fill="#ccc"/>`,anim:'mwDotSwim'},
+ umbrella:{b:[[8,52],[14,30],[30,14],[50,8],[70,14],[86,30],[92,52],[78,46],[64,52],[50,46],[36,52],[22,46]],fill:'#3BC48A',deco:`<path d="M50 48 L50 84 Q50 94 40 90" stroke="#24325F" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M50 8 L36 52 M50 8 L64 52" stroke="#24325F" stroke-width="1" opacity=".4"/>`,anim:'mwDotSwim'},
+ flower:{b:flowerD,fill:'#FF7EB6',deco:`<path d="M50 66 L50 104" stroke="#3BC48A" stroke-width="3"/><path d="M50 92 Q62 82 70 88 Q60 98 50 92Z" fill="#3BC48A"/><circle cx="50" cy="44" r="11" fill="#FFC83D"/>`,anim:'mwDotSpin'},
+ castle:{b:[[10,92],[10,24],[17,24],[17,31],[24,31],[24,24],[31,24],[31,44],[40,44],[40,37],[46,37],[46,44],[54,44],[54,37],[60,37],[60,44],[69,44],[69,24],[76,24],[76,31],[83,31],[83,24],[90,24],[90,92]],fill:'#C9B8A0',deco:`<path d="M42 92 L42 72 Q50 62 58 72 L58 92Z" fill="#7A4E2D"/><rect x="17" y="44" width="7" height="10" fill="#24325F"/><rect x="76" y="44" width="7" height="10" fill="#24325F"/><path d="M20 24 L20 8 L32 12 L20 16" stroke="#24325F" stroke-width="1.2" fill="#FF5D7A"/>`,anim:'mwDotShine'},
+ whale:{b:[[6,56],[12,40],[28,30],[50,28],[70,34],[82,46],[86,38],[94,28],[96,46],[92,58],[96,70],[88,66],[80,62],[66,72],[44,76],[24,72],[12,66]],fill:'#5B8DEF',deco:EYES(24,24,46)+`<path d="M14 58 Q30 64 44 60" stroke="#24325F" stroke-width="1.6" fill="none"/><path d="M40 24 Q36 12 30 10 M40 24 Q44 12 50 10 M40 24 L40 8" stroke="#4AA8FF" stroke-width="2" fill="none"/>`,anim:'mwDotSwim'},
+ dino:{b:[[8,80],[14,66],[28,56],[44,52],[56,52],[64,40],[66,22],[72,12],[84,10],[92,16],[90,24],[78,24],[76,44],[74,62],[70,76],[72,90],[62,90],[60,78],[44,78],[42,90],[32,90],[30,76],[20,78]],fill:'#7ED957',deco:`<circle cx="82" cy="16" r="2.2" fill="#24325F"/><circle cx="50" cy="64" r="4" fill="#5DB33A"/><circle cx="38" cy="66" r="3" fill="#5DB33A"/><circle cx="62" cy="62" r="3" fill="#5DB33A"/>`,anim:'mwDotHop'},
+ gift:{b:[[14,40],[14,30],[38,30],[30,18],[36,10],[50,24],[64,10],[70,18],[62,30],[86,30],[86,40],[80,40],[80,90],[20,90],[20,40]],fill:'#4AA8FF',deco:`<rect x="46" y="30" width="8" height="60" fill="#FF5D7A"/><rect x="14" y="30" width="72" height="10" fill="#7CC2FF" opacity=".6"/><path d="M50 24 L36 10 L30 18 L38 30 M50 24 L64 10 L70 18 L62 30" fill="#FF5D7A"/>`,anim:'mwDotHop'},
+ gem:{b:[[30,18],[70,18],[90,40],[50,90],[10,40]],fill:'#7FDBFF',deco:`<path d="M10 40 L90 40 M30 18 L40 40 L50 90 L60 40 L70 18 M40 40 L50 18 L60 40" stroke="#24325F" stroke-width="1.2" fill="none" opacity=".6"/>`,anim:'mwDotShine'}
+};
+Object.values(DSH).forEach(d=>d.cn=d.b.length>40?dotCorners(d.b):d.b.length);
+/* 50 de niveluri: a=start, s=pas, n=câte puncte (null = forma naturală), t=capcane */
+const DOTL=[{a:1,s:1,n:null,pics:['house','crown','fish']},
+ {a:1,s:1,n:10},{a:1,s:1,n:12},{a:1,s:1,n:15},{a:1,s:1,n:15},{a:1,s:1,n:20},{a:1,s:1,n:20},{a:1,s:1,n:20},
+ {a:2,s:2,n:10},{a:10,s:10,n:10},{a:5,s:5,n:10},{a:10,s:-1,n:10},{a:20,s:-1,n:20},
+ {a:1,s:1,n:25},{a:1,s:1,n:25},{a:2,s:2,n:15},{a:11,s:1,n:20},{a:5,s:5,n:15},{a:1,s:1,n:30},{a:1,s:1,n:30},
+ {a:30,s:-1,n:20},{a:3,s:3,n:10},{a:2,s:2,n:20},{a:4,s:4,n:10},{a:21,s:1,n:25},{a:5,s:5,n:20},{a:1,s:1,n:35},
+ {a:40,s:-1,n:20},{a:3,s:3,n:15},{a:31,s:1,n:30},{a:1,s:2,n:20},{a:100,s:-10,n:10},{a:1,s:1,n:40},{a:2,s:2,n:25},
+ {a:50,s:-5,n:10},{a:41,s:1,n:30},{a:4,s:4,n:15},{a:2,s:2,n:10,t:4},{a:10,s:10,n:10,t:4},{a:30,s:-1,n:30},
+ {a:51,s:1,n:30},{a:5,s:5,n:20,t:5},{a:3,s:3,n:20},{a:40,s:-2,n:20},{a:61,s:1,n:40},{a:3,s:3,n:15,t:5},
+ {a:4,s:4,n:20},{a:50,s:-1,n:30},{a:2,s:2,n:30,t:6},{a:100,s:-1,n:40}];
+(()=>{ const pool=['star','heart','rocket','cat','boat','kite','tree','apple','butterfly','mushroom','bell','icecream','sun','moon','car','umbrella','flower','castle','whale','dino','gift','gem','fish','house','crown']; let ptr=0;
+  DOTL.forEach(L=>{ if(L.pics) return; L.pics=[]; let guard=0; while(L.pics.length<3&&guard++<200){ const k=pool[ptr++%pool.length]; if(DSH[k].cn<=L.n&&!L.pics.includes(k)) L.pics.push(k); } }); })();
+const dotName=(L,i)=>{ const D=DX(); if(i===0) return D.lv[0]; const b=L.a+L.s*(L.n-1); const nm=L.s===1?D.r(L.a,b):L.s>1?D.k(L.s,b):L.s===-1?D.bk(L.a,b):D.bks(-L.s,L.a); return (L.t?'🧩 ':'')+nm; };
+const dotLv=()=>DOTL.map(dotName);
+function gDot(li){ const L=DOTL[li]; let ti=0, errs=0, busy=false, pic, key, nums, got, idle=0, wrongRow=0, pts, traps=[]; const F=frame('',3); const myGen=gen; const pics=shuf(L.pics);
+  const last=n=>L.a+L.s*(n-1);
+  const say0=()=>{ const D=DX(), n=pts?pts.length:(L.n||10); let t=L.s===1?(L.a===1&&n<=20?D.intro:D.rS(L.a,last(n))):L.s===-1?D.backS(L.a,last(n)):L.s<0?D.bstep(-L.s):D.step(L.s); return L.t?t+' '+D.trap:t; };
+  const inPoly=(x,y)=>{ let c=false; for(let i=0,j=pts.length-1;i<pts.length;j=i++){ const a=pts[i], b=pts[j]; if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; };
+  const segD=(x,y,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], l=dx*dx+dy*dy||1; let t=((x-a[0])*dx+(y-a[1])*dy)/l; t=Math.max(0,Math.min(1,t)); return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy); };
+  function mkTraps(){ traps=[]; if(!L.t) return; const lo=Math.min(nums[0],nums[nums.length-1]), hi=Math.max(nums[0],nums[nums.length-1]); let cand=[];
+    if(Math.abs(L.s)>1){ for(let v=lo+1;v<hi;v++) if(!nums.includes(v)) cand.push(v); } else { for(let v=hi+1;v<=hi+12;v++) cand.push(v); }
+    cand=shuf(cand); let tries=0; while(traps.length<L.t&&tries++<900&&cand.length){ const x=4+Math.random()*92, y=4+Math.random()*92;
+      if(pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<10)) continue; if(pts.some((p,i)=>segD(x,y,p,pts[(i+1)%pts.length])<6)) continue; if(traps.some(t=>Math.hypot(t.p[0]-x,t.p[1]-y)<12)) continue;
+      traps.push({p:[x,y],v:cand.pop()}); } }
+  function show(){ busy=false; got=0; wrongRow=0; idle=0; key=pics[ti]; pic=DSH[key]; pts=L.n?((pic.fix&&pic.fix[L.n])||dotRs(pic.b,L.n)).map(p=>p.slice()):pic.b.map(p=>p.slice()); nums=pts.map((_,i)=>L.a+L.s*i); mkTraps();
     F.set('✏️ '+say0()); if(ti===0) sp(say0());
     F.ctrl.innerHTML=''; const row=el('div'); row.style.cssText='display:flex;gap:10px;justify-content:center'; row.append(btn('🔊','',()=>sp(say0())),btn('❓','',()=>{ idle=99; hint(true); })); F.ctrl.append(row); draw(); }
-  const cx=pts=>pts.reduce((s,p)=>s+p[0],0)/pts.length, cy=pts=>pts.reduce((s,p)=>s+p[1],0)/pts.length;
-  function draw(){ const mx=cx(pts), my=cy(pts); const small=pts.length>12; const md=pts.reduce((a,p)=>a+Math.hypot(p[0]-mx,p[1]-my),0)/pts.length;
+  function draw(){ const N=pts.length, tier=N<=12?0:N<=24?1:2, R=[2.3,1.9,1.55][tier], FS=[5,4.2,3.5][tier], OFF=[6.2,5.2,4.4][tier];
     let s=`<svg viewBox="-12 -12 124 124" class="mw-dots" style="touch-action:none"><rect x="-12" y="-12" width="124" height="124" rx="8" fill="#FFFDF5"/>`;
     s+=`<g id="mw-dpic"><polygon id="mw-dfill" points="${pts.map(p=>p.join(',')).join(' ')}" fill="${pic.fill}" stroke="none" opacity="0"/>`;
     s+=`<g id="mw-deco" opacity="0">${pic.deco||''}</g>`;
     s+=`<polyline id="mw-dline" points="${pts.slice(0,got).map(p=>p.join(',')).join(' ')}" fill="none" stroke="#24325F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     s+=`<line id="mw-drub" x1="0" y1="0" x2="0" y2="0" stroke="#FF8A3D" stroke-width="1.2" stroke-dasharray="2 2" opacity="0"/>`;
-    pts.forEach((p,i)=>{ const dx=p[0]-mx, dy=p[1]-my, d=Math.hypot(dx,dy)||1, out=d>=md*.85?1:-1 /* punctele dinăuntru (la stele) au numărul spre centru */, k=(small?5.2:6.2)*out, lx=p[0]+dx/d*k, ly=p[1]+dy/d*k+1.6;
-      s+=`<g class="mw-dt${i<got?' done':''}${i===got?' nx':''}" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="transparent"/><circle class="c" cx="${p[0]}" cy="${p[1]}" r="${small?1.9:2.3}" fill="${i<got?'#24325F':'#FF8A3D'}"/><text x="${lx}" y="${ly}" font-size="${small?4.2:5}" font-weight="900" text-anchor="middle" fill="#24325F">${nums[i]}</text></g>`; });
+    const allD=pts.concat(traps.map(t=>t.p)), boxes=[];
+    const segHit=(x,y,lim)=>pts.some((q,j)=>segD(x,y,q,pts[(j+1)%N])<lim);
+    const lab=(i,p,v)=>{ let nx=0, ny=-1; if(i<N){ const a=pts[(i-1+N)%N], b=pts[(i+1)%N]; const u1=[p[0]-a[0],p[1]-a[1]], u2=[b[0]-p[0],b[1]-p[1]]; const l1=Math.hypot(...u1)||1, l2=Math.hypot(...u2)||1; const tx=u1[0]/l1+u2[0]/l2, ty=u1[1]/l1+u2[1]/l2; const tl=Math.hypot(tx,ty);
+        if(tl>.15){ nx=ty/tl; ny=-tx/tl; if(inPoly(p[0]+nx*2,p[1]+ny*2)){ nx=-nx; ny=-ny; } } else { nx=u1[0]/l1; ny=u1[1]/l1; } }
+      /* caută locul cu cele mai puține suprapuneri (alte numere, puncte, linii) */
+      const w=FS*.6*String(v).length+.6, h=FS*.9, a0=Math.atan2(ny,nx); let best=null;
+      [OFF,OFF+1.6,OFF+3.2].forEach((dd,di)=>[0,30,-30,60,-60,90,-90,125,-125,180].forEach(dg=>{ const an=a0+dg*Math.PI/180, c=Math.cos(an), sn=Math.sin(an); const cx=p[0]+c*(dd-1.5+w*.5*Math.abs(c)), cy=p[1]+sn*(dd-1.5+h*.5*Math.abs(sn));
+        let pen=Math.abs(dg)/90+di*.9; const x0=cx-w/2-.3, x1=cx+w/2+.3, y0=cy-h/2-.3, y1=cy+h/2+.3;
+        boxes.forEach(bx=>{ if(x0<bx[2]&&x1>bx[0]&&y0<bx[3]&&y1>bx[1]) pen+=12; });
+        allD.forEach(q=>{ const qx=Math.max(x0,Math.min(q[0],x1)), qy=Math.max(y0,Math.min(q[1],y1)); if(Math.hypot(q[0]-qx,q[1]-qy)<R+.5) pen+=9; });
+        [-.5,0,.5].forEach(f=>{ if(segHit(cx+f*w,cy,h*.5)) pen+=4; });
+        if(cx<-11||cx>111||cy<-10||cy>111) pen+=20;
+        if(!best||pen<best[0]) best=[pen,cx,cy,[x0,y0,x1,y1]]; }));
+      boxes.push(best[3]); return [best[1],best[2]+FS*.35]; };
+    const dot=(i,p,v,cls)=>{ const [lx,ly]=lab(i,p,v); return `<g class="mw-dt${cls}" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="transparent"/><circle class="c" cx="${p[0]}" cy="${p[1]}" r="${R}" fill="${i<got?'#24325F':'#FF8A3D'}"/><text x="${lx}" y="${ly}" font-size="${FS}" font-weight="900" text-anchor="middle" fill="#24325F" paint-order="stroke" stroke="#FFFDF5" stroke-width="1.1">${v}</text></g>`; };
+    pts.forEach((p,i)=>{ s+=dot(i,p,nums[i],(i<got?' done':'')+(i===got?' nx':'')); });
+    traps.forEach((t,j)=>{ s+=dot(N+j,t.p,t.v,' trap'); });
     F.stage.innerHTML=s+'</svg>'; const svg=F.stage.firstChild;
+    const all=pts.concat(traps.map(t=>t.p));
     const toSvg=e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x,q.y]; };
-    const near=(x,y)=>{ let best=-1, bd=8; pts.forEach((p,i)=>{ const d=Math.hypot(p[0]-x,p[1]-y); if(d<bd){ bd=d; best=i; } }); return best; };
+    const near=(x,y)=>{ let best=-1, bd=tier===2?6:8; all.forEach((p,i)=>{ const d=Math.hypot(p[0]-x,p[1]-y); if(d<bd){ bd=d; best=i; } }); return best; };
     let down=false;
     svg.onpointerdown=e=>{ if(busy) return; down=true; try{ svg.setPointerCapture(e.pointerId); }catch(_){} const [x,y]=toSvg(e); const i=near(x,y); if(i>=0) touch(i,true); };
     svg.onpointermove=e=>{ if(!down||busy) return; const [x,y]=toSvg(e); const rub=svg.querySelector('#mw-drub'); if(got>0){ const p=pts[got-1]; rub.setAttribute('x1',p[0]); rub.setAttribute('y1',p[1]); rub.setAttribute('x2',x); rub.setAttribute('y2',y); rub.setAttribute('opacity',1); } const i=near(x,y); if(i===got) touch(i,false); };
     svg.onpointerup=svg.onpointercancel=()=>{ down=false; const rub=svg.querySelector('#mw-drub'); if(rub) rub.setAttribute('opacity',0); }; }
   function touch(i,tap){ idle=0; if(i===got){ wrongRow=0; got++; pop(Math.min(got,20)); sp(String(nums[i]));
       const svg=F.stage.firstChild; svg.querySelector('#mw-dline').setAttribute('points',pts.slice(0,got).map(p=>p.join(',')).join(' '));
-      svg.querySelectorAll('.mw-dt').forEach(g=>{ const j=+g.dataset.i; g.classList.toggle('done',j<got); g.classList.toggle('nx',j===got); g.classList.remove('hint'); g.querySelector('.c').setAttribute('fill',j<got?'#24325F':'#FF8A3D'); });
+      svg.querySelectorAll('.mw-dt').forEach(g=>{ const j=+g.dataset.i; if(j>=pts.length) return; g.classList.toggle('done',j<got); g.classList.toggle('nx',j===got); g.classList.remove('hint'); g.querySelector('.c').setAttribute('fill',j<got?'#24325F':'#FF8A3D'); });
       if(got===pts.length) complete(); return; }
-    if(i<got||!tap) return; /* atingere pe alt punct */
+    if(i<got||!tap) return; /* atingere pe alt punct sau pe o capcană */
     errs++; wrongRow++; boing(); const g=F.stage.querySelector(`.mw-dt[data-i="${i}"]`); if(g){ g.classList.remove('wrong'); void g.getBBox(); g.classList.add('wrong'); }
     if(wrongRow>=2){ sp(DX().find(nums[got])); hint(false); } }
   function hint(speak){ const g=F.stage.querySelector('.mw-dt.nx'); if(g) g.classList.add('hint'); if(speak) sp(DX().find(nums[got])); }
   async function complete(){ busy=true; const svg=F.stage.firstChild; const line=svg.querySelector('#mw-dline'); line.setAttribute('points',pts.concat([pts[0]]).map(p=>p.join(',')).join(' '));
     await wait(350); if(myGen!==gen) return; svg.querySelector('#mw-dfill').setAttribute('opacity',1); svg.querySelector('#mw-deco').setAttribute('opacity',1);
-    svg.querySelectorAll('.mw-dt').forEach(t=>{ t.style.transition='opacity .4s'; t.style.opacity=0; }); svg.querySelector('#mw-dline').setAttribute('stroke-width','2.4'); svg.querySelector('#mw-dpic').classList.add(pic.anim||'mwDotHop');
-    chime(); award(); F.dot(ti+1); try{ confetti(12); }catch(e){} const nm=DX().nm[pic.nm||pics[ti]]; F.set('🎉 '+nm); await spW(nm,1600); if(myGen!==gen) return;
+    svg.querySelectorAll('.mw-dt').forEach(t=>{ t.style.transition='opacity .4s'; t.style.opacity=0; }); line.setAttribute('stroke-width','2.4'); svg.querySelector('#mw-dpic').classList.add(pic.anim||'mwDotHop');
+    chime(); award(); F.dot(ti+1); try{ confetti(12); }catch(e){} const nm=DX().nm[key]; F.set('🎉 '+nm); await spW(nm,1600); if(myGen!==gen) return;
     ti++; if(ti>=3) return levelDone('dot',li,errs); show(); }
   (function tick(){ if(myGen!==gen) return; idle++; if(!busy&&idle===12) hint(false); timers.push(setTimeout(tick,500)); })();
   show(); }
 
 /* ================= meniul lumii ================= */
 const GAMES=['add','cmp','nb','ord','dot','box','sb','ten'];
-const GN=k=>X().games[k]||(k==='dot'?DX().game:['','']), LN=k=>k==='dot'?DX().lv:X()[LEVELS[k]];
+const GN=k=>X().games[k]||(k==='dot'?DX().game:['','']), LN=k=>k==='dot'?dotLv():X()[LEVELS[k]];
 const LEVELS={add:'lvAdd',cmp:'lvCmp',nb:'lvNb',ord:'lvOrd',dot:'lvDot',box:'lvBox'};
 function home(){ stopAll(); back=null; curLevels=null; $('title').textContent=X().title; $('back').textContent=X().back; $('all').hidden=true; pill(); main.innerHTML='';
   const head=el('div','rb-head'); head.append(el('div','rb-face','<div style="font-size:clamp(40px,7vh,58px);line-height:1">🦉</div>')); const b=el('div','rb-bubble'); b.textContent=X().hello; head.append(b); main.append(head);
@@ -9235,7 +9348,7 @@ function levels(k){ stopAll(); back=home; curLevels=()=>levels(k); $('all').hidd
   const g=el('div','mw-grid'); const names=LN(k); const cur=names.findIndex((_,i)=>isOpen(k,i)&&!(data.prog[k+i]>0));
   names.forEach((nm,i)=>{ const open=isOpen(k,i), s=data.prog[k+i]||0; const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="n">${X().lvl(i+1)}</span><span class="t">${nm}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
     c.onclick=()=>{ if(!open){ sp(X().locked); return; } blip(); play(k,i); }; g.appendChild(c); });
-  main.appendChild(g); }
+  main.appendChild(g); const cc=g.querySelector('.cur'); if(cc) try{ cc.scrollIntoView({block:'center'}); }catch(_){} }
 function play(k,i){ stopAll(); back=()=>levels(k); curRestart=()=>play(k,i); $('all').hidden=true; ({add:gAdd,cmp:gCmp,nb:gNb,ord:gOrd,dot:gDot,box:gBox})[k](i); }
 function levelDone(k,i,errs){ finish(k+i,rate(errs),i<LN(k).length-1?()=>play(k,i+1):null); }
 
