@@ -6635,6 +6635,19 @@ for(const lg in ADD){ const o=T[lg]; if(!o) continue; const a=ADD[lg]; Object.as
 .rb-grid .rb-card .n{font-size:1.9rem;font-weight:900;line-height:1}
 .rb-grid .rb-card.cur{outline:4px solid var(--zc,#FFC83D);animation:rbStBob 1.2s ease-in-out infinite}
 .rb-grid .rb-card.cur::after{content:'🤖';position:absolute;top:-16px;right:-8px;font-size:30px;animation:rbArr 1s ease-in-out infinite}
+.rb-face.rbSad{animation:rbSadA .7s}@keyframes rbSadA{20%{transform:translateX(-6px) rotate(-8deg)}40%{transform:translateX(6px) rotate(8deg)}60%{transform:translateX(-4px) rotate(-5deg)}80%{transform:translateX(3px)}}
+.rb-face.rbSad svg{filter:saturate(.4)}
+.rb-face.rbJoy{animation:rbJoyA .8s}@keyframes rbJoyA{30%{transform:translateY(-14px) rotate(-6deg) scale(1.08)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-5px)}}
+.rb-party{position:fixed;inset:0;z-index:55;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,244,200,.92) 0,rgba(255,244,200,.6) 35%,rgba(255,244,200,0) 70%);animation:saIn .3s}
+.rb-party.out{transition:opacity .4s;opacity:0}
+.rb-pIn{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rb-pRobo{width:min(46vh,300px,62vw);animation:rbRev .6s cubic-bezier(.3,1.6,.5,1)}
+.rb-pStars{display:flex;gap:10px}
+.rb-pStars span{font-size:clamp(3rem,9vh,5rem);color:#D9DEE8;transform:scale(0);animation:rbStarIn .45s cubic-bezier(.3,1.8,.5,1) forwards;text-shadow:0 4px 0 rgba(0,0,0,.08)}
+.rb-pStars span.on{color:#FFC21A;text-shadow:0 0 18px #FFE680,0 4px 0 #C99400}
+@keyframes rbStarIn{to{transform:scale(1)}}
+.rb-pGain{font-size:clamp(1.8rem,5vh,2.6rem);font-weight:900;color:#7A5A00;opacity:0;animation:rbGainA .9s forwards}
+@keyframes rbGainA{0%{opacity:0;transform:translateY(20px) scale(.6)}40%{opacity:1;transform:none scale(1.15)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .rb-hubw{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%}
 .rb-hubbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rb-hubbar .rb-bubble{flex:1 1 220px}
@@ -6670,7 +6683,7 @@ for(const lg in ADD){ const o=T[lg]; if(!o) continue; const a=ADD[lg]; Object.as
 .rb-reveal{animation:rbRev .7s cubic-bezier(.3,1.6,.5,1)}@keyframes rbRev{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 
 .rb-head{display:flex;align-items:center;gap:10px;width:100%}
-.rb-face{width:clamp(48px,8vh,70px);flex:0 0 auto;cursor:pointer}
+.rb-face{width:clamp(54px,9vh,82px);flex:0 0 auto;cursor:pointer}
 .rb-bubble{flex:1;background:var(--card);border-radius:20px;padding:8px 14px;font-weight:800;font-size:clamp(1rem,2.6vw,1.45rem);line-height:1.2;position:relative;cursor:pointer;min-height:2.2em;display:flex;align-items:center}
 .rb-bubble::before{content:'';position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid var(--card);border-left:0}
 .rb-dots{display:flex;gap:6px;flex:0 0 auto}
@@ -6806,8 +6819,9 @@ function pt(svg,e){ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; 
 function snd(f,d,type,vol){ try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime; o.type=type||'triangle'; o.frequency.value=f; g.gain.setValueAtTime(vol||.12,t); g.gain.exponentialRampToValueAtTime(.001,t+(d||.12)); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+(d||.12)+.03);}catch(e){} }
 const blip=()=>snd(880,.07);
 const step=()=>snd(520+R(80),.06,'square',.05);
-const boing=()=>{ snd(320,.15,'sine',.2); setTimeout(()=>snd(170,.25,'sine',.2),100); };
-const chime=()=>[784,988,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'sine',.12),i*90));
+const boing=()=>{ snd(320,.15,'sine',.2); setTimeout(()=>snd(170,.25,'sine',.2),100); faceFx('rbSad',700); };
+const faceFx=(c,ms)=>{ const f=main&&main.querySelector('.rb-head .rb-face'); if(f) react(f,c,ms); };
+const chime=()=>{ [784,988,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'sine',.12),i*90)); faceFx('rbJoy',800); };
 const robo2=()=>[660,990,660,1320].forEach((f,i)=>setTimeout(()=>snd(f,.08,'square',.06),i*70));
 
 /* ================= texte ================= */
@@ -7001,8 +7015,14 @@ function finish(key,s,txt,onNext){ try{ window.__lvDone&&window.__lvDone(1); }ca
   $('ovS').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovT').textContent=txt||X().done(s);
   $('ovNext').textContent=X().next; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toZone;
   $('ovNext').hidden=!onNext; curNext=onNext; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){}
+  party(s,gain);
   sp(X().done(s)); if(gain&&boxesFor()>bx0) timers.push(setTimeout(()=>{ if(!$('ov').hidden) sp(N_().boxReady); },2200));
 }
+function party(s,gain){ const old=document.querySelector('.rb-party'); if(old) old.remove(); const d=el('div','rb-party');
+  d.innerHTML=`<div class="rb-pIn"><div class="rb-pRobo">${roboSVG(null,'dance')}</div><div class="rb-pStars">${[0,1,2].map(i=>`<span class="${i<s?'on':''}" style="animation-delay:${.25+i*.32}s">★</span>`).join('')}</div>${gain?`<div class="rb-pGain" style="animation-delay:${.35+s*.32}s">+${gain} 🔩</div>`:''}</div>`;
+  root.appendChild(d); for(let i=0;i<s;i++) timers.push(setTimeout(()=>snd([660,880,1175][i],.22,'triangle',.12),250+i*320));
+  if(gain) timers.push(setTimeout(()=>snd(1400,.12,'square',.05),350+s*320));
+  const end=()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),400); }; setTimeout(end,2300); }
 function showGain(n,gift){ let g=document.getElementById('rb-ovG'); if(!g){ g=el('div','rb-ovG'); g.id='rb-ovG'; $('ovT').after(g); } g.innerHTML=''; if(n) g.append(el('div','rb-gain','+'+n+' 🔩'));
   if(gift&&boxesFor()>0){ g.append(btn('🎁 '+N_().openBox,'go rb-gift',()=>{ $('ov').hidden=true; openBox(()=>{ $('ov').hidden=false; showGain(0,true); }); })); } }
 const rate=e=>e===0?3:e<=2?2:1;
@@ -7050,15 +7070,17 @@ function progLevel(li){
   const L=PL[li], P=parseMap(L.m), max=L.max||14; let prog=[], running=false, errs=0, myGen=gen;
   const F=frame(L.loop&&L.max?X().loopIntro:P.st.size?X().starIntro:X().progIntro);
   const W=P.cols*100, H=P.rows*100;
-  let s=`<svg viewBox="-6 -6 ${W+12} ${H+12}" preserveAspectRatio="xMidYMid meet"><rect x="-6" y="-6" width="${W+12}" height="${H+12}" rx="20" fill="#9BD58A"/>`;
+  let s=`<svg viewBox="-16 -16 ${W+32} ${H+32}" preserveAspectRatio="xMidYMid meet"><rect x="-16" y="-10" width="${W+32}" height="${H+28}" rx="26" fill="#8A5A2B"/><rect x="-16" y="-16" width="${W+32}" height="${H+28}" rx="26" fill="#C98A4E"/><rect x="-6" y="-6" width="${W+12}" height="${H+12}" rx="18" fill="#7CC46A"/>`;
+  const FL=['🌼','🌷','🍀','🌸','🌱'];
   P.grid.forEach((row,r)=>row.forEach((t,c)=>{ const x=c*100,y=r*100;
     s+=`<rect x="${x+3}" y="${y+3}" width="94" height="94" rx="14" fill="${t==='~'?'#6EC1FF':((r+c)%2?'#D9F3CF':'#C7ECBA')}"/>`;
+    if(t==='.'&&!P.st.has(r+','+c)&&!(P.start.r===r&&P.start.c===c)&&(r*7+c*5+li)%4===0) s+=`<text x="${x+(r%2?22:78)}" y="${y+(c%2?30:88)}" font-size="20" text-anchor="middle" opacity=".85">${FL[(r+c+li)%FL.length]}</text>`;
     if(t==='~') s+=`<text x="${x+50}" y="${y+64}" font-size="40" text-anchor="middle">🌊</text>`;
     if(t==='#') s+=`<text x="${x+50}" y="${y+70}" font-size="62" text-anchor="middle">🪨</text>`;
     if(t==='B') s+=`<g transform="translate(${x+50} ${y+50})"><circle r="40" fill="#FFF3A6" opacity=".7" class="rb-goal"/><text y="22" font-size="58" text-anchor="middle">🔋</text></g>`;
     if(P.st.has(r+','+c)) s+=`<text class="rb-star" data-k="${r},${c}" x="${x+50}" y="${y+68}" font-size="50" text-anchor="middle">⭐</text>`;
   }));
-  s+=`<g id="rb-plan"></g><g id="rb-foot"></g><g id="rb-pb" style="transition:transform .38s ease-in-out"><g class="rb-fc">${robo()}</g><text id="rb-fx" x="0" y="-80" font-size="40" text-anchor="middle"></text></g></svg>`;
+  s+=`<g id="rb-plan"></g><g id="rb-foot"></g><g id="rb-pb" style="transition:transform .38s ease-in-out"><ellipse cx="0" cy="62" rx="44" ry="10" fill="#000" opacity=".15"/><g class="rb-fc">${robo()}</g><text id="rb-fx" x="0" y="-80" font-size="40" text-anchor="middle"></text></g></svg>`;
   F.stage.innerHTML=s; const svg=F.stage.firstChild, bot=svg.querySelector('#rb-pb'), fc=svg.querySelector('.rb-fc'), fx=svg.querySelector('#rb-fx');
   const place=(p,instant)=>{ if(instant) bot.style.transition='none'; bot.style.transform=`translate(${p.c*100+50}px,${p.r*100+58}px) scale(.56)`; if(instant){ void bot.getBoundingClientRect(); bot.style.transition=''; } };
   const face=dc=>{ if(dc) fc.style.transform=`scaleX(${dc<0?-1:1})`; };
@@ -7667,10 +7689,14 @@ function circLevel(li){
     const reach=(s)=>{ const seen=new Set([s]), st=[s]; while(st.length){ const x=st.pop(); (adj[x]||[]).forEach(([y,k])=>{ if(k==='w'+i||seen.has(y)) return; seen.add(y); st.push(y); }); } return seen; };
     const A=reach(p), B=reach(q); if(A.has(q)) return false; const has=S=>[...S].some(k=>cur.has(k)); return has(A)&&has(B); }
   function render(){ const E=solveCircuit(L,wires,sw); const T=E.T;
-    let s='<svg viewBox="0 0 900 520"><rect x="10" y="10" width="880" height="500" rx="26" fill="#2F7D5B"/><rect x="22" y="22" width="856" height="476" rx="20" fill="#3B9B6F"/>';
-    for(let i=0;i<16;i++) for(let j=0;j<9;j++) s+=`<circle cx="${60+i*52}" cy="${50+j*52}" r="2.5" fill="rgba(255,255,255,.18)"/>`;
+    const ps=Object.values(T).concat(L.c.map(c=>[c[2],c[3]])); let bx0=Math.min(...ps.map(p=>p[0]))-100, bx1=Math.max(...ps.map(p=>p[0]))+100, by0=Math.min(...ps.map(p=>p[1]))-110, by1=Math.max(...ps.map(p=>p[1]))+105;
+    if(L.sun){ bx0=Math.min(bx0,30); by0=Math.min(by0,15); } if(L.st) by0-=60;
+    bx0=Math.max(0,bx0); by0=Math.max(0,by0); bx1=Math.min(900,bx1); by1=Math.min(520,by1);
+    const mw=400, mh=300; if(bx1-bx0<mw){ const c=(bx0+bx1)/2; bx0=c-mw/2; bx1=c+mw/2; } if(by1-by0<mh){ const c=(by0+by1)/2; by0=c-mh/2; by1=c+mh/2; }
+    let s=`<svg viewBox="${bx0} ${by0} ${bx1-bx0} ${by1-by0}"><rect x="${bx0+4}" y="${by0+4}" width="${bx1-bx0-8}" height="${by1-by0-8}" rx="26" fill="#2F7D5B"/><rect x="${bx0+14}" y="${by0+14}" width="${bx1-bx0-28}" height="${by1-by0-28}" rx="20" fill="#3B9B6F"/>`;
+    for(let i=0;i<18;i++) for(let j=0;j<11;j++){ const x=8+i*52, y=24+j*52; if(x>bx0+20&&x<bx1-20&&y>by0+20&&y<by1-20) s+=`<circle cx="${x}" cy="${y}" r="2.5" fill="rgba(255,255,255,.18)"/>`; }
     if(L.sun){ const on=sw.__sun; s+=`<g id="rb-sky" style="cursor:pointer"><circle cx="120" cy="96" r="70" fill="${on?'rgba(255,230,90,.25)':'rgba(255,255,255,.06)'}" class="${on?'rb-goal':''}"/><text x="120" y="122" font-size="78" text-anchor="middle">${on?'☀️':'🌥️'}</text>${on?[0,1,2].map(i=>`<line class="rb-beam" x1="${170+i*12}" y1="${130+i*10}" x2="${222+i*8}" y2="${210+i*14}" stroke="#FFE45C" stroke-width="5" stroke-dasharray="8 10" stroke-linecap="round"/>`).join(''):''}</g>`; }
-    if(L.st){ const c=L.chk||{}; const lit=okNow||(done&&((c.mat||c.press||c.seq)?true:checkGoal(E).on)); s+=`<text x="840" y="80" font-size="58" text-anchor="middle">${lit?L.st[1]:L.st[0]}</text>`; }
+    if(L.st){ const c=L.chk||{}; const lit=okNow||(done&&((c.mat||c.press||c.seq)?true:checkGoal(E).on)); s+=`<text x="${bx1-60}" y="${by0+80}" font-size="58" text-anchor="middle">${lit?L.st[1]:L.st[0]}</text>`; }
     const wpath=(p,q)=>{ const mx=(p[0]+q[0])/2, my=Math.max(p[1],q[1])+50; return `M${p[0]} ${p[1]} Q${mx} ${my} ${q[0]} ${q[1]}`; };
     wires.forEach((w,i)=>{ const d=wpath(T[w[0]],T[w[1]]); const act=!E.short&&wireActive(E,i); const fx=i<nFx;
       s+=`<g opacity="${act||fx||selW===i?1:.55}"><path d="${d}" stroke="${selW===i?'#FF5D7A':'#1C2A40'}" stroke-width="${selW===i?17:13}" fill="none" stroke-linecap="round"/><path class="rb-wire" data-i="${i}" d="${d}" stroke="${act||E.short?COLS2[i%6]:fx?'#C9D3E0':'#9AA5B8'}" stroke-width="8" fill="none" stroke-linecap="round" style="cursor:${fx?'default':'pointer'}"/></g>`;
