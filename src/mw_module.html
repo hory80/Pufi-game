@@ -42,7 +42,6 @@
 @keyframes mwDive{0%{transform:none}35%{transform:translateY(-40px) rotate(-12deg)}100%{transform:translateY(60px) rotate(30deg);opacity:0}}
 .mw-dots{width:100%;height:100%;max-width:100%;display:block}
 .mw-dt .c{transition:fill .2s}
-.mw-dt.nx .c{animation:mwDotNx 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mw-dt.hint .c{animation:mwDotHint .6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;fill:#FF5D7A}
 .mw-dt.wrong{animation:mwShk .3s linear 2}
 @keyframes mwDotNx{50%{transform:scale(1.35)}}
@@ -357,15 +356,14 @@ function gDot(li){ const L=DOTL[li]; let ti=0, errs=0, busy=false, pic, key, num
       if(got===pts.length) complete(); return; }
     if(i<got||!tap) return; /* atingere pe alt punct sau pe o capcană */
     errs++; wrongRow++; boing(); const g=F.stage.querySelector(`.mw-dt[data-i="${i}"]`); if(g){ g.classList.remove('wrong'); void g.getBBox(); g.classList.add('wrong'); }
-    if(wrongRow>=2){ sp(DX().find(nums[got])); hint(false); } }
+  }
   function hint(speak){ const g=F.stage.querySelector('.mw-dt.nx'); if(g) g.classList.add('hint'); if(speak) sp(DX().find(nums[got])); }
   async function complete(){ busy=true; const svg=F.stage.firstChild; const line=svg.querySelector('#mw-dline'); line.setAttribute('points',pts.concat([pts[0]]).map(p=>p.join(',')).join(' '));
     await wait(350); if(myGen!==gen) return; svg.querySelector('#mw-dfill').setAttribute('opacity',1); svg.querySelector('#mw-deco').setAttribute('opacity',1);
     svg.querySelectorAll('.mw-dt').forEach(t=>{ t.style.transition='opacity .4s'; t.style.opacity=0; }); line.setAttribute('stroke-width','2.4'); svg.querySelector('#mw-dpic').classList.add(pic.anim||'mwDotHop');
     chime(); award(); F.dot(ti+1); try{ confetti(12); }catch(e){} const nm=DX().nm[key]; F.set('🎉 '+nm); await spW(nm,1600); if(myGen!==gen) return;
     ti++; if(ti>=3) return levelDone('dot',li,errs); show(); }
-  (function tick(){ if(myGen!==gen) return; idle++; if(!busy&&idle===12) hint(false); timers.push(setTimeout(tick,500)); })();
-  show(); }
+    show(); }
 
 /* ================= meniul lumii ================= */
 const GAMES=['add','cmp','nb','ord','dot','box','sb','ten'];
