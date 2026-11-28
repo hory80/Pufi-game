@@ -40,6 +40,20 @@
 @keyframes mwShk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .mw-dive .mw-pb{animation:mwDive .9s ease-in forwards;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes mwDive{0%{transform:none}35%{transform:translateY(-40px) rotate(-12deg)}100%{transform:translateY(60px) rotate(30deg);opacity:0}}
+.mw-dots{width:100%;height:100%;max-width:100%;display:block}
+.mw-dt .c{transition:fill .2s}
+.mw-dt.nx .c{animation:mwDotNx 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.mw-dt.hint .c{animation:mwDotHint .6s ease-in-out infinite;transform-box:fill-box;transform-origin:center;fill:#FF5D7A}
+.mw-dt.wrong{animation:mwShk .3s linear 2}
+@keyframes mwDotNx{50%{transform:scale(1.35)}}
+@keyframes mwDotHint{50%{transform:scale(2.2)}}
+#mw-dpic{transform-box:fill-box;transform-origin:center}
+.mwDotHop{animation:mwDH .7s ease-in-out 3}@keyframes mwDH{50%{transform:translateY(-8px)}}
+.mwDotShine{animation:mwDS 1s ease-in-out 3}@keyframes mwDS{50%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.2)}}
+.mwDotSwim{animation:mwDW 1s ease-in-out 3}@keyframes mwDW{25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
+.mwDotSpin{animation:mwDP 1.6s ease-in-out 2}@keyframes mwDP{to{transform:rotate(360deg)}}
+.mwDotBeat{animation:mwDB .5s ease-in-out 5}@keyframes mwDB{50%{transform:scale(1.15)}}
+.mwDotFly{animation:mwDF 1.6s ease-in forwards}@keyframes mwDF{30%{transform:translateY(4px)}100%{transform:translateY(-70px)}}
 .mw-stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;position:relative}
 .mw-stage>svg{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
 .mw-ans{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -161,24 +175,104 @@ function numLine(svg,lo,hi,start,steps,y){ y=y||330; const W=860, x0=20, k=W/(hi
   (async()=>{ for(let i=0;i<list.length;i++){ if(my!==gen) return; const nx=cur+list[i], x1=x0+(cur-lo)*k, x2=x0+(nx-lo)*k; svg.insertAdjacentHTML('beforeend',`<path d="M${x1} ${y-14} Q${(x1+x2)/2} ${y-70} ${x2} ${y-14}" stroke="#3BC48A" stroke-width="3" fill="none" stroke-dasharray="6 5"/><text x="${(x1+x2)/2}" y="${y-60}" font-size="18" font-weight="800" text-anchor="middle" fill="#2FA772">${Math.abs(list[i])===10?(list[i]>0?'+10':'−10'):i+1}</text>`);
       frog.setAttribute('x',x2); frog.setAttribute('y',y-30); pop(i+1); await wait(170); frog.setAttribute('y',y-8); await wait(330); cur=nx; } })(); }
 
+/* ================= 6. PUNCT CU PUNCT ================= */
+/* Copilul unește punctele în ordinea numerelor (cu degetul trăgând sau atingând pe rând). La final desenul se colorează și prinde viață. */
+const DOTX={
+ro:{game:['✏️','Punct cu punct'],lv:['Primele puncte','De la 1 la 10','De la 1 la 15','De la 1 la 20','Din 2 în 2','Din 5 în 5','Din 10 în 10','Înapoi, de la 20 la 1'],intro:'Unește punctele în ordine: unu, doi, trei… Ce desen apare?',step:n=>`Numără din ${n} în ${n} și unește punctele!`,back:'Numără înapoi, de la 20 la 1!',find:n=>`Caută numărul ${n}!`,nm:{house:'O casă!',crown:'O coroană!',fish:'Un pește!',star:'O stea!',heart:'O inimă!',rocket:'O rachetă!',tree:'Un brad!',sun:'Un soare!',apple:'Un măr!'}},
+de:{game:['✏️','Punkt zu Punkt'],lv:['Die ersten Punkte','Von 1 bis 10','Von 1 bis 15','Von 1 bis 20','In Zweierschritten','In Fünferschritten','In Zehnerschritten','Rückwärts von 20 bis 1'],intro:'Verbinde die Punkte der Reihe nach: eins, zwei, drei… Welches Bild kommt heraus?',step:n=>`Zähle in ${n}er-Schritten und verbinde die Punkte!`,back:'Zähle rückwärts von 20 bis 1!',find:n=>`Such die ${n}!`,nm:{house:'Ein Haus!',crown:'Eine Krone!',fish:'Ein Fisch!',star:'Ein Stern!',heart:'Ein Herz!',rocket:'Eine Rakete!',tree:'Ein Tannenbaum!',sun:'Eine Sonne!',apple:'Ein Apfel!'}},
+en:{game:['✏️','Dot to dot'],lv:['First dots','From 1 to 10','From 1 to 15','From 1 to 20','Count by 2s','Count by 5s','Count by 10s','Backwards from 20 to 1'],intro:'Join the dots in order: one, two, three… What picture appears?',step:n=>`Count by ${n}s and join the dots!`,back:'Count backwards from 20 to 1!',find:n=>`Find number ${n}!`,nm:{house:'A house!',crown:'A crown!',fish:'A fish!',star:'A star!',heart:'A heart!',rocket:'A rocket!',tree:'A tree!',sun:'A sun!',apple:'An apple!'}},
+fr:{game:['✏️','Relie les points'],lv:['Premiers points','De 1 à 10','De 1 à 15','De 1 à 20','De 2 en 2','De 5 en 5','De 10 en 10','À rebours, de 20 à 1'],intro:'Relie les points dans l’ordre : un, deux, trois… Quel dessin apparaît ?',step:n=>`Compte de ${n} en ${n} et relie les points !`,back:'Compte à rebours de 20 à 1 !',find:n=>`Cherche le ${n} !`,nm:{house:'Une maison !',crown:'Une couronne !',fish:'Un poisson !',star:'Une étoile !',heart:'Un cœur !',rocket:'Une fusée !',tree:'Un sapin !',sun:'Un soleil !',apple:'Une pomme !'}},
+es:{game:['✏️','Une los puntos'],lv:['Primeros puntos','Del 1 al 10','Del 1 al 15','Del 1 al 20','De 2 en 2','De 5 en 5','De 10 en 10','Hacia atrás, del 20 al 1'],intro:'Une los puntos en orden: uno, dos, tres… ¿Qué dibujo aparece?',step:n=>`¡Cuenta de ${n} en ${n} y une los puntos!`,back:'¡Cuenta hacia atrás del 20 al 1!',find:n=>`¡Busca el ${n}!`,nm:{house:'¡Una casa!',crown:'¡Una corona!',fish:'¡Un pez!',star:'¡Una estrella!',heart:'¡Un corazón!',rocket:'¡Un cohete!',tree:'¡Un abeto!',sun:'¡Un sol!',apple:'¡Una manzana!'}},
+it:{game:['✏️','Unisci i puntini'],lv:['Primi puntini','Da 1 a 10','Da 1 a 15','Da 1 a 20','Di 2 in 2','Di 5 in 5','Di 10 in 10','All’indietro, da 20 a 1'],intro:'Unisci i puntini in ordine: uno, due, tre… Che disegno appare?',step:n=>`Conta di ${n} in ${n} e unisci i puntini!`,back:'Conta all’indietro da 20 a 1!',find:n=>`Cerca il ${n}!`,nm:{house:'Una casa!',crown:'Una corona!',fish:'Un pesce!',star:'Una stella!',heart:'Un cuore!',rocket:'Un razzo!',tree:'Un abete!',sun:'Un sole!',apple:'Una mela!'}},
+pt:{game:['✏️','Ligue os pontos'],lv:['Primeiros pontos','De 1 a 10','De 1 a 15','De 1 a 20','De 2 em 2','De 5 em 5','De 10 em 10','De trás para a frente, de 20 a 1'],intro:'Ligue os pontos em ordem: um, dois, três… Que desenho aparece?',step:n=>`Conte de ${n} em ${n} e ligue os pontos!`,back:'Conte de trás para a frente, de 20 a 1!',find:n=>`Procure o ${n}!`,nm:{house:'Uma casa!',crown:'Uma coroa!',fish:'Um peixe!',star:'Uma estrela!',heart:'Um coração!',rocket:'Um foguete!',tree:'Um pinheiro!',sun:'Um sol!',apple:'Uma maçã!'}},
+nl:{game:['✏️','Verbind de stippen'],lv:['De eerste stippen','Van 1 tot 10','Van 1 tot 15','Van 1 tot 20','Met sprongen van 2','Met sprongen van 5','Met sprongen van 10','Terug van 20 tot 1'],intro:'Verbind de stippen op volgorde: één, twee, drie… Welke tekening verschijnt er?',step:n=>`Tel met sprongen van ${n} en verbind de stippen!`,back:'Tel terug van 20 tot 1!',find:n=>`Zoek de ${n}!`,nm:{house:'Een huis!',crown:'Een kroon!',fish:'Een vis!',star:'Een ster!',heart:'Een hart!',rocket:'Een raket!',tree:'Een dennenboom!',sun:'Een zon!',apple:'Een appel!'}},
+pl:{game:['✏️','Połącz kropki'],lv:['Pierwsze kropki','Od 1 do 10','Od 1 do 15','Od 1 do 20','Co 2','Co 5','Co 10','Wstecz, od 20 do 1'],intro:'Połącz kropki po kolei: jeden, dwa, trzy… Jaki obrazek się pojawi?',step:n=>`Licz co ${n} i łącz kropki!`,back:'Licz wstecz od 20 do 1!',find:n=>`Znajdź liczbę ${n}!`,nm:{house:'Domek!',crown:'Korona!',fish:'Rybka!',star:'Gwiazdka!',heart:'Serce!',rocket:'Rakieta!',tree:'Choinka!',sun:'Słońce!',apple:'Jabłko!'}},
+uk:{game:['✏️','З’єднай крапки'],lv:['Перші крапки','Від 1 до 10','Від 1 до 15','Від 1 до 20','Через 2','Через 5','Через 10','Назад, від 20 до 1'],intro:'З’єднай крапки по черзі: один, два, три… Який малюнок вийде?',step:n=>`Лічи через ${n} і з’єднуй крапки!`,back:'Лічи назад від 20 до 1!',find:n=>`Знайди число ${n}!`,nm:{house:'Будиночок!',crown:'Корона!',fish:'Рибка!',star:'Зірка!',heart:'Серце!',rocket:'Ракета!',tree:'Ялинка!',sun:'Сонце!',apple:'Яблуко!'}},
+ru:{game:['✏️','Соедини точки'],lv:['Первые точки','От 1 до 10','От 1 до 15','От 1 до 20','Через 2','Через 5','Через 10','Назад, от 20 до 1'],intro:'Соедини точки по порядку: один, два, три… Какой рисунок получится?',step:n=>`Считай через ${n} и соединяй точки!`,back:'Считай назад от 20 до 1!',find:n=>`Найди число ${n}!`,nm:{house:'Домик!',crown:'Корона!',fish:'Рыбка!',star:'Звезда!',heart:'Сердце!',rocket:'Ракета!',tree:'Ёлочка!',sun:'Солнце!',apple:'Яблоко!'}},
+hu:{game:['✏️','Pontról pontra'],lv:['Az első pontok','1-től 10-ig','1-től 15-ig','1-től 20-ig','Kettesével','Ötösével','Tízesével','Visszafelé 20-tól 1-ig'],intro:'Kösd össze a pontokat sorban: egy, kettő, három… Milyen rajz jön elő?',step:n=>({2:'Számolj kettesével, és kösd össze a pontokat!',5:'Számolj ötösével, és kösd össze a pontokat!',10:'Számolj tízesével, és kösd össze a pontokat!'})[n],back:'Számolj visszafelé 20-tól 1-ig!',find:n=>`Hol van a ${n}?`,nm:{house:'Egy ház!',crown:'Egy korona!',fish:'Egy hal!',star:'Egy csillag!',heart:'Egy szív!',rocket:'Egy rakéta!',tree:'Egy fenyőfa!',sun:'Egy nap!',apple:'Egy alma!'}}
+};
+const DX=()=>DOTX[(typeof lang!=='undefined'&&DOTX[lang])?lang:'en'];
+/* desenele (coordonate 0–100) */
+const starPts=(k,R,r,cx=50,cy=52,rot=-90)=>[...Array(k*2)].map((_,i)=>{ const a=(rot+i*180/k)*Math.PI/180, d=i%2?r:R; return [cx+d*Math.cos(a),cy+d*Math.sin(a)]; });
+const heartPts=n=>[...Array(n)].map((_,i)=>{ const t=Math.PI+i*2*Math.PI/n; const x=16*Math.pow(Math.sin(t),3), y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t); return [50+x*2.6,46-y*2.6]; });
+const applePts=n=>[...Array(n)].map((_,i)=>{ const t=-Math.PI/2+i*2*Math.PI/n; let r=38*(1-.13*Math.pow(Math.cos((t+Math.PI/2)/2),40)); const dip=Math.exp(-Math.pow((t+Math.PI/2+ (t>Math.PI?-2*Math.PI:0)),2)*14)*9; r-=dip; return [50+r*Math.cos(t)*1.05,56+r*Math.sin(t)]; });
+const HEART10=[[50,90],[24,66],[9,42],[12,22],[30,12],[50,26],[70,12],[88,22],[91,42],[76,66]];
+const DOTPIC={
+ house:{p:[[15,90],[15,48],[50,14],[85,48],[85,90],[50,90]],fill:'#FFB4A2',deco:`<rect x="42" y="62" width="16" height="28" rx="2" fill="#7A4E2D"/><rect x="22" y="56" width="13" height="12" fill="#BFE6FF" stroke="#24325F"/><rect x="65" y="56" width="13" height="12" fill="#BFE6FF" stroke="#24325F"/><text x="68" y="34" font-size="12">🐦</text>`,anim:'mwDotHop'},
+ crown:{p:[[15,82],[15,30],[33,55],[50,18],[67,55],[85,30],[85,82]],fill:'#FFC83D',deco:`<circle cx="32" cy="70" r="4.5" fill="#FF5D7A"/><circle cx="50" cy="70" r="4.5" fill="#3BC48A"/><circle cx="68" cy="70" r="4.5" fill="#4AA8FF"/>`,anim:'mwDotShine'},
+ fish:{p:[[8,50],[30,28],[60,28],[78,42],[94,24],[94,76],[78,58],[60,72],[30,72]],fill:'#4ECDC4',deco:`<circle cx="26" cy="46" r="4" fill="#fff"/><circle cx="25" cy="46" r="2" fill="#24325F"/><path d="M45 34 Q52 50 45 66" stroke="#24325F" stroke-width="1.5" fill="none" opacity=".5"/><circle cx="4" cy="38" r="2" fill="#BFE6FF"/><circle cx="2" cy="28" r="1.5" fill="#BFE6FF"/>`,anim:'mwDotSwim'},
+ star:{p:starPts(5,42,18),fill:'#FFD23F',deco:`<circle cx="43" cy="50" r="2.5" fill="#24325F"/><circle cx="57" cy="50" r="2.5" fill="#24325F"/><path d="M44 58 Q50 63 56 58" stroke="#24325F" stroke-width="1.8" fill="none"/>`,anim:'mwDotSpin'},
+ heart:{p:HEART10,fill:'#FF5D7A',deco:'',anim:'mwDotBeat'},
+ rocket:{p:[[50,5],[66,28],[66,66],[82,84],[60,78],[50,92],[40,78],[18,84],[34,66],[34,28]],fill:'#E9EEF8',deco:`<circle cx="50" cy="40" r="7" fill="#4AA8FF" stroke="#24325F" stroke-width="1.5"/><text x="50" y="104" font-size="12" text-anchor="middle">🔥</text>`,anim:'mwDotFly'},
+ tree:{p:[[50,5],[70,30],[60,30],[78,55],[64,55],[85,80],[55,80],[55,95],[45,95],[45,80],[15,80],[36,55],[22,55],[40,30],[30,30]],fill:'#3BC48A',deco:`<text x="50" y="12" font-size="12" text-anchor="middle">⭐</text><circle cx="42" cy="45" r="3" fill="#FF5D7A"/><circle cx="60" cy="62" r="3" fill="#FFC83D"/><circle cx="36" cy="70" r="3" fill="#4AA8FF"/>`,anim:'mwDotHop'},
+ heart15:{p:heartPts(15),fill:'#FF5D7A',deco:'',anim:'mwDotBeat',nm:'heart'},
+ apple15:{p:applePts(15),fill:'#FF6B6B',deco:`<path d="M50 20 Q52 10 56 6" stroke="#7A4E2D" stroke-width="2.5" fill="none"/><path d="M54 14 Q66 6 72 14 Q62 20 54 14Z" fill="#3BC48A"/>`,anim:'mwDotHop',nm:'apple'},
+ sun:{p:starPts(10,46,30),fill:'#FFC83D',deco:`<circle cx="44" cy="48" r="2.5" fill="#24325F"/><circle cx="56" cy="48" r="2.5" fill="#24325F"/><path d="M43 58 Q50 64 57 58" stroke="#24325F" stroke-width="1.8" fill="none"/>`,anim:'mwDotSpin'},
+ heart20:{p:heartPts(20),fill:'#FF5D7A',deco:'',anim:'mwDotBeat',nm:'heart'},
+ apple20:{p:applePts(20),fill:'#FF6B6B',deco:`<path d="M50 20 Q52 10 56 6" stroke="#7A4E2D" stroke-width="2.5" fill="none"/><path d="M54 14 Q66 6 72 14 Q62 20 54 14Z" fill="#3BC48A"/>`,anim:'mwDotHop',nm:'apple'},
+ star10:{p:starPts(5,42,18),fill:'#FFD23F',deco:'',anim:'mwDotSpin',nm:'star'},
+ heart10:{p:HEART10,fill:'#FF5D7A',deco:'',anim:'mwDotBeat',nm:'heart'},
+ rocket10:{p:null,nm:'rocket'}
+};
+DOTPIC.rocket10=Object.assign({},DOTPIC.rocket,{nm:'rocket'});
+const DOTL=[{pics:['house','crown','fish'],a:1,s:1},{pics:['star','heart','rocket'],a:1,s:1},{pics:['tree','heart15','apple15'],a:1,s:1},{pics:['sun','heart20','apple20'],a:1,s:1},
+ {pics:['star10','heart10','rocket10'],a:2,s:2},{pics:['rocket10','star10','heart10'],a:5,s:5},{pics:['heart10','rocket10','star10'],a:10,s:10},{pics:['apple20','sun','heart20'],a:20,s:-1}];
+function gDot(li){ const L=DOTL[li]; let ti=0, errs=0, busy=false, pic, nums, got, idle=0, wrongRow=0, pts; const F=frame('',3); const myGen=gen; const pics=shuf(L.pics);
+  const say0=()=>L.s<0?DX().back:L.s>1?DX().step(L.s):DX().intro;
+  function show(){ busy=false; got=0; wrongRow=0; idle=0; pic=DOTPIC[pics[ti]]; pts=pic.p; nums=pts.map((_,i)=>L.a+L.s*i);
+    F.set('✏️ '+say0()); if(ti===0) sp(say0());
+    F.ctrl.innerHTML=''; const row=el('div'); row.style.cssText='display:flex;gap:10px;justify-content:center'; row.append(btn('🔊','',()=>sp(say0())),btn('❓','',()=>{ idle=99; hint(true); })); F.ctrl.append(row); draw(); }
+  const cx=pts=>pts.reduce((s,p)=>s+p[0],0)/pts.length, cy=pts=>pts.reduce((s,p)=>s+p[1],0)/pts.length;
+  function draw(){ const mx=cx(pts), my=cy(pts); const small=pts.length>12; const md=pts.reduce((a,p)=>a+Math.hypot(p[0]-mx,p[1]-my),0)/pts.length;
+    let s=`<svg viewBox="-12 -12 124 124" class="mw-dots" style="touch-action:none"><rect x="-12" y="-12" width="124" height="124" rx="8" fill="#FFFDF5"/>`;
+    s+=`<g id="mw-dpic"><polygon id="mw-dfill" points="${pts.map(p=>p.join(',')).join(' ')}" fill="${pic.fill}" stroke="none" opacity="0"/>`;
+    s+=`<g id="mw-deco" opacity="0">${pic.deco||''}</g>`;
+    s+=`<polyline id="mw-dline" points="${pts.slice(0,got).map(p=>p.join(',')).join(' ')}" fill="none" stroke="#24325F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    s+=`<line id="mw-drub" x1="0" y1="0" x2="0" y2="0" stroke="#FF8A3D" stroke-width="1.2" stroke-dasharray="2 2" opacity="0"/>`;
+    pts.forEach((p,i)=>{ const dx=p[0]-mx, dy=p[1]-my, d=Math.hypot(dx,dy)||1, out=d>=md*.85?1:-1 /* punctele dinăuntru (la stele) au numărul spre centru */, k=(small?5.2:6.2)*out, lx=p[0]+dx/d*k, ly=p[1]+dy/d*k+1.6;
+      s+=`<g class="mw-dt${i<got?' done':''}${i===got?' nx':''}" data-i="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="7" fill="transparent"/><circle class="c" cx="${p[0]}" cy="${p[1]}" r="${small?1.9:2.3}" fill="${i<got?'#24325F':'#FF8A3D'}"/><text x="${lx}" y="${ly}" font-size="${small?4.2:5}" font-weight="900" text-anchor="middle" fill="#24325F">${nums[i]}</text></g>`; });
+    F.stage.innerHTML=s+'</svg>'; const svg=F.stage.firstChild;
+    const toSvg=e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x,q.y]; };
+    const near=(x,y)=>{ let best=-1, bd=8; pts.forEach((p,i)=>{ const d=Math.hypot(p[0]-x,p[1]-y); if(d<bd){ bd=d; best=i; } }); return best; };
+    let down=false;
+    svg.onpointerdown=e=>{ if(busy) return; down=true; try{ svg.setPointerCapture(e.pointerId); }catch(_){} const [x,y]=toSvg(e); const i=near(x,y); if(i>=0) touch(i,true); };
+    svg.onpointermove=e=>{ if(!down||busy) return; const [x,y]=toSvg(e); const rub=svg.querySelector('#mw-drub'); if(got>0){ const p=pts[got-1]; rub.setAttribute('x1',p[0]); rub.setAttribute('y1',p[1]); rub.setAttribute('x2',x); rub.setAttribute('y2',y); rub.setAttribute('opacity',1); } const i=near(x,y); if(i===got) touch(i,false); };
+    svg.onpointerup=svg.onpointercancel=()=>{ down=false; const rub=svg.querySelector('#mw-drub'); if(rub) rub.setAttribute('opacity',0); }; }
+  function touch(i,tap){ idle=0; if(i===got){ wrongRow=0; got++; pop(Math.min(got,20)); sp(String(nums[i]));
+      const svg=F.stage.firstChild; svg.querySelector('#mw-dline').setAttribute('points',pts.slice(0,got).map(p=>p.join(',')).join(' '));
+      svg.querySelectorAll('.mw-dt').forEach(g=>{ const j=+g.dataset.i; g.classList.toggle('done',j<got); g.classList.toggle('nx',j===got); g.classList.remove('hint'); g.querySelector('.c').setAttribute('fill',j<got?'#24325F':'#FF8A3D'); });
+      if(got===pts.length) complete(); return; }
+    if(i<got||!tap) return; /* atingere pe alt punct */
+    errs++; wrongRow++; boing(); const g=F.stage.querySelector(`.mw-dt[data-i="${i}"]`); if(g){ g.classList.remove('wrong'); void g.getBBox(); g.classList.add('wrong'); }
+    if(wrongRow>=2){ sp(DX().find(nums[got])); hint(false); } }
+  function hint(speak){ const g=F.stage.querySelector('.mw-dt.nx'); if(g) g.classList.add('hint'); if(speak) sp(DX().find(nums[got])); }
+  async function complete(){ busy=true; const svg=F.stage.firstChild; const line=svg.querySelector('#mw-dline'); line.setAttribute('points',pts.concat([pts[0]]).map(p=>p.join(',')).join(' '));
+    await wait(350); if(myGen!==gen) return; svg.querySelector('#mw-dfill').setAttribute('opacity',1); svg.querySelector('#mw-deco').setAttribute('opacity',1);
+    svg.querySelectorAll('.mw-dt').forEach(t=>{ t.style.transition='opacity .4s'; t.style.opacity=0; }); svg.querySelector('#mw-dline').setAttribute('stroke-width','2.4'); svg.querySelector('#mw-dpic').classList.add(pic.anim||'mwDotHop');
+    chime(); award(); F.dot(ti+1); try{ confetti(12); }catch(e){} const nm=DX().nm[pic.nm||pics[ti]]; F.set('🎉 '+nm); await spW(nm,1600); if(myGen!==gen) return;
+    ti++; if(ti>=3) return levelDone('dot',li,errs); show(); }
+  (function tick(){ if(myGen!==gen) return; idle++; if(!busy&&idle===12) hint(false); timers.push(setTimeout(tick,500)); })();
+  show(); }
+
 /* ================= meniul lumii ================= */
-const GAMES=['add','cmp','nb','ord','box','sb','ten'];
-const LEVELS={add:'lvAdd',cmp:'lvCmp',nb:'lvNb',ord:'lvOrd',box:'lvBox'};
+const GAMES=['add','cmp','nb','ord','dot','box','sb','ten'];
+const GN=k=>X().games[k]||(k==='dot'?DX().game:['','']), LN=k=>k==='dot'?DX().lv:X()[LEVELS[k]];
+const LEVELS={add:'lvAdd',cmp:'lvCmp',nb:'lvNb',ord:'lvOrd',dot:'lvDot',box:'lvBox'};
 function home(){ stopAll(); back=null; curLevels=null; $('title').textContent=X().title; $('back').textContent=X().back; $('all').hidden=true; pill(); main.innerHTML='';
   const head=el('div','rb-head'); head.append(el('div','rb-face','<div style="font-size:clamp(40px,7vh,58px);line-height:1">🦉</div>')); const b=el('div','rb-bubble'); b.textContent=X().hello; head.append(b); main.append(head);
-  const g=el('div','mw-grid'); GAMES.forEach(k=>{ const L=LEVELS[k]?X()[LEVELS[k]].length:0, got=L?[...Array(L)].reduce((s,_,i)=>s+(data.prog[k+i]||0),0):null;
-    const c=el('button','rb-card',`<span class="ic">${X().games[k][0]}</span><span class="t">${X().games[k][1]}</span>${got!=null?`<span class="p">⭐ ${got}/${L*3}</span>`:''}`);
+  const g=el('div','mw-grid'); GAMES.forEach(k=>{ const L=LEVELS[k]?LN(k).length:0, got=L?[...Array(L)].reduce((s,_,i)=>s+(data.prog[k+i]||0),0):null;
+    const c=el('button','rb-card',`<span class="ic">${GN(k)[0]}</span><span class="t">${GN(k)[1]}</span>${got!=null?`<span class="p">⭐ ${got}/${L*3}</span>`:''}`);
     c.dataset.lk='mw:'+k; c.onclick=()=>{ blip(); if(k==='sb'){ window.openSoroban&&window.openSoroban(); return; } if(k==='ten'){ root.hidden=true; window.__openMainGame&&window.__openMainGame('ten'); return; } levels(k); }; g.appendChild(c); });
   main.appendChild(g); sp(X().hello); }
 const isOpen=(k,i)=>data.all||i===0||(data.prog[k+(i-1)]||0)>0;
 function levels(k){ stopAll(); back=home; curLevels=()=>levels(k); $('all').hidden=false; $('all').textContent=data.all?X().allOn:X().allOff; main.innerHTML='';
-  const head=el('div','rb-head'); head.append(el('div','rb-face',`<div style="font-size:clamp(40px,7vh,58px);line-height:1">${X().games[k][0]}</div>`)); const b=el('div','rb-bubble'); b.textContent=X().games[k][1]; head.append(b); main.append(head);
-  const g=el('div','mw-grid'); const names=X()[LEVELS[k]]; const cur=names.findIndex((_,i)=>isOpen(k,i)&&!(data.prog[k+i]>0));
+  const head=el('div','rb-head'); head.append(el('div','rb-face',`<div style="font-size:clamp(40px,7vh,58px);line-height:1">${GN(k)[0]}</div>`)); const b=el('div','rb-bubble'); b.textContent=GN(k)[1]; head.append(b); main.append(head);
+  const g=el('div','mw-grid'); const names=LN(k); const cur=names.findIndex((_,i)=>isOpen(k,i)&&!(data.prog[k+i]>0));
   names.forEach((nm,i)=>{ const open=isOpen(k,i), s=data.prog[k+i]||0; const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="n">${X().lvl(i+1)}</span><span class="t">${nm}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
     c.onclick=()=>{ if(!open){ sp(X().locked); return; } blip(); play(k,i); }; g.appendChild(c); });
   main.appendChild(g); }
-function play(k,i){ stopAll(); back=()=>levels(k); curRestart=()=>play(k,i); $('all').hidden=true; ({add:gAdd,cmp:gCmp,nb:gNb,ord:gOrd,box:gBox})[k](i); }
-function levelDone(k,i,errs){ finish(k+i,rate(errs),i<X()[LEVELS[k]].length-1?()=>play(k,i+1):null); }
+function play(k,i){ stopAll(); back=()=>levels(k); curRestart=()=>play(k,i); $('all').hidden=true; ({add:gAdd,cmp:gCmp,nb:gNb,ord:gOrd,dot:gDot,box:gBox})[k](i); }
+function levelDone(k,i,errs){ finish(k+i,rate(errs),i<LN(k).length-1?()=>play(k,i+1):null); }
 
 /* ================= 1. ADUNĂRI ȘI SCĂDERI ================= */
 const ADDL=[{t:'add',max:5,obj:1},{t:'add',max:10,obj:1},{t:'sub',max:10,obj:1},{t:'add',max:20,obj:1},{t:'sub',max:20,obj:1},{t:'mix',max:20},{t:'tens',max:100},{t:'h',max:100}];
