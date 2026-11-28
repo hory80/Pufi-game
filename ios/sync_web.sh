@@ -6,7 +6,7 @@ SRC="$HERE/.."
 DST="$HERE/PufiStars/WebContent"
 mkdir -p "$DST"
 cp "$SRC/index.html" "$DST/index.html"
-for d in foto imn fotbal; do
-  if [ -d "$SRC/$d" ]; then rsync -a --delete "$SRC/$d/" "$DST/$d/"; fi
+for d in foto imn fotbal isl benzi; do
+  if [ -d "$SRC/$d" ]; then rsync -a --delete --exclude raw/ "$SRC/$d/" "$DST/$d/"; fi
 done
 echo "Web game synced to $DST"

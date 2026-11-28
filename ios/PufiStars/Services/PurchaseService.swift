@@ -1,7 +1,7 @@
 import Foundation
 import StoreKit
 
-/// Acces gratuit la lansare, apoi o singură achiziție Apple: `unlock_all`.
+/// Activități gratuite și acces complet prin achiziția Apple `unlock_all`.
 @MainActor
 final class PurchaseService {
     static let shared = PurchaseService()
@@ -10,7 +10,6 @@ final class PurchaseService {
     private let grandfatheredStore = GrandfatheredStore()
     private var configured = false
     private var purchased = false
-    private var originalPurchaseDate: Date?
     private var product: Product?
     private var updatesTask: Task<Void, Never>?
     private var refreshTask: Task<Void, Never>?
@@ -41,27 +40,17 @@ final class PurchaseService {
         #endif
     }
 
-    private var isolatedStoreKitTest: Bool {
-        #if DEBUG
-        return storeKitTest
-        #else
-        return false
-        #endif
-    }
-
     private func access() -> Bool {
         #if DEBUG
         if let testOverrides {
-            return EntitlementPolicy.isUnlocked(now: testOverrides.now,
-                originalPurchaseDate: testOverrides.originalPurchaseDate, grandfathered: false,
+            return EntitlementPolicy.isUnlocked(grandfathered: testOverrides.grandfathered,
                 premium: storeKitTest ? purchased : testOverrides.premium)
         }
         if !storeKitTest { return true }
-        // StoreKit Test fără dată explicită verifică accesul unui utilizator nou după limită.
+        // StoreKit Test verifică un utilizator nou, fără eligibilitate reală.
         if storeKitTest { return purchased }
         #endif
-        return EntitlementPolicy.isUnlocked(now: Date(), originalPurchaseDate: originalPurchaseDate,
-            grandfathered: grandfatheredStore.isGrandfathered, premium: purchased)
+        return EntitlementPolicy.isUnlocked(grandfathered: grandfatheredStore.isGrandfathered, premium: purchased)
     }
 
     func configure() {
@@ -100,7 +89,7 @@ final class PurchaseService {
         guard !simulated else { isPremium = access(); done(isPremium); return }
         let id = UUID()
         refreshWaiters[id] = done
-        // Răspundem o singură dată; AppTransaction lent nu blochează jocul.
+        // Răspundem o singură dată; StoreKit lent nu blochează jocul.
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self else { return }
             self.isPremium = self.access()
@@ -110,18 +99,6 @@ final class PurchaseService {
         refreshTask = Task { [weak self] in
             guard let self else { return }
             await self.readEntitlements()
-            if !self.isolatedStoreKitTest, self.originalPurchaseDate == nil {
-                do {
-                    if case .verified(let transaction) = try await AppTransaction.shared {
-                        self.originalPurchaseDate = transaction.originalPurchaseDate
-                        if EntitlementPolicy.qualifies(self.originalPurchaseDate), !self.grandfatheredStore.save() {
-                            NSLog("Pufi could not persist grandfathered access in Keychain")
-                        }
-                    }
-                } catch {
-                    NSLog("Pufi AppTransaction unavailable: %@", error.localizedDescription)
-                }
-            }
             self.isPremium = self.access()
             self.refreshTask = nil
             let callbacks = Array(self.refreshWaiters.values)
