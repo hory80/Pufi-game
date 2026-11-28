@@ -3,16 +3,16 @@ const {chromium}=require('playwright');
 await p.goto('file://'+__dirname+'/index.html'); await p.waitForTimeout(900);
 const N=[8,10,8,7,5,7], names=['lever','gears','bike','ramp','pulley','cata'];
 const openLv=async(L,si,li)=>{ await p.evaluate(l=>window.__switchLang(l),L); await p.evaluate(()=>{ started=true; window.openRobo(); }); await p.waitForTimeout(80);
-  await p.evaluate(()=>[...document.querySelectorAll('.rb-card')][1].click()); await p.waitForTimeout(80);
+  await p.evaluate(()=>document.querySelector('.rb-st[data-z="mech"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))); await p.waitForTimeout(80);
   await p.evaluate(si=>[...document.querySelectorAll('.rb-card')][si].click(),si); await p.waitForTimeout(80);
   await p.evaluate(()=>{ const a=document.getElementById('rb-all'); if([...document.querySelectorAll('.rb-grid .rb-card')].some(c=>c.classList.contains('lock'))) a.click(); }); await p.waitForTimeout(80);
   await p.evaluate(li=>[...document.querySelectorAll('.rb-grid .rb-card')][li].click(),li); await p.waitForTimeout(250); };
 const bub=()=>p.evaluate(()=>[...document.querySelectorAll('.rb-bubble')].filter(x=>x.offsetParent).map(x=>x.textContent).join('|'));
 const won=()=>p.evaluate(()=>!document.getElementById('rb-ov').hidden);
 const S=(x,y)=>p.evaluate(([x,y])=>{ const s=document.querySelector('.rb-stage svg'); const pt=s.createSVGPoint(); pt.x=x; pt.y=y; const q=pt.matrixTransform(s.getScreenCTM()); return [q.x,q.y]; },[x,y]);
-await p.evaluate(()=>{ window.openRobo(); [...document.querySelectorAll('.rb-card')][1].click(); }); console.log('menu',await p.evaluate(()=>[...document.querySelectorAll('.rb-card')].map(c=>c.querySelector('.t').textContent+' '+c.querySelector('.p').textContent).join(' | ')));
+await p.evaluate(()=>{ window.openRobo(); document.querySelector('.rb-st[data-z="mech"]').dispatchEvent(new MouseEvent('click',{bubbles:true})); }); console.log('menu',await p.evaluate(()=>[...document.querySelectorAll('.rb-card')].map(c=>c.querySelector('.t').textContent+' '+c.querySelector('.p').textContent).join(' | ')));
 for(const L of (process.argv[2]||'ro').split(',')){ const bad=[]; for(let si=0;si<6;si++) for(let li=0;li<N[si];li++){ await openLv(L,si,li); const t=await bub(); if(!t||/undefined|NaN/.test(t)) bad.push(names[si]+li+':'+t); }
-  const menu=await p.evaluate(()=>{ window.openRobo(); [...document.querySelectorAll('.rb-card')][1].click(); return [...document.querySelectorAll('.rb-card .t')].map(x=>x.textContent).join(','); });
+  const menu=await p.evaluate(()=>{ window.openRobo(); document.querySelector('.rb-st[data-z="mech"]').dispatchEvent(new MouseEvent('click',{bubbles:true})); return [...document.querySelectorAll('.rb-card .t')].map(x=>x.textContent).join(','); });
   console.log(L,bad.length?bad.join(' ; '):'ok',/undefined/.test(menu)?'MENU BAD '+menu:'',errs.splice(0).join(' / ')); }
 if(process.argv[3]){
 if(0){

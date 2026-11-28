@@ -18,6 +18,46 @@
 .rb-card.lock{opacity:.45;filter:grayscale(.7)} .rb-card.lock::after{content:'🔒';position:absolute;top:6px;right:10px}
 .rb-card.cur{outline:4px solid var(--sun)}
 .rb-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:12px;align-content:start;padding:4px}
+.rb-cards{flex:1 1 min(420px,100%);align-content:center}
+.rb-cards .rb-card,.rb-grid .rb-card{box-shadow:0 7px 0 var(--zc,#B8C8EC);border-top:6px solid var(--zc,transparent)}
+.rb-cards .rb-card .ic{font-size:clamp(2.6rem,7vh,3.6rem)}
+.rb-grid .rb-card .n{font-size:1.9rem;font-weight:900;line-height:1}
+.rb-grid .rb-card.cur{outline:4px solid var(--zc,#FFC83D);animation:rbStBob 1.2s ease-in-out infinite}
+.rb-grid .rb-card.cur::after{content:'🤖';position:absolute;top:-16px;right:-8px;font-size:30px;animation:rbArr 1s ease-in-out infinite}
+.rb-hubw{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%}
+.rb-hubbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rb-hubbar .rb-bubble{flex:1 1 220px}
+.rb-bolts{background:#fff;border-radius:18px;padding:6px 12px;font-weight:900;display:flex;align-items:center;gap:6px;font-size:1.15rem;box-shadow:0 4px 0 #B8C8EC}
+.rb-bbar{width:70px;height:12px;border-radius:6px;background:#E3E9F7;overflow:hidden;display:inline-block}
+.rb-bbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC83D,#FF8A3D);border-radius:6px}
+.rb-gift{animation:rbStBob 1s ease-in-out infinite}
+.rb-map{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.rb-map svg{width:100%;height:100%;display:block}
+.rb-b.rb-play{font-size:clamp(1.4rem,3.4vh,1.9rem);padding:12px 34px;align-self:center;min-width:220px;background:var(--zc,#3BC48A);animation:rbStBob 1.6s ease-in-out infinite}
+.rb-play .zi{font-size:1.2em;margin-left:6px}
+.rb-st .rb-stIn,.rb-arrow,.rb-sway,.rb-sun,.rb-wave,.rb-flame{transform-box:fill-box;transform-origin:center}
+.rb-st.cur .rb-stIn{animation:rbStBob 1.2s ease-in-out infinite}
+.rb-st.pop .rb-stIn{animation:rbStPop .5s}
+@keyframes rbStBob{50%{transform:scale(1.07)}}
+@keyframes rbStPop{40%{transform:scale(.85)}}
+.rb-arrow{animation:rbArr 1s ease-in-out infinite}
+@keyframes rbArr{50%{transform:translateY(10px)}}
+.rb-wave{animation:rbWv 4s ease-in-out infinite}@keyframes rbWv{50%{transform:translateX(18px)}}
+.rb-cloud{animation:rbCl 40s ease-in-out infinite}@keyframes rbCl{50%{transform:translateX(-260px)}}
+.rb-sway{transform-origin:bottom center;animation:rbSw 3s ease-in-out infinite}@keyframes rbSw{50%{transform:rotate(5deg)}}
+.rb-sun{animation:rbSpin 30s linear infinite}
+.rb-flame{transform-origin:top center;animation:rbFl .25s ease-in-out infinite alternate}@keyframes rbFl{to{transform:scaleY(.6)}}
+.rb-hubRobo .rb-look{transition:transform .25s}
+.rb-ovG{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
+.rb-gain{font-size:1.8rem;font-weight:900;color:#7A5A00;animation:rbStPop .6s}
+.rb-box{position:fixed;inset:0;z-index:60;background:#24325FD9;display:flex;align-items:center;justify-content:center;padding:16px}
+.rb-boxIn{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(440px,94vw)}
+.rb-gbox{width:min(300px,70vw);cursor:pointer;animation:rbStBob 1.4s ease-in-out infinite}
+.rb-gbox.shake{animation:rbShake .45s}
+.rb-gbox .lid{transition:transform .6s ease-in}
+.rb-gbox.open .lid{transform:translate(30px,-160px) rotate(25deg)}
+.rb-reveal{animation:rbRev .7s cubic-bezier(.3,1.6,.5,1)}@keyframes rbRev{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+
 .rb-head{display:flex;align-items:center;gap:10px;width:100%}
 .rb-face{width:clamp(48px,8vh,70px);flex:0 0 auto;cursor:pointer}
 .rb-bubble{flex:1;background:var(--card);border-radius:20px;padding:8px 14px;font-weight:800;font-size:clamp(1rem,2.6vw,1.45rem);line-height:1.2;position:relative;cursor:pointer;min-height:2.2em;display:flex;align-items:center}
@@ -271,7 +311,7 @@ en:{back:'⬅ Back',allOn:'🔓 All: ON',allOff:'🔓 All: OFF',
 const X=()=>TR('rb',TX);
 
 /* ================= date + salvare ================= */
-let data={prog:{},look:{color:'orange',wheels:'wheels',ant:'ball',arms:'arms',eyes:'round'},all:false,hello:false};
+let data={prog:{},look:{color:'orange',wheels:'wheels',ant:'ball',arms:'arms',eyes:'round',hat:'none',acc:'none'},all:false,hello:false};
 try{ const d=JSON.parse(localStorage.getItem('rb_data')||'null'); if(d) data=Object.assign(data,d); }catch(e){}
 const save=()=>{ try{ localStorage.setItem('rb_data',JSON.stringify(data)); }catch(e){} };
 const gstars=()=>(typeof stars!=='undefined'?stars:0);
@@ -279,16 +319,35 @@ function pill(){ $('stars').textContent='⭐ '+gstars(); }
 function award(n){ try{ stars+=(n||1); renderBar(); }catch(e){} pill(); }
 
 /* ================= robotul ================= */
-const COLS={orange:['#FF8A3D','#C9561A'],blue:['#4AA8FF','#1F6FD1'],green:['#3BC48A','#23935F'],purple:['#9B7BFF','#6A46E0'],pink:['#FF7EB6','#D84C8B'],silver:['#D5DDE8','#8D99AB']};
+const COLS={gold:['#FFC83D','#C99400'],red:['#FF5D5D','#C23030'],orange:['#FF8A3D','#C9561A'],blue:['#4AA8FF','#1F6FD1'],green:['#3BC48A','#23935F'],purple:['#9B7BFF','#6A46E0'],pink:['#FF7EB6','#D84C8B'],silver:['#D5DDE8','#8D99AB']};
 const PARTS={color:[['orange',0],['blue',0],['green',5],['purple',15],['pink',30],['silver',60]],
- wheels:[['wheels',0],['tracks',10],['legs',25]],ant:[['ball',0],['bulb',8],['dish',20]],arms:[['arms',0],['claws',12],['none',0]],eyes:[['round',0],['hearts',20],['stars',40]]};
+ wheels:[['wheels',0],['tracks',10],['legs',25]],ant:[['ball',0],['bulb',8],['dish',20],['star',-1]],arms:[['arms',0],['claws',12],['none',0]],eyes:[['round',0],['hearts',20],['stars',40],['shades',-1]],
+ hat:[['none',0],['cap',-1],['crown',-1],['party',-1],['helmet',-1],['tophat',-1],['pirate',-1],['flower',-1]],acc:[['none',0],['bow',-1],['scarf',-1],['cape',-1],['jetpack',-1],['medal',-1]]};
+PARTS.color.push(['gold',-1],['red',-1]);
 function eyesSVG(t){
   if(t==='hearts') return '<text x="-11" y="-30" text-anchor="middle" font-size="16" fill="#FF6FA0">♥</text><text x="11" y="-30" text-anchor="middle" font-size="16" fill="#FF6FA0">♥</text>';
   if(t==='stars') return '<text x="-11" y="-30" text-anchor="middle" font-size="16" fill="#FFD84A">★</text><text x="11" y="-30" text-anchor="middle" font-size="16" fill="#FFD84A">★</text>';
+  if(t==='shades') return '<rect x="-24" y="-44" width="20" height="13" rx="5" fill="#111"/><rect x="4" y="-44" width="20" height="13" rx="5" fill="#111"/><rect x="-5" y="-41" width="10" height="3" fill="#111"/><path d="M-20 -41 L-14 -41 M8 -41 L14 -41" stroke="#fff" stroke-width="2" opacity=".7"/>';
   return '<circle cx="-11" cy="-37" r="5.5" fill="#6FF2FF"/><circle cx="11" cy="-37" r="5.5" fill="#6FF2FF"/><circle cx="-9" cy="-39" r="1.8" fill="#fff"/><circle cx="13" cy="-39" r="1.8" fill="#fff"/>';
 }
+function hatSVG(h){ switch(h){
+  case 'cap': return '<g data-part="hat"><path d="M-30 -58 Q-30 -86 0 -86 Q30 -86 30 -58Z" fill="#E8303A" stroke="#A81E26" stroke-width="2.5"/><path d="M22 -60 L52 -58 Q50 -52 22 -54Z" fill="#B81F28"/><circle cx="0" cy="-86" r="4" fill="#fff"/></g>';
+  case 'crown': return '<g data-part="hat"><path d="M-26 -58 L-29 -88 L-14 -72 L0 -94 L14 -72 L29 -88 L26 -58Z" fill="#FFD23F" stroke="#C99400" stroke-width="2.5" stroke-linejoin="round"/><circle cx="0" cy="-66" r="4" fill="#FF5D7A"/><circle cx="-15" cy="-64" r="3" fill="#4AA8FF"/><circle cx="15" cy="-64" r="3" fill="#3BC48A"/></g>';
+  case 'party': return '<g data-part="hat"><path d="M-17 -58 L0 -104 L17 -58Z" fill="#9B7BFF" stroke="#6A46E0" stroke-width="2.5" stroke-linejoin="round"/><path d="M-11 -74 L11 -70 M-6 -88 L7 -85" stroke="#FFD23F" stroke-width="4"/><circle cx="0" cy="-104" r="6" fill="#FF5D7A"/></g>';
+  case 'helmet': return '<g data-part="hat"><path d="M-36 -54 Q-36 -96 0 -96 Q36 -96 36 -54Z" fill="#FFC83D" stroke="#C99400" stroke-width="2.5"/><rect x="-42" y="-58" width="84" height="8" rx="4" fill="#FFB000" stroke="#C99400" stroke-width="2"/><rect x="-5" y="-94" width="10" height="36" rx="4" fill="#FFB000"/></g>';
+  case 'tophat': return '<g data-part="hat"><rect x="-20" y="-104" width="40" height="44" rx="4" fill="#24325F"/><rect x="-20" y="-72" width="40" height="8" fill="#FF5D7A"/><ellipse cx="0" cy="-60" rx="34" ry="6" fill="#24325F"/></g>';
+  case 'pirate': return '<g data-part="hat"><path d="M-42 -58 Q-20 -104 0 -94 Q20 -104 42 -58 Q0 -70 -42 -58Z" fill="#2B2F3A" stroke="#111" stroke-width="2"/><text x="0" y="-70" font-size="18" text-anchor="middle" fill="#fff">☠</text></g>';
+  case 'flower': return '<g data-part="hat" transform="translate(-22 -62)">'+[0,72,144,216,288].map(a=>`<ellipse rx="6" ry="11" cy="-9" fill="#FF7EB6" transform="rotate(${a})"/>`).join('')+'<circle r="6" fill="#FFD23F"/></g>';
+  default: return ''; } }
+function accBack(a){ if(a==='cape') return '<g data-part="acc"><path d="M-30 -10 Q-58 30 -46 52 L46 52 Q58 30 30 -10Z" fill="#E8303A" stroke="#A81E26" stroke-width="2.5"/></g>';
+  if(a==='jetpack') return '<g data-part="acc"><rect x="-58" y="-14" width="18" height="40" rx="8" fill="#A9B0BF" stroke="#5A6070" stroke-width="2"/><rect x="40" y="-14" width="18" height="40" rx="8" fill="#A9B0BF" stroke="#5A6070" stroke-width="2"/><path class="rb-flame" d="M-54 26 Q-49 48 -44 26Z M44 26 Q49 48 54 26Z" fill="#FF8A3D"/></g>';
+  return ''; }
+function accFront(a){ if(a==='bow') return '<g data-part="acc"><path d="M0 -12 L-18 -22 L-18 -2Z M0 -12 L18 -22 L18 -2Z" fill="#FF5D7A" stroke="#C23060" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-12" r="5" fill="#C23060"/></g>';
+  if(a==='scarf') return '<g data-part="acc"><rect x="-32" y="-16" width="64" height="11" rx="5" fill="#3BC48A"/><path d="M14 -8 L22 22 L32 18 L24 -8Z" fill="#23935F"/><path d="M-20 -16 L-20 -5 M-6 -16 L-6 -5 M8 -16 L8 -5" stroke="#fff" stroke-width="2.5"/></g>';
+  if(a==='medal') return '<g data-part="acc"><path d="M14 -12 L20 10 L26 10 L32 -12" fill="#4AA8FF"/><circle cx="23" cy="18" r="9" fill="#FFD23F" stroke="#C99400" stroke-width="2"/><text x="23" y="23" font-size="12" text-anchor="middle" fill="#C99400">★</text></g>';
+  return ''; }
 function robo(lk){
-  lk=Object.assign({},data.look,lk||{}); const [c0,c1]=COLS[lk.color]||COLS.orange; let s='<g class="rb-act"><g class="rb-float">';
+  lk=Object.assign({},data.look,lk||{}); const [c0,c1]=COLS[lk.color]||COLS.orange; let s='<g class="rb-act"><g class="rb-float">'+accBack(lk.acc);
   s+=`<path d="M30 18 Q68 12 60 -16 Q52 6 30 8Z" fill="${c0}" stroke="${c1}" stroke-width="3" stroke-linejoin="round"/><path d="M60 -16 Q64 -2 55 4 Q53 -7 60 -16Z" fill="#fff"/>`;
   if(lk.wheels==='tracks'){ s+='<g data-part="wheels"><rect x="-46" y="28" width="92" height="24" rx="12" fill="#2B2F3A"/>';
     [-32,-11,11,32].forEach(x=>s+=`<g transform="translate(${x} 40)"><g class="rb-spin"><circle r="8" fill="#7A8090"/><rect x="-1.5" y="-7" width="3" height="14" fill="#2B2F3A"/></g></g>`); s+='</g>'; }
@@ -298,7 +357,7 @@ function robo(lk){
     (lk.arms==='claws'?`<path d="M${40*sx} 24 Q${48*sx} 36 ${57*sx} 24" stroke="#5A6070" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<circle cx="${48*sx}" cy="24" r="7" fill="${c0}" stroke="${c1}" stroke-width="3"/>`)+'</g>';
   if(lk.arms!=='none') s+=`<g data-part="arm">${arm(-1)}${arm(1)}</g>`;
   s+=`<g data-part="belly"><rect x="-34" y="-12" width="68" height="46" rx="14" fill="${c0}" stroke="${c1}" stroke-width="3"/><rect x="-19" y="-3" width="38" height="25" rx="7" fill="#1E2A4A"/><g class="rb-lights"><circle class="rb-antl" cx="-9" cy="9" r="4" fill="#3BC48A"/><circle cx="0" cy="9" r="4" fill="#FFC83D"/><circle class="rb-antl" cx="9" cy="9" r="4" fill="#FF5D7A"/></g><text class="rb-heart" x="0" y="16" text-anchor="middle" font-size="18" fill="#FF5D7A">♥</text></g>`;
-  const ant = lk.ant==='bulb' ? `<line x1="0" y1="-60" x2="0" y2="-74" stroke="${c1}" stroke-width="3"/><circle class="rb-antl" cx="0" cy="-82" r="9" fill="#FFE066" stroke="#E0A800" stroke-width="2"/>`
+  const ant = lk.hat&&lk.hat!=='none'&&lk.hat!=='flower' ? '' : lk.ant==='star' ? `<line x1="0" y1="-60" x2="0" y2="-74" stroke="${c1}" stroke-width="3"/><path class="rb-antl" d="M0 -94 L4 -84 L14 -83 L6 -77 L9 -67 L0 -72 L-9 -67 L-6 -77 L-14 -83 L-4 -84Z" fill="#FFD23F" stroke="#E0A800" stroke-width="1.5"/>` : lk.ant==='bulb' ? `<line x1="0" y1="-60" x2="0" y2="-74" stroke="${c1}" stroke-width="3"/><circle class="rb-antl" cx="0" cy="-82" r="9" fill="#FFE066" stroke="#E0A800" stroke-width="2"/>`
     : lk.ant==='dish' ? `<line x1="0" y1="-60" x2="0" y2="-76" stroke="${c1}" stroke-width="3"/><path d="M-15 -86 Q0 -68 15 -86 Z" fill="#C9D3E0" stroke="#8D99AB" stroke-width="2"/><circle class="rb-antl" cx="0" cy="-90" r="3.5" fill="#FF5D7A"/>`
     : `<line x1="0" y1="-60" x2="0" y2="-76" stroke="${c1}" stroke-width="3"/><circle class="rb-antl" cx="0" cy="-80" r="6" fill="#FF5D7A"/>`;
   s+=`<g data-part="ant">${ant}</g>`;
@@ -306,6 +365,7 @@ function robo(lk){
   s+=`<rect x="-34" y="-60" width="68" height="48" rx="17" fill="${c0}" stroke="${c1}" stroke-width="3"/><rect x="-26" y="-52" width="52" height="31" rx="11" fill="#1E2A4A"/>`;
   s+=`<g class="rb-look"><g class="rb-eyes">${eyesSVG(lk.eyes)}</g><path class="rb-mouth" d="M-7 -28 Q0 -23 7 -28" stroke="#6FF2FF" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
   s+=`<circle cx="-25" cy="-17" r="4" fill="#FF9FB0" opacity=".8"/><circle cx="25" cy="-17" r="4" fill="#FF9FB0" opacity=".8"/></g>`;
+  s+=accFront(lk.acc)+hatSVG(lk.hat);
   return s+'</g></g>';
 }
 const roboSVG=(lk,cls)=>`<svg viewBox="-75 -100 150 160" class="${cls||''}">${robo(lk)}</svg>`;
@@ -325,17 +385,20 @@ function frame(task,dotsN){
   return {head,face,bub,dots,stage,ctrl,set:t=>{ bub.textContent=t; }, dot:n=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<n))};
 }
 function finish(key,s,txt,onNext){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} 
-  data.prog[key]=Math.max(data.prog[key]||0,s); save();
+  const gain=Math.max(0,s-(data.prog[key]||0)); const bx0=boxesFor(); data.bolts=(data.bolts||0)+gain;
+  data.prog[key]=Math.max(data.prog[key]||0,s); save(); showGain(gain,boxesFor()>bx0||boxesFor()>0);
   $('ovS').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovT').textContent=txt||X().done(s);
   $('ovNext').textContent=X().next; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toZone;
   $('ovNext').hidden=!onNext; curNext=onNext; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){}
-  sp(X().done(s));
+  sp(X().done(s)); if(gain&&boxesFor()>bx0) timers.push(setTimeout(()=>{ if(!$('ov').hidden) sp(N_().boxReady); },2200));
 }
+function showGain(n,gift){ let g=document.getElementById('rb-ovG'); if(!g){ g=el('div','rb-ovG'); g.id='rb-ovG'; $('ovT').after(g); } g.innerHTML=''; if(n) g.append(el('div','rb-gain','+'+n+' 🔩'));
+  if(gift&&boxesFor()>0){ g.append(btn('🎁 '+N_().openBox,'go rb-gift',()=>{ $('ov').hidden=true; openBox(()=>{ $('ov').hidden=false; showGain(0,true); }); })); } }
 const rate=e=>e===0?3:e<=2?2:1;
 $('ovNext').onclick=()=>{ $('ov').hidden=true; curNext&&curNext(); };
 $('ovAgain').onclick=()=>{ $('ov').hidden=true; curRestart&&curRestart(); };
-$('ovBack').onclick=()=>{ $('ov').hidden=true; back&&back(); };
-$('back').onclick=()=>{ stopAll(); if(back) back(); else close(); };
+$('ovBack').onclick=()=>{ $('ov').hidden=true; if(hubMode) return home(); back&&back(); };
+$('back').onclick=()=>{ stopAll(); if(hubMode&&view!=='home') return home(); if(back) back(); else close(); };
 $('all').onclick=()=>{ data.all=!data.all; save(); if(view==='prog') zoneProg(); else if(view==='circ') zoneCirc(); else if(view==='sg'&&lastSG) lastSG(); };
 function close(){ stopAll(); root.hidden=true; }
 let view='home';
@@ -343,26 +406,15 @@ let view='home';
 /* ================= acasă ================= */
 function zoneScore(z){
   const k=z==='prog'?[...Array(PL.length)].map((_,i)=>'p'+i):z==='circ'?CL.map((L,i)=>L.chk?'c'+i:null).filter(Boolean):z==='mech'?mechKeys():z==='sens'?sensKeys():z==='col'?['tubes','shirts','guess']:null;
-  if(!k){ let n=0,t=0; for(const c in PARTS) PARTS[c].forEach(([,need])=>{ t++; if(gstars()>=need) n++; }); return `🔓 ${n}/${t}`; }
+  if(!k){ let n=0,t=0; for(const c in PARTS) PARTS[c].forEach(([v])=>{ t++; if(owns(c,v)) n++; }); return `🔓 ${n}/${t}`; }
   return `⭐ ${k.reduce((s,x)=>s+(data.prog[x]||0),0)}/${k.length*3}`;
-}
-function home(){
-  stopAll(); view='home'; back=null; setTop(false); main.innerHTML='';
-  const wrap=el('div','rb-home'); const hero=el('div','rb-hero',roboSVG(null,'wave')); const bub=el('div','rb-bubble'); bub.textContent=X().hello; bub.style.maxWidth='300px';
-  hero.firstChild.onclick=()=>{ react(hero.firstChild,'happy'); robo2(); sp(X().hello); };
-  bub.onclick=()=>sp(X().hello); hero.appendChild(bub);
-  const cards=el('div','rb-cards');
-  ['prog','mech','circ','grid','sens','col','gar'].forEach(z=>{ if(z==='grid'&&!window.openGrid) return; const zn=z==='grid'?window.__gridZone():X().zones[z]; const c=el('button','rb-card',`<span class="ic">${zn[0]}</span><span class="t">${zn[1]}</span><span class="p">${z==='grid'?window.__gridScore():zoneScore(z)}</span>`);
-    c.dataset.lk='rb:'+z; c.onclick=()=>{ blip(); if(z==='grid'){ window.openGrid(()=>home()); sp(window.__gridSay()); return; } ({prog:zoneProg,mech:zoneMech,circ:zoneCirc,sens:zoneSens,col:zoneCol,gar:garage})[z](); sp(X().zoneSay[z]); }; cards.appendChild(c); });
-  wrap.append(hero,cards); main.appendChild(wrap);
-  if(!data.hello){ data.hello=true; save(); sp(X().hello); }
 }
 function levelGrid(list,keyP,openFn,titleKey){
   stopAll(); setTop(true); back=home; main.innerHTML='';
   const head=el('div','rb-head'); head.append(el('div','rb-face',roboSVG())); const b=el('div','rb-bubble'); b.textContent=X().zones[titleKey][1]; head.append(b); main.append(head);
-  const g=el('div','rb-grid'); const cur=list.findIndex((_,i)=>isOpen(keyP,i)&&!(data.prog[keyP+i]>0));
+  const g=el('div','rb-grid'); g.style.setProperty('--zc',ZCOL[titleKey]||'#B8C8EC'); const cur=list.findIndex((_,i)=>isOpen(keyP,i)&&!(data.prog[keyP+i]>0));
   list.forEach((L,i)=>{ const open=isOpen(keyP,i), s=data.prog[keyP+i]||0;
-    const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="ic">${L.ic}</span><span class="n">${X().lvl(i+1)}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
+    const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="ic">${L.ic}</span><span class="n">${i+1}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
     c.onclick=()=>{ if(!open){ sp(X().locked); return; } blip(); openFn(i); }; g.appendChild(c); });
   main.appendChild(g);
 }
@@ -532,20 +584,20 @@ const MFN={lever:li=>lever(li),gears:li=>gears(li),bike:li=>bike(li),ramp:li=>ra
 const mechKeys=()=>Object.keys(MECH).flatMap(k=>MECH[k]().map((_,i)=>'m'+k+i));
 function mechGrid(k){ const list=MECH[k](), fn=MFN[k]; stopAll(); view='sg'; setTop(true); back=zoneMech; main.innerHTML=''; lastSG=()=>mechGrid(k); curRestart=lastSG;
   const head=el('div','rb-head'); head.append(el('div','rb-face',roboSVG())); const b=el('div','rb-bubble'); b.textContent=X().mech[k][1]; b.onclick=()=>sp(X().mech[k][1]); head.append(b); main.append(head);
-  const kp='m'+k, g=el('div','rb-grid'); const cur=list.findIndex((_,i)=>isOpen(kp,i)&&!(data.prog[kp+i]>0));
+  const kp='m'+k, g=el('div','rb-grid'); g.style.setProperty('--zc',ZCOL.mech); const cur=list.findIndex((_,i)=>isOpen(kp,i)&&!(data.prog[kp+i]>0));
   list.forEach((L,i)=>{ const open=isOpen(kp,i), s=data.prog[kp+i]||0;
-    const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="ic">${L.ic}</span><span class="n">${X().lvl(i+1)}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
+    const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="ic">${L.ic}</span><span class="n">${i+1}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
     c.onclick=()=>{ if(!open){ sp(X().locked); return; } blip(); fn(i); }; g.appendChild(c); });
   main.appendChild(g); }
 function zoneMech(){ stopAll(); view='mech'; setTop(false); back=home; main.innerHTML=''; const head=el('div','rb-head'); head.append(el('div','rb-face',roboSVG())); const b=el('div','rb-bubble'); b.textContent=X().zoneSay.mech; b.onclick=()=>sp(X().zoneSay.mech); head.append(b); main.append(head);
-  const g=el('div','rb-cards'); g.style.margin='auto';
+  const g=el('div','rb-cards'); g.style.margin='auto'; g.style.setProperty('--zc',ZCOL.mech);
   Object.keys(MECH).forEach(k=>{ const L=MECH[k](), n=L.reduce((s,_,i)=>s+(data.prog['m'+k+i]||0),0); const c=el('button','rb-card',`<span class="ic">${X().mech[k][0]}</span><span class="t">${X().mech[k][1]}</span><span class="p">⭐ ${n}/${L.length*3}</span>`);
     c.onclick=()=>{ blip(); mechGrid(k); }; g.appendChild(c); });
   main.appendChild(g); }
 const mNext=(k,li)=>li<MECH[k]().length-1?()=>MFN[k](li+1):null;
 const mBack=k=>()=>mechGrid(k);
 function menu3(z,fns){ main.innerHTML=''; const head=el('div','rb-head'); head.append(el('div','rb-face',roboSVG())); const b=el('div','rb-bubble'); b.textContent=X().zoneSay[z]; head.append(b); main.append(head);
-  const g=el('div','rb-cards'); g.style.margin='auto';
+  const g=el('div','rb-cards'); g.style.margin='auto'; g.style.setProperty('--zc',ZCOL[z]||'#B8C8EC');
   Object.keys(fns).forEach(k=>{ const s=data.prog[k]||0; const c=el('button','rb-card',`<span class="ic">${X()[z][k][0]}</span><span class="t">${X()[z][k][1]}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`); c.onclick=()=>{ blip(); fns[k](); }; g.appendChild(c); });
   main.appendChild(g); }
 
@@ -1128,16 +1180,16 @@ const SX=()=>X().sx||{};
 let lastSG=null;
 function sensGrid(k,list,fn){ stopAll(); view='sg'; setTop(true); back=zoneSens; main.innerHTML=''; lastSG=()=>sensGrid(k,list,fn); curRestart=lastSG;
   const head=el('div','rb-head'); head.append(el('div','rb-face',roboSVG())); const b=el('div','rb-bubble'); b.textContent=X().sens[k][1]; b.onclick=()=>sp(X().sens[k][1]); head.append(b); main.append(head);
-  const kp='s'+k, g=el('div','rb-grid'); const cur=list.findIndex((_,i)=>isOpen(kp,i)&&!(data.prog[kp+i]>0));
+  const kp='s'+k, g=el('div','rb-grid'); g.style.setProperty('--zc',ZCOL.sens); const cur=list.findIndex((_,i)=>isOpen(kp,i)&&!(data.prog[kp+i]>0));
   list.forEach((L,i)=>{ const open=isOpen(kp,i), s=data.prog[kp+i]||0;
-    const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="ic">${L.ic}</span><span class="n">${X().lvl(i+1)}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
+    const c=el('button','rb-card'+(open?'':' lock')+(i===cur?' cur':''),`<span class="ic">${L.ic}</span><span class="n">${i+1}</span><span class="p">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`);
     c.onclick=()=>{ if(!open){ sp(X().locked); return; } blip(); fn(i); }; g.appendChild(c); });
   main.appendChild(g); }
 const SENS={light:()=>LR,line:()=>LN,touch:()=>TCH,sonar:()=>SON,thermo:()=>TH,sort:()=>SRT};
 const SFN={light:li=>lightGame(li),line:li=>lineGame(li),touch:li=>touchGame(li),sonar:li=>sonarGame(li),thermo:li=>thermoGame(li),sort:li=>sortGame(li)};
 const sensKeys=()=>Object.keys(SENS).flatMap(k=>SENS[k]().map((_,i)=>'s'+k+i));
 function zoneSens(){ stopAll(); view='sens'; setTop(false); back=home; main.innerHTML=''; const head=el('div','rb-head'); head.append(el('div','rb-face',roboSVG())); const b=el('div','rb-bubble'); b.textContent=X().zoneSay.sens; b.onclick=()=>sp(X().zoneSay.sens); head.append(b); main.append(head);
-  const g=el('div','rb-cards'); g.style.margin='auto';
+  const g=el('div','rb-cards'); g.style.margin='auto'; g.style.setProperty('--zc',ZCOL.sens);
   Object.keys(SENS).forEach(k=>{ const L=SENS[k](), n=L.reduce((s,_,i)=>s+(data.prog['s'+k+i]||0),0); const c=el('button','rb-card',`<span class="ic">${X().sens[k][0]}</span><span class="t">${X().sens[k][1]}</span><span class="p">⭐ ${n}/${L.length*3}</span>`);
     c.onclick=()=>{ blip(); sensGrid(k,L,SFN[k]); }; g.appendChild(c); });
   main.appendChild(g); }
@@ -1591,17 +1643,119 @@ function guessGame(){
 function garage(){
   stopAll(); view='gar'; setTop(false); back=home; let tab='color';
   main.innerHTML=''; const top=el('div','rb-head'); const big=el('div','',roboSVG(null,'')); big.style.cssText='width:min(220px,30vh);flex:0 0 auto;cursor:pointer';
-  const b=el('div','rb-bubble'); b.textContent=X().garIntro; b.onclick=()=>sp(X().garIntro); top.append(big,b); main.append(top);
+  const b=el('div','rb-bubble'); b.textContent=N_().garIntro; b.onclick=()=>sp(N_().garIntro); top.append(big,b); main.append(top);
   const tabs=el('div','rb-tabs'), opts=el('div','rb-opts'); opts.style.margin='0 auto'; const ctl=el('div','rb-ctrl');
   main.append(tabs,opts,ctl);
   function drawBig(cls){ big.innerHTML=roboSVG(null,cls||''); }
   big.onclick=()=>{ drawBig('happy'); robo2(); };
-  function drawTabs(){ tabs.innerHTML=''; Object.keys(PARTS).forEach(k=>{ const t=btn(X().gar[k],tab===k?'on':'',()=>{ tab=k; drawTabs(); drawOpts(); blip(); }); tabs.appendChild(t); }); }
-  function drawOpts(){ opts.innerHTML=''; PARTS[tab].forEach(([v,need])=>{ const lock=gstars()<need; const o=el('button','rb-opt'+(data.look[tab]===v?' sel':'')+(lock?' lock':''),roboSVG({[tab]:v})+(lock?`<span class="lk">🔒 ${X().need(need)}</span>`:''));
-      o.onclick=()=>{ if(lock){ boing(); sp(X().needSay(need)); return; } data.look[tab]=v; save(); drawOpts(); drawBig('happy'); chime(); sp(X().cool); }; opts.appendChild(o); }); }
+  function drawTabs(){ tabs.innerHTML=''; Object.keys(PARTS).forEach(k=>{ const t=btn((X().gar||{})[k]||N_()[k],tab===k?'on':'',()=>{ tab=k; drawTabs(); drawOpts(); blip(); }); tabs.appendChild(t); }); }
+  function drawOpts(){ opts.innerHTML=''; PARTS[tab].forEach(([v,need])=>{ const lock=!owns(tab,v); const o=el('button','rb-opt'+(data.look[tab]===v?' sel':'')+(lock?' lock':''),roboSVG(lock?{color:'silver',[tab]:v}:{[tab]:v})+(lock?`<span class="lk">🎁</span>`:''));
+      o.onclick=()=>{ if(lock){ boing(); sp(N_().needBox); return; } data.look[tab]=v; save(); drawOpts(); drawBig('happy'); chime(); sp(X().cool); }; opts.appendChild(o); }); }
   ctl.append(btn(X().dance,'go',()=>{ drawBig('dance wave'); [523,659,784,659,523,784,1046,784,659,523].forEach((f,i)=>setTimeout(()=>snd(f,.16,'triangle',.1),i*170)); setTimeout(()=>drawBig(''),3000); }));
-  drawTabs(); drawOpts(); sp(X().garIntro);
+  drawTabs(); drawOpts(); if(boxesFor()>0) ctl.append(btn('🎁 '+N_().openBox,'go rb-gift',()=>openBox(()=>garage())));
 }
+
+/* ================= INSULA ROBOȚILOR: hartă, misiuni, șuruburi, cutii surpriză ================= */
+const RBN={
+ro:{garIntro:'Alege-mi culoarea și piesele! Piese noi găsești în cutiile surpriză.',play:'Joacă',mis:z=>`Următoarea misiune: ${z}!`,hub:'Atinge o clădire sau apasă Joacă!',boxReady:'Ai strâns destule șuruburi! Deschide cutia surpriză!',openBox:'Deschide cutia!',tapBox:'Atinge cutia de trei ori!',wear:'Super!',more:'Încă una!',needBox:'Strânge șuruburi ca să deschizi cutii surpriză!',bolts:n=>`Ai primit ${n} ${n===1?'șurub':'șuruburi'}!`,hat:'Pălării',acc:'Accesorii',np:{color:'O culoare nouă!',wheels:'Roți noi!',ant:'O antenă nouă!',arms:'Brațe noi!',eyes:'Ochi noi!',hat:'O pălărie nouă!',acc:'Un accesoriu nou!'}},
+de:{garIntro:'Such mir Farbe und Teile aus! Neue Teile findest du in den Überraschungskisten.',play:'Spielen',mis:z=>`Nächste Mission: ${z}!`,hub:'Tippe auf ein Haus oder auf Spielen!',boxReady:'Du hast genug Schrauben! Öffne die Überraschungskiste!',openBox:'Kiste öffnen!',tapBox:'Tippe dreimal auf die Kiste!',wear:'Super!',more:'Noch eine!',needBox:'Sammle Schrauben, dann öffnest du Überraschungskisten!',bolts:n=>`Du hast ${n} ${n===1?'Schraube':'Schrauben'} bekommen!`,hat:'Hüte',acc:'Extras',np:{color:'Eine neue Farbe!',wheels:'Neue Räder!',ant:'Eine neue Antenne!',arms:'Neue Arme!',eyes:'Neue Augen!',hat:'Ein neuer Hut!',acc:'Ein neues Extra!'}},
+en:{garIntro:'Pick my colour and parts! You find new parts in the surprise boxes.',play:'Play',mis:z=>`Next mission: ${z}!`,hub:'Tap a building or press Play!',boxReady:'You collected enough bolts! Open the surprise box!',openBox:'Open the box!',tapBox:'Tap the box three times!',wear:'Great!',more:'One more!',needBox:'Collect bolts to open surprise boxes!',bolts:n=>`You got ${n} ${n===1?'bolt':'bolts'}!`,hat:'Hats',acc:'Extras',np:{color:'A new colour!',wheels:'New wheels!',ant:'A new antenna!',arms:'New arms!',eyes:'New eyes!',hat:'A new hat!',acc:'A new extra!'}},
+fr:{garIntro:'Choisis ma couleur et mes pièces ! Les nouvelles pièces sont dans les boîtes surprises.',play:'Jouer',mis:z=>`Prochaine mission : ${z} !`,hub:'Touche un bâtiment ou appuie sur Jouer !',boxReady:'Tu as assez de boulons ! Ouvre la boîte surprise !',openBox:'Ouvre la boîte !',tapBox:'Touche la boîte trois fois !',wear:'Super !',more:'Encore une !',needBox:'Ramasse des boulons pour ouvrir des boîtes surprises !',bolts:n=>`Tu as gagné ${n} ${n===1?'boulon':'boulons'} !`,hat:'Chapeaux',acc:'Accessoires',np:{color:'Une nouvelle couleur !',wheels:'De nouvelles roues !',ant:'Une nouvelle antenne !',arms:'De nouveaux bras !',eyes:'De nouveaux yeux !',hat:'Un nouveau chapeau !',acc:'Un nouvel accessoire !'}},
+es:{garIntro:'¡Elige mi color y mis piezas! Las piezas nuevas están en las cajas sorpresa.',play:'Jugar',mis:z=>`Próxima misión: ${z}!`,hub:'¡Toca un edificio o pulsa Jugar!',boxReady:'¡Ya tienes bastantes tornillos! ¡Abre la caja sorpresa!',openBox:'¡Abre la caja!',tapBox:'¡Toca la caja tres veces!',wear:'¡Genial!',more:'¡Otra más!',needBox:'¡Junta tornillos para abrir cajas sorpresa!',bolts:n=>`¡Has ganado ${n} ${n===1?'tornillo':'tornillos'}!`,hat:'Sombreros',acc:'Accesorios',np:{color:'¡Un color nuevo!',wheels:'¡Ruedas nuevas!',ant:'¡Una antena nueva!',arms:'¡Brazos nuevos!',eyes:'¡Ojos nuevos!',hat:'¡Un sombrero nuevo!',acc:'¡Un accesorio nuevo!'}},
+it:{garIntro:'Scegli il mio colore e i miei pezzi! I pezzi nuovi sono nelle scatole a sorpresa.',play:'Gioca',mis:z=>`Prossima missione: ${z}!`,hub:'Tocca un edificio o premi Gioca!',boxReady:'Hai raccolto abbastanza bulloni! Apri la scatola a sorpresa!',openBox:'Apri la scatola!',tapBox:'Tocca la scatola tre volte!',wear:'Fantastico!',more:'Un’altra!',needBox:'Raccogli bulloni per aprire le scatole a sorpresa!',bolts:n=>`Hai vinto ${n} ${n===1?'bullone':'bulloni'}!`,hat:'Cappelli',acc:'Accessori',np:{color:'Un colore nuovo!',wheels:'Ruote nuove!',ant:'Un’antenna nuova!',arms:'Braccia nuove!',eyes:'Occhi nuovi!',hat:'Un cappello nuovo!',acc:'Un accessorio nuovo!'}},
+pt:{garIntro:'Escolha minha cor e minhas peças! As peças novas estão nas caixas surpresa.',play:'Jogar',mis:z=>`Próxima missão: ${z}!`,hub:'Toque num prédio ou aperte Jogar!',boxReady:'Você juntou parafusos suficientes! Abra a caixa surpresa!',openBox:'Abra a caixa!',tapBox:'Toque na caixa três vezes!',wear:'Legal!',more:'Mais uma!',needBox:'Junte parafusos para abrir caixas surpresa!',bolts:n=>`Você ganhou ${n} ${n===1?'parafuso':'parafusos'}!`,hat:'Chapéus',acc:'Acessórios',np:{color:'Uma cor nova!',wheels:'Rodas novas!',ant:'Uma antena nova!',arms:'Braços novos!',eyes:'Olhos novos!',hat:'Um chapéu novo!',acc:'Um acessório novo!'}},
+nl:{garIntro:'Kies mijn kleur en onderdelen! Nieuwe onderdelen zitten in de verrassingsdozen.',play:'Spelen',mis:z=>`Volgende missie: ${z}!`,hub:'Tik op een gebouw of druk op Spelen!',boxReady:'Je hebt genoeg schroeven! Open de verrassingsdoos!',openBox:'Open de doos!',tapBox:'Tik drie keer op de doos!',wear:'Super!',more:'Nog één!',needBox:'Verzamel schroeven om verrassingsdozen te openen!',bolts:n=>`Je kreeg ${n} ${n===1?'schroef':'schroeven'}!`,hat:'Hoeden',acc:'Extra’s',np:{color:'Een nieuwe kleur!',wheels:'Nieuwe wielen!',ant:'Een nieuwe antenne!',arms:'Nieuwe armen!',eyes:'Nieuwe ogen!',hat:'Een nieuwe hoed!',acc:'Een nieuw extraatje!'}},
+pl:{garIntro:'Wybierz mój kolor i części! Nowe części znajdziesz w pudełkach z niespodzianką.',play:'Graj',mis:z=>`Następna misja: ${z}!`,hub:'Dotknij budynku albo naciśnij Graj!',boxReady:'Masz dość śrubek! Otwórz pudełko z niespodzianką!',openBox:'Otwórz pudełko!',tapBox:'Dotknij pudełka trzy razy!',wear:'Super!',more:'Jeszcze jedno!',needBox:'Zbieraj śrubki, żeby otwierać pudełka z niespodzianką!',bolts:n=>`Dostajesz śrubki: ${n}!`,hat:'Kapelusze',acc:'Dodatki',np:{color:'Nowy kolor!',wheels:'Nowe koła!',ant:'Nowa antena!',arms:'Nowe ręce!',eyes:'Nowe oczy!',hat:'Nowy kapelusz!',acc:'Nowy dodatek!'}},
+uk:{garIntro:'Обери мій колір і деталі! Нові деталі є в коробках-сюрпризах.',play:'Грати',mis:z=>`Наступна місія: ${z}!`,hub:'Торкнися будиночка або натисни «Грати»!',boxReady:'Ти зібрав достатньо гвинтиків! Відкрий коробку-сюрприз!',openBox:'Відкрий коробку!',tapBox:'Торкнися коробки тричі!',wear:'Супер!',more:'Ще одну!',needBox:'Збирай гвинтики, щоб відкривати коробки-сюрпризи!',bolts:n=>`Ти отримав гвинтики: ${n}!`,hat:'Капелюхи',acc:'Прикраси',np:{color:'Новий колір!',wheels:'Нові колеса!',ant:'Нова антена!',arms:'Нові руки!',eyes:'Нові очі!',hat:'Новий капелюх!',acc:'Нова прикраса!'}},
+ru:{garIntro:'Выбери мой цвет и детали! Новые детали лежат в коробках-сюрпризах.',play:'Играть',mis:z=>`Следующая миссия: ${z}!`,hub:'Нажми на домик или на «Играть»!',boxReady:'Ты собрал достаточно винтиков! Открой коробку-сюрприз!',openBox:'Открой коробку!',tapBox:'Нажми на коробку три раза!',wear:'Супер!',more:'Ещё одну!',needBox:'Собирай винтики, чтобы открывать коробки-сюрпризы!',bolts:n=>`Ты получил винтики: ${n}!`,hat:'Шляпы',acc:'Украшения',np:{color:'Новый цвет!',wheels:'Новые колёса!',ant:'Новая антенна!',arms:'Новые руки!',eyes:'Новые глаза!',hat:'Новая шляпа!',acc:'Новое украшение!'}},
+hu:{garIntro:'Válaszd ki a színemet és az alkatrészeimet! Új alkatrészeket a meglepetésdobozokban találsz.',play:'Játék',mis:z=>`Következő küldetés: ${z}!`,hub:'Koppints egy házra, vagy nyomd meg a Játék gombot!',boxReady:'Elég csavart gyűjtöttél! Nyisd ki a meglepetésdobozt!',openBox:'Nyisd ki a dobozt!',tapBox:'Koppints háromszor a dobozra!',wear:'Szuper!',more:'Még egyet!',needBox:'Gyűjts csavarokat, és kinyithatod a meglepetésdobozokat!',bolts:n=>`Kaptál ${n} csavart!`,hat:'Kalapok',acc:'Kiegészítők',np:{color:'Egy új szín!',wheels:'Új kerekek!',ant:'Egy új antenna!',arms:'Új karok!',eyes:'Új szemek!',hat:'Egy új kalap!',acc:'Egy új kiegészítő!'}}
+};
+const N_=()=>RBN[lang]||RBN.en;
+const ZCOL={prog:'#FF8A3D',mech:'#4AA8FF',circ:'#FFC83D',grid:'#3BC48A',sens:'#9B7BFF',col:'#FF7EB6',gar:'#26B5A8'};
+const ZORD=['prog','mech','circ','grid','sens','col','gar'];
+/* --- recompense: șuruburi → cutii → piese --- */
+const REW=['hat:cap','color:green','acc:bow','eyes:hearts','hat:crown','wheels:tracks','acc:scarf','ant:bulb','hat:party','color:purple','acc:cape','eyes:stars','hat:helmet','wheels:legs','color:pink','acc:jetpack','hat:tophat','ant:dish','eyes:shades','color:gold','hat:pirate','acc:medal','color:silver','arms:claws','hat:flower','color:red','ant:star'];
+data.bolts=data.bolts||0; data.opened=data.opened||0; data.owned=data.owned||[];
+const boxCost=k=>3+k, boxesEarned=b=>{ let n=0, t=0; while(t+boxCost(n)<=b){ t+=boxCost(n); n++; } return n; };
+const boxesFor=()=>Math.min(boxesEarned(data.bolts),REW.length)-data.opened;
+const boxT=n=>{ let t=0; for(let k=0;k<n;k++) t+=boxCost(k); return t; };
+const owns=(c,v)=>{ const P=(PARTS[c]||[]).find(x=>x[0]===v); return (P&&P[1]===0)||data.owned.includes(c+':'+v)||data.look[c]===v; };
+function migrate(){ if(data.mig2) return; data.mig2=1; for(const c in PARTS) PARTS[c].forEach(([v,need])=>{ if(need>0&&gstars()>=need&&!data.owned.includes(c+':'+v)) data.owned.push(c+':'+v); }); save(); }
+function nextReward(){ return REW.find(r=>{ const [c,v]=r.split(':'); return !owns(c,v); }); }
+/* --- misiuni: următorul nivel nejucat, alternând zonele --- */
+function zoneSeq(z){ const il=(o,pre,fns)=>{ const ks=Object.keys(o), mx=Math.max(...ks.map(k=>o[k]().length)), out=[]; for(let i=0;i<mx;i++) ks.forEach(k=>{ if(i<o[k]().length) out.push([pre+k+i,()=>fns[k](i),pre+k,i]); }); return out; };
+  if(z==='prog') return PL.map((_,i)=>['p'+i,()=>progLevel(i),'p',i]);
+  if(z==='circ') return CL.map((_,i)=>['c'+i,()=>circLevel(i),'c',i]);
+  if(z==='mech') return il(MECH,'m',MFN);
+  if(z==='sens') return il(SENS,'s',SFN);
+  if(z==='col') return [['tubes',tubesGame,'tubes',0],['shirts',shirtsGame,'shirts',0],['guess',guessGame,'guess',0]];
+  return []; }
+function nextMission(){ let best=null; ['prog','mech','circ','sens','col'].forEach((z,zi)=>{ const s=zoneSeq(z), done=s.filter(x=>data.prog[x[0]]>0).length; const nx=s.find(x=>!(data.prog[x[0]]>0)&&(data.all||x[3]===0||(data.prog[x[2]+(x[3]-1)]||0)>0));
+    if(!nx) return; const sc=done/s.length+zi*.001; if(!best||sc<best.sc) best={z,sc,run:nx[1]}; }); return best; }
+let hubMode=false;
+/* --- desenul insulei --- */
+function hubSVG(port){ const W=port?600:1000, H=port?980:620;
+  const P=port?{prog:[165,790],mech:[435,690],circ:[165,580],grid:[435,475],sens:[165,370],col:[435,265],gar:[190,140]}:{prog:[150,420],mech:[310,250],circ:[480,410],grid:[620,230],sens:[780,405],col:[880,215],gar:[160,110]};
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="rb-hub" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FDBFF"/><stop offset="1" stop-color="#3D9BF0"/></linearGradient><radialGradient id="hbIs" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#B8EB8F"/><stop offset=".85" stop-color="#8FD46B"/><stop offset="1" stop-color="#F3DB95"/></radialGradient></defs>`;
+  s+=`<rect width="${W}" height="${H}" rx="26" fill="url(#hbSea)"/>`;
+  for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${-i*.7}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
+  const isl=port?`M60 120 Q20 40 140 40 Q300 0 470 50 Q590 90 570 260 Q600 420 560 560 Q600 760 540 900 Q480 970 300 960 Q90 970 50 860 Q0 700 40 520 Q10 330 60 120Z`:`M60 200 Q40 60 200 50 Q380 20 560 60 Q760 40 900 90 Q990 160 960 330 Q990 520 880 570 Q700 610 500 580 Q280 610 120 580 Q20 540 40 400 Q20 300 60 200Z`;
+  s+=`<path d="${isl}" fill="#F3DB95" transform="translate(0 10)" opacity=".7"/><path d="${isl}" fill="url(#hbIs)" stroke="#F3DB95" stroke-width="14"/>`;
+  const ord=ZORD.filter(z=>z!=='gar'&&(z!=='grid'||window.openGrid)); const pts=ord.map(z=>P[z]);
+  let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i]; d+=` C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}`; }
+  s+=`<path d="${d}" stroke="#E9C77A" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#FFF3C9" stroke-width="5" fill="none" stroke-dasharray="4 16" stroke-linecap="round"/>`;
+  const deco=port?[['🌴',70,330],['🌳',540,420],['🌴',520,640],['🌷',300,720],['🌳',60,740],['🍄',320,500],['🌻',330,280],['🌴',520,140]]:[['🌴',60,330],['🌳',400,170],['🌴',940,420],['🌷',620,560],['🍄',380,360],['🌳',720,130],['🌻',230,560],['🌴',530,330]];
+  deco.forEach(([e,x,y])=>s+=`<text x="${x}" y="${y}" font-size="${port?44:40}" text-anchor="middle" class="rb-sway">${e}</text>`);
+  s+=`<g class="rb-cloud"><ellipse cx="${W*.7}" cy="${port?60:46}" rx="50" ry="18" fill="#fff" opacity=".85"/><ellipse cx="${W*.7+34}" cy="${port?50:36}" rx="30" ry="16" fill="#fff" opacity=".85"/></g>`;
+  s+=`<text x="${W-50}" y="${port?70:60}" font-size="50" text-anchor="middle" class="rb-sun">☀️</text>`;
+  return {svg:s, P, W, H}; }
+function station(z,x,y,cur){ const zn=z==='grid'?window.__gridZone():X().zones[z], c=ZCOL[z]; const sc=z==='grid'?window.__gridScore():zoneScore(z);
+  const m=/(\d+)\/(\d+)/.exec(sc)||[0,0,1], fr=Math.min(1,(+m[1])/(+m[2]||1)); const name=zn[1], words=name.split(' ');
+  let l1=name, l2=''; if(name.length>13&&words.length>1){ let best=1, bd=1e9; for(let i=1;i<words.length;i++){ const a=words.slice(0,i).join(' ').length, b=words.slice(i).join(' ').length; if(Math.abs(a-b)<bd){ bd=Math.abs(a-b); best=i; } } l1=words.slice(0,best).join(' '); l2=words.slice(best).join(' '); }
+  const C=2*Math.PI*60;
+  let s=`<g class="rb-st${cur?' cur':''}" data-z="${z}" transform="translate(${x} ${y})" style="cursor:pointer"><g class="rb-stIn">`;
+  s+=`<ellipse cx="0" cy="58" rx="62" ry="15" fill="#000" opacity=".12"/>`;
+  s+=`<circle r="60" fill="#fff" stroke="#00000014" stroke-width="2"/><circle r="60" fill="none" stroke="#FFD23F" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*fr} ${C}" transform="rotate(-90)"/>`;
+  s+=`<circle r="50" fill="${c}"/><circle r="50" fill="url(#hbIs)" opacity="0"/><circle cx="-16" cy="-20" r="12" fill="#fff" opacity=".35"/>`;
+  s+=`<text y="17" font-size="50" text-anchor="middle">${zn[0]}</text></g>`;
+  const lw=Math.max(l1.length,l2.length)*11.5+30, ly=80;
+  s+=`<rect x="${-lw/2}" y="${ly}" width="${lw}" height="${l2?56:34}" rx="16" fill="#fff" stroke="${c}" stroke-width="3"/>`;
+  s+=`<text x="0" y="${ly+24}" font-size="20" font-weight="900" text-anchor="middle" fill="#24325F">${l1}</text>`+(l2?`<text x="0" y="${ly+47}" font-size="20" font-weight="900" text-anchor="middle" fill="#24325F">${l2}</text>`:'');
+  s+=`<text x="0" y="${ly+(l2?78:56)}" font-size="17" font-weight="900" text-anchor="middle" fill="#7A5A00" paint-order="stroke" stroke="#fff" stroke-width="4">${sc}</text>`;
+  return s+'</g>'; }
+function home(){
+  stopAll(); view='home'; back=null; hubMode=false; setTop(false); main.innerHTML=''; migrate();
+  const wrap=el('div','rb-hubw'); const bar=el('div','rb-hubbar');
+  const bub=el('div','rb-bubble'); const mis=nextMission(); const misName=mis?X().zones[mis.z][1]:''; bub.textContent=data.hello?(mis?N_().mis(misName):N_().hub):X().hello; bub.onclick=()=>sp(bub.textContent);
+  const bolt=el('div','rb-bolts',`🔩 <b>${data.bolts}</b>`); const ea=boxesEarned(data.bolts), prevAt=boxT(ea), nb=boxT(ea+1); const pr=Math.max(0,Math.min(1,(data.bolts-prevAt)/(nb-prevAt)));
+  bolt.insertAdjacentHTML('beforeend',`<span class="rb-bbar"><i style="width:${Math.round(pr*100)}%"></i></span><span>🎁</span>`);
+  bar.append(bub,bolt); if(boxesFor()>0){ const g=btn('🎁 '+N_().openBox,'go rb-gift',()=>openBox(()=>home())); bar.append(g); }
+  const map=el('div','rb-map'); wrap.append(bar,map);
+  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(window.__gate&&window.__gate('rb',mis.z)) return; blip(); hubMode=true; mis.run(); hubMode=true; });
+  if(mis) play.style.setProperty('--zc',ZCOL[mis.z]); else play.hidden=true;
+  wrap.append(play); main.appendChild(wrap);
+  const draw=()=>{ const r=map.getBoundingClientRect(); const port=r.height>r.width*1.05; const H=hubSVG(port); let s=H.svg;
+    ZORD.forEach(z=>{ if(z==='grid'&&!window.openGrid) return; const [x,y]=H.P[z]; s+=station(z,x,y,mis&&mis.z===z); });
+    const rp=mis?H.P[mis.z]:H.P.gar, rx=rp[0]+(rp[0]>H.W/2?-100:100), ry=rp[1]+(port?-20:40);
+    s+=`<g class="rb-hubRobo" transform="translate(${rx} ${ry}) scale(.62)">${robo()}</g>`;
+    if(mis) s+=`<text class="rb-arrow" x="${rp[0]}" y="${rp[1]-74}" font-size="40" text-anchor="middle">⬇️</text>`;
+    map.innerHTML=s+'</svg>'; const svg=map.firstChild;
+    svg.querySelectorAll('.rb-st').forEach(g=>g.onclick=()=>{ const z=g.dataset.z; blip(); react(g,'pop',500); hubMode=false;
+      if(z==='grid'){ window.openGrid(()=>home()); sp(window.__gridSay()); return; } ({prog:zoneProg,mech:zoneMech,circ:zoneCirc,sens:zoneSens,col:zoneCol,gar:garage})[z](); if(view!=='home') sp(z==='gar'?N_().garIntro:X().zoneSay[z]); });
+    const rb=svg.querySelector('.rb-hubRobo'); rb.style.cursor='pointer'; rb.onclick=()=>{ react(rb,'happy'); robo2(); sp(bub.textContent); };
+    svg.onpointermove=e=>{ const look=rb.querySelector('.rb-look'); if(!look) return; const q=pt(svg,e); const dx=Math.max(-1,Math.min(1,(q.x-rx)/300)), dy=Math.max(-1,Math.min(1,(q.y-ry)/300)); look.style.transform=`translate(${dx*5}px,${dy*3}px)`; }; };
+  draw(); const ro=new ResizeObserver(()=>{ if(view==='home'&&map.isConnected) draw(); else ro.disconnect(); }); ro.observe(map);
+  if(!data.hello){ data.hello=true; save(); sp(X().hello); } else sp(bub.textContent);
+}
+/* --- cutia surpriză --- */
+function openBox(after){ const r=nextReward(); if(!r||boxesFor()<=0){ after&&after(); return; } const [c,v]=r.split(':');
+  const ov=el('div','rb-box'); let taps=0; ov.innerHTML=`<div class="rb-boxIn"><div class="rb-bubble" style="flex:0 0 auto;justify-content:center">${N_().tapBox}</div><div class="rb-gbox"><svg viewBox="-80 -90 160 170"><g class="lid"><rect x="-66" y="-46" width="132" height="30" rx="8" fill="#FF5D7A"/><rect x="-10" y="-46" width="20" height="30" fill="#FFD23F"/><path d="M0 -46 Q-34 -86 -40 -58 Q-36 -44 0 -46 Q34 -86 40 -58 Q36 -44 0 -46Z" fill="#FFD23F" stroke="#E0A800" stroke-width="3"/></g><rect x="-58" y="-16" width="116" height="90" rx="10" fill="#FF7E95"/><rect x="-10" y="-16" width="20" height="90" fill="#FFD23F"/><text x="0" y="46" font-size="34" text-anchor="middle" fill="#fff" font-weight="900">?</text></svg></div><div class="rb-ctrl"></div></div>`;
+  root.appendChild(ov); sp(N_().tapBox); const gb=ov.querySelector('.rb-gbox');
+  gb.onclick=()=>{ if(taps>=3) return; taps++; react(gb,'shake',450); snd(300+taps*180,.12,'square',.08);
+    if(taps<3) return; chime(); try{ confetti(40); }catch(_){} data.opened++; if(!data.owned.includes(r)) data.owned.push(r); data.look[c]=v; save();
+    gb.classList.add('open'); setTimeout(()=>{ gb.innerHTML=`<div class="rb-reveal">${roboSVG(null,'dance wave')}</div>`; const t=N_().np[c]; ov.querySelector('.rb-bubble').textContent='✨ '+t; sp(t);
+      [523,659,784,1046].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.1),i*150));
+      const ct=ov.querySelector('.rb-ctrl'); ct.append(btn('👍 '+N_().wear,'go',()=>{ ov.remove(); after&&after(); })); if(boxesFor()>0) ct.append(btn('🎁 '+N_().more,'',()=>{ ov.remove(); openBox(after); })); },650); }; }
 
 /* ================= intrare ================= */
 { const zw=(k,f)=>(...a)=>{ if(window.__gate&&window.__gate('rb',k)) return home(); return f(...a); }; zoneProg=zw('prog',zoneProg); zoneMech=zw('mech',zoneMech); zoneCirc=zw('circ',zoneCirc); zoneSens=zw('sens',zoneSens); zoneCol=zw('col',zoneCol); garage=zw('gar',garage); }

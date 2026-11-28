@@ -6,7 +6,7 @@ await p.goto('file://'+__dirname+'/index.html'); await p.waitForTimeout(900);
 console.log(await p.evaluate(()=>{ const {CL,solveCircuit}=window.__rb; return CL.map((L,i)=>{ const sw={}; L.c.forEach(([id,t])=>{ if(t==='sw'||t==='btn'||t==='gap') sw[id]=true; if(t==='pot') sw[id]=0; }); if(L.sun) sw.__sun=true;
   const E=solveCircuit(L,(L.fx||[]).concat(L.sol),sw); return i+' '+(L.k||L.o)+' short='+E.short+' '+Object.entries(E.I).map(([k,v])=>k+'='+v.toFixed(2)).join(' ')+(E.burnt&&E.burnt.length?' BURNT':''); }).join('\n'); }));
 const open=async(lang,li)=>{ await p.evaluate(l=>window.__switchLang(l),lang); await p.evaluate(()=>{ started=true; window.openRobo(); }); await p.waitForTimeout(200);
-  await p.evaluate(()=>[...document.querySelectorAll('.rb-card')][2].click()); await p.waitForTimeout(200);
+  await p.evaluate(()=>document.querySelector('.rb-st[data-z="circ"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))); await p.waitForTimeout(200);
   await p.evaluate(()=>{ const a=document.getElementById('rb-all'); if(a&&![...document.querySelectorAll('.rb-grid .rb-card')].every(c=>!c.classList.contains('lock'))) a.click(); }); await p.waitForTimeout(150);
   await p.evaluate(li=>[...document.querySelectorAll('.rb-grid .rb-card')][li].click(),li); await p.waitForTimeout(250); };
 const bub=()=>p.evaluate(()=>[...document.querySelectorAll('.rb-bubble')].filter(x=>x.offsetParent).map(x=>x.textContent).join('|'));
