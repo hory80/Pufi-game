@@ -6658,6 +6658,12 @@ for(const lg in ADD){ const o=T[lg]; if(!o) continue; const a=ADD[lg]; Object.as
 .rb-spic{font-size:clamp(2.2rem,min(10vh,14vw),5.5rem);letter-spacing:4px;white-space:nowrap;animation:rbStBob 1.6s ease-in-out infinite;text-align:center}
 .rb-story .rb-bubble{font-size:clamp(1.05rem,2.6vh,1.35rem);line-height:1.35;cursor:pointer}
 .rb-sbtn{font-size:1.5rem;padding:6px 12px}
+.rb-helpb{flex:0 0 auto;width:clamp(48px,7.5vh,62px);height:clamp(48px,7.5vh,62px);border-radius:50%;border:3px solid #E0A800;background:#FFE680;font-size:clamp(1.5rem,4vh,2rem);cursor:pointer;box-shadow:0 4px 0 #E0A800;padding:0}
+.rb-helpb.rbJoy{animation:rbJoyA .7s}
+.rb-hint{animation:rbHintA .8s ease-in-out infinite!important;outline:5px solid #FFD23F;outline-offset:3px;border-radius:14px;z-index:2;position:relative}
+g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #FFD23F) drop-shadow(0 0 4px #fff) brightness(1.25);transform-box:fill-box;transform-origin:center}
+@keyframes rbHintA{50%{transform:scale(1.1)}}
+.rb-blink{animation:rbBlink .7s steps(2) infinite}@keyframes rbBlink{50%{opacity:.2}}
 .rb-hubw{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%}
 .rb-hubbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rb-hubbar .rb-bubble{flex:1 1 220px}
@@ -7015,11 +7021,21 @@ function frame(task,dotsN){
   main.innerHTML='';
   curWho=null; const head=el('div','rb-head'); const face=el('div','rb-face',roboSVG()); const bub=el('div','rb-bubble'); bub.textContent=task||'';
   const dots=el('div','rb-dots'); for(let i=0;i<(dotsN||0);i++) dots.appendChild(el('span'));
-  head.append(face,bub,dots); const stage=el('div','rb-stage'); const ctrl=el('div','rb-ctrl');
+  const hb=el('button','rb-helpb','💡'); hb.hidden=true;
+  head.append(face,bub,hb,dots); const stage=el('div','rb-stage'); const ctrl=el('div','rb-ctrl');
   main.append(head,stage,ctrl);
-  return {head,face,bub,dots,stage,ctrl,set:t=>{ bub.textContent=t; }, dot:n=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<n))};
+  return {head,face,bub,dots,stage,ctrl,helpB:hb,setHelp:fn=>{ hb.hidden=false; hb.onclick=()=>{ react(hb,'rbJoy',700); fn(); }; },set:t=>{ bub.textContent=t; }, dot:n=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<n))};
 }
 let curWho=null;
+const HP=()=>window.__rbHelp?window.__rbHelp():{};
+function glowEl(e,ms){ if(!e) return; e.classList.remove('rb-hint'); void e.getBoundingClientRect(); e.classList.add('rb-hint'); clearTimeout(e._ht); e._ht=setTimeout(()=>e.classList.remove('rb-hint'),ms||4500); }
+function ghostIn(svg,html,ms){ if(!svg) return; let g=svg.querySelector('#rb-ghost'); if(!g){ g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.id='rb-ghost'; g.setAttribute('pointer-events','none'); svg.appendChild(g); } g.innerHTML=html; clearTimeout(g._t); g._t=setTimeout(()=>{ g.innerHTML=''; },ms||7000); }
+function gridPath(sx,sy,gx,gy,blocked,W,H){ const st=20, cols=Math.ceil((W||900)/st)+1, rows=Math.ceil((H||520)/st)+1, id=(c,r)=>r*cols+c, c0=Math.round(sx/st), r0=Math.round(sy/st), c1=Math.round(gx/st), r1=Math.round(gy/st);
+  const prev=new Int32Array(cols*rows).fill(-2), q=[id(c0,r0)]; prev[q[0]]=-1; const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(let h=0;h<q.length;h++){ const k=q[h], c=k%cols, r=(k/cols)|0; if(Math.abs(c-c1)<=1&&Math.abs(r-r1)<=1){ const out=[[gx,gy]]; for(let j=k;j>=0;j=prev[j]) out.push([(j%cols)*st,((j/cols)|0)*st]); return out.reverse(); }
+    for(const [dc,dr] of D){ const nc=c+dc, nr=r+dr; if(nc<0||nr<0||nc>=cols||nr>=rows) continue; const n=id(nc,nr); if(prev[n]!==-2||blocked(nc*st,nr*st)) continue; prev[n]=k; q.push(n); } }
+  return null; }
+const pathD=P=>'M'+P.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join(' L');
 const ST=()=>window.__rbStory?window.__rbStory():null;
 function mission(F,kind,li,then){ const S=ST(), m=S&&S[kind]&&S[kind][li]; curWho=null; if(!m){ then&&then(); return; } curWho=m[0];
   const chip=el('button','rb-who',m[0]); F.face.after(chip); chip.onclick=()=>{ react(chip,'rbJoy',800); F.set(m[0]+' '+m[1]); sp(m[1]); };
@@ -7129,7 +7145,7 @@ function progLevel(li){
   }
   drawStrip();
   const runB=btn(X().run,'go',()=>run()), clrB=btn(X().clear,'',()=>{ if(running) return; prog=[]; drawStrip(); }), hintB=btn(X().hint,'',()=>hint());
-  const row1=el('div','rb-ctrl'); row1.append(pal,strip); const row2=el('div','rb-ctrl'); row2.append(clrB,hintB,runB);
+  const row1=el('div','rb-ctrl'); row1.append(pal,strip); const row2=el('div','rb-ctrl'); row2.append(clrB,runB); F.setHelp(hint);
   F.ctrl.style.flexDirection='column'; F.ctrl.append(row1,row2);
   F.bub.onclick=()=>sp(F.bub.textContent); F.face.onclick=F.bub.onclick;
   mission(F,'prog',li,()=>sp(F.bub.textContent));
@@ -7296,7 +7312,7 @@ function lever(li){ li=li||0;
     svg.querySelector('#rb-meter').textContent=Rt===Lt&&Rt>0?'😊':Rt<Lt?'⬅':'➡';
     return {Lt,Rt}; }
   function tray(){ F.ctrl.innerHTML=''; const tr=el('div','rb-tray'); tasks[ti].tray.forEach(w=>{ const b=el('button',null,`${ANI[w]}<b>${w}</b>`); b.onpointerdown=e=>startDrag(e,w,null); tr.appendChild(b); });
-    F.ctrl.append(tr,btn(X().hint,'',hint)); }
+    F.ctrl.append(tr); F.setHelp(hint); }
   function slotAt(ev){ const p=pt(svg,ev); if(p.x<470||p.y<150||p.y>430) return null; let best=null,bd=1e9; for(let d=1;d<=4;d++){ const dd=Math.abs(p.x-PX(d)); if(dd<bd){ bd=dd; best=d; } } return bd<70?best:null; }
   function startDrag(e,w,from){ if(busy) return; e.preventDefault(); const g=el('div','rb-ghost',ANI[w]); document.body.appendChild(g); preview={w,from,to:null};
     const mv=ev=>{ g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; const to=slotAt(ev); if(to!==preview.to){ preview.to=to; draw(); if(to) snd(400+to*80,.04,'sine',.06); } }; mv(e);
@@ -7314,7 +7330,11 @@ function lever(li){ li=li||0;
     const lw=t.L[0][0], usedLight=Object.values(right).some(w=>w<lw);
     await spW(X().leverOk+(usedLight&&!tipDone?' '+X().leverTip:'')+(Lv.tut&&ti===0?' '+X().lvPow:''),1500); if(usedLight) tipDone=true; if(myGen!==gen) return; next(); }
   function hint(){ if(busy) return; errs++; const t=tasks[ti], T=t.L.reduce((s,[w,d])=>s+w*d,0); const pool=t.tray.length?t.tray:Object.values(t.R);
-    for(const w of pool) for(let d=1;d<=4;d++) if(w*d===T&&!right[d]){ t.ghost=[d,w]; right=Object.assign({},t.R); if(!t.tray.length) right={}, t.tray=[w]; draw(); tray(); sp(X().leverHint(X().ani[w],d)); return; }
+    const sol=base=>{ const S=Object.entries(base).reduce((q,[d,w])=>q+d*w,0), need=T-S, free=[1,2,3,4].filter(d=>!base[d]); if(need<=0) return null;
+      for(const w of pool) for(const d of free) if(w*d===need) return [d,w];
+      for(const w of pool) for(const d of free) for(const w2 of pool) for(const d2 of free) if(d2!==d&&w*d+w2*d2===need) return [d,w]; return null; };
+    let g=null; if(!t.tray.length){ right={}; g=sol({}); if(g) t.tray=[g[1]]; } else { g=sol(right); if(!g){ right=Object.assign({},t.R); g=sol(right); } }
+    if(g){ t.ghost=g; draw(); tray(); sp(X().leverHint(X().ani[g[1]],g[0])); return; }
     sp(X().lv[4]); }
   right=Object.assign({},tasks[0].R); build(); tray(); sp((li===0?X().leverIntro+' ':'')+txt(0));
 }
@@ -7426,6 +7446,12 @@ function gears(li){ li=li||0;
   chain=[...Lv.start]; build(); sp((li===0?GT_().intro+' ':'')+TT());
   ['S','M','L'].forEach(sz=>{ const b=el('button','rb-b',`<svg viewBox="-40 -40 80 80" style="width:${sz==='S'?30:sz==='M'?40:52}px;height:${sz==='S'?30:sz==='M'?40:52}px;vertical-align:middle"><path d="${gearPath(GSZ[sz]*.5,nT(GSZ[sz]))}" transform="scale(${sz==='L'?1:sz==='M'?1.3:1.8})" fill="${GCOL[sz]}"/></svg> ${GT_().sz[sz]}`); b.onclick=()=>add(sz); F.ctrl.appendChild(b); });
   F.ctrl.appendChild(btn(GT_().undo,'',undo)); evaluate(); raf=requestAnimationFrame(loop);
+  const endFor=ch=>{ let x=GX0,r=MOT; ch.forEach(q=>{ const rr=GSZ[q]; x=x+r+rr; r=rr; }); return {x,r}; };
+  const validCh=ch=>{ if(!ch.length) return false; const e=endFor(ch), T=Lv.fit; if(T&&Math.abs(T.x-e.x-e.r-T.r)>=2) return false; if(Lv.last&&ch[ch.length-1]!==Lv.last) return false; if(Lv.dir&&(ch.length+(T?1:0))%2) return false; return true; };
+  const canAdd=(ch,q)=>{ const e=endFor(ch), r=GSZ[q], nx=e.x+e.r+r, T=Lv.fit; if(T) return !(ch.length&&Math.abs(T.x-e.x-e.r-T.r)<2)&&nx+r<=T.x-T.r+1; return nx+r<=530; };
+  const solve=(ch,d)=>{ if(validCh(ch)) return []; if(d>7) return null; for(const q of ['S','M','L']) if(canAdd(ch,q)){ const r=solve(ch.concat(q),d+1); if(r) return [q].concat(r); } return null; };
+  F.setHelp(()=>{ if(busy||okAt) return; errs++; const b=[...F.ctrl.children]; const sol=solve(chain,chain.length);
+    if(sol&&sol.length){ glowEl(b[['S','M','L'].indexOf(sol[0])]); sp(HP().try); } else { glowEl(b[3]); sp(HP().undo); } });
 }
 
 /* --- 3. bicicleta: număr aleator de ture, traseu cu deal --- */
@@ -7468,7 +7494,7 @@ function bike(li){ li=li||0;
   function cad(){ if(!slope) return 1; return [0,.9,.25,.07][ratio]; }
   function gearBtns(){ const box=el('div','rb-ctrl'); [[1,X().gEasy],[2,X().gMid],[3,X().gFast]].forEach(([r,t])=>{ const b=btn(t,ratio===r?'on':'',()=>{ ratio=r; snd(700,.05,'square',.06); [...box.children].forEach((c,i)=>c.classList.toggle('on',i+1===r)); }); box.appendChild(b); }); return box; }
   function pedalBtn(){ const b=btn(X().pedal,'go',()=>{}); b.style.minWidth='170px'; b.onpointerdown=e=>{ e.preventDefault(); pedaling=true; }; b.onpointerup=b.onpointerleave=b.onpointercancel=()=>pedaling=false; return b; }
-  let rearStart=0;
+  let rearStart=0, showRc=false;
   function setupTask(){ dist=0; rival=0; th=0; ph=0; saidHard=false; pedaling=false; oneTurn=null; goal=T==='race'||T==='tour'?2400:T==='hill'?1100:1600;
     ratio=T==='ride'?2:T==='race'?1:T==='hill'?3:T==='tour'?2:T==='count'?[2,3][R(2)]:T==='count2'?[1,2,3][R(3)]:[2,3][R(2)];
     turns=T==='count2'?2:T==='count3'?[2,3][R(2)]:1;
@@ -7481,7 +7507,7 @@ function bike(li){ li=li||0;
   function loop(now){ if(myGen!==gen) return; const dt=Math.min(.05,(now-last)/1000); last=now;
     if(svg&&!busy){
       if(isCount()&&oneTurn!=null){ const d=Math.min(150*dt,360*turns-oneTurn); oneTurn+=d; th+=d; ph+=d*ratio; svg.querySelector('#rb-cnt').textContent=`🦶 ${Math.floor(oneTurn/359.9)}`;
-        const rt=Math.floor((ph-rearStart)/359.9); const rc=svg.querySelector('#rb-rc'); if(rc.dataset.n!=rt){ rc.dataset.n=rt; if(rt>0) snd(900+rt*80,.06,'sine',.08); } rc.textContent=''; if(oneTurn>=360*turns){ oneTurn=null; count(); } }
+        const rt=Math.floor((ph-rearStart)/359.9); const rc=svg.querySelector('#rb-rc'); if(rc.dataset.n!=rt){ rc.dataset.n=rt; if(rt>0) snd(900+rt*80,.06,'sine',.08); } rc.textContent=showRc&&rt>0?rt:''; if(oneTurn>=360*turns){ oneTurn=null; count(); } }
       else if(pedaling&&T!=='quiz'&&!isCount()){ const c=cad(), dth=230*c*dt; th+=dth; const dph=dth*ratio; ph+=dph; dist+=dph*Math.PI/180*WR*1.1; if(Math.random()<.15) step();
         const sw=svg.querySelector('#rb-sweat'); sw.textContent=c<.3?'💦':''; if(c<.3&&!saidHard){ saidHard=true; errs++; sp(X().hard); } }
       if(T==='race') rival+=700*dt*(pedaling||dist>0?1:0);
@@ -7496,6 +7522,11 @@ function bike(li){ li=li||0;
     [...opts].sort((a,b)=>a-b).forEach(n=>F.ctrl.append(btn(String(n),'',()=>{ if(busy) return; if(n===ans) ok(); else { errs++; boing(); sp(MXT().bkAgain); oneTurn=null; th=0; ph=0; F.ctrl.innerHTML=''; F.ctrl.append(btn(turns===1?X().oneTurn:'↻ '+'🦶'.repeat(turns),'go',()=>{ if(oneTurn==null&&!busy){ oneTurn=0; rearStart=ph; } })); scene(); } }))); }
   function quiz(big){ if(busy) return; if(big) ok(); else { errs++; boing(); sp(X().hard); } }
   build(); setupTask(); raf=requestAnimationFrame(loop);
+  F.setHelp(()=>{ if(busy) return; errs++; const bs=[...F.ctrl.querySelectorAll('button')], gb=F.ctrl.querySelector('.rb-ctrl'), ped=bs.find(b=>b.classList.contains('go'));
+    if(T==='ride'){ glowEl(ped); sp(HP().hold); return; }
+    if(T==='quiz'){ glowEl(bs[0]); sp(HP().try); return; }
+    if(isCount()){ const nb=bs.find(b=>b.textContent.trim()===String(ratio*turns)); if(nb){ glowEl(nb); sp(HP().cntPick); } else { showRc=true; glowEl(bs[0]); sp(HP().cnt); } return; }
+    const want=T==='hill'||(T==='tour'&&onHill())?1:3; if(ratio!==want&&gb){ glowEl(gb.children[want-1]); sp(want===1?HP().hill:HP().flat); } else { glowEl(ped); sp(HP().hold); } });
 }
 
 /* --- 4. rampa: gheață, nisip, coș --- */
@@ -7540,6 +7571,9 @@ function ramp(li){ li=li||0;
     errs++; boing(); marks.push(Math.round(x)); const m=x>tx?X().far:X().near; F.set(m); await spW(m,600); busy=false; upd(); }
   newT(); build();
   F.ctrl.append(btn(X().rampDown,'',()=>{ if(!busy) setH(h-13); }),btn(X().rampUp,'',()=>{ if(!busy) setH(h+13); }),btn(X().drop,'go',drop)); sp(intro());
+  F.setHelp(()=>{ if(busy) return; errs++; const f=SURF[surf].f, hOK=clamp(Math.round((tx-X1)/(2.3*f)+30),40,260), b=[...F.ctrl.children];
+    ghostIn(svg,`<path d="M${X0} ${FL} L${X1} ${FL} L${X0} ${FL-hOK} Z" fill="rgba(255,210,63,.25)" stroke="#E0A800" stroke-width="4" stroke-dasharray="10 8"/><line x1="${X0-40}" y1="${FL-hOK}" x2="${X0+60}" y2="${FL-hOK}" stroke="#FF5D7A" stroke-width="4" stroke-dasharray="8 6"/><text x="${X0+70}" y="${FL-hOK+10}" font-size="30">👈</text>`,8000);
+    if(Math.abs(dist(h)-(tx-X1))<=Lv.w*.6){ glowEl(b[2]); sp(HP().drop); } else if(h<hOK){ glowEl(b[1]); sp(HP().up); } else { glowEl(b[0]); sp(HP().down); } });
 }
 
 /* --- 5. scripetele: împarte greutatea --- */
@@ -7580,6 +7614,8 @@ function pulley(li){ li=li||0;
   async function win(){ busy=true; pulling=false; chime(); award(); try{ confetti(12); }catch(_){} F.dot(k+1); const m=MXT().pOk(n); F.set('✅ '+m); await spW(m,1600); if(myGen!==gen) return;
     k++; if(k>=Lv.loads.length){ cancelAnimationFrame(raf); return finish('mpulley'+li,rate(errs),null,mNext('pulley',li)); } y=0; rope=0; n=1; saidH=false; busy=false; ctrl(); F.set(MXT().pNext); sp(MXT().pNext); }
   draw(); ctrl(); sp(MXT().pIntro); raf=requestAnimationFrame(loop);
+  F.setHelp(()=>{ if(busy) return; errs++; const need=[1,2,4].find(v=>W()/v<=STR)||4, box=F.ctrl.querySelector('.rb-ctrl');
+    if(n!==need&&box){ glowEl(box.children[[1,2,4].indexOf(need)]); sp(HP().pul); } else { glowEl(F.ctrl.lastElementChild); sp(HP().pull); } });
 }
 
 /* --- 6. catapulta: unghi și forță --- */
@@ -7619,6 +7655,13 @@ function catapult(li){ li=li||0;
       if(proj&&(trail.length===0||Math.hypot(proj.x-trail[trail.length-1][0],proj.y-trail[trail.length-1][1])>18)) trail.push([proj.x,proj.y]); }
     draw(); raf=requestAnimationFrame(loop); }
   build(); draw(); sp(intro); raf=requestAnimationFrame(loop);
+  function simShot(a,L,t){ const v=VMAX*L/150; let x=CX,y=CY,vx=Math.cos(a)*v,vy=Math.sin(a)*v; const pts=[]; for(let i=0;i<2400;i++){ const h=1/180; vy+=G*h; x+=vx*h; y+=vy*h; if(i%6===0) pts.push([x,y]);
+      if(Math.hypot(x-t.x,y-(t.k==='c'?GROUND-50:t.y))<t.r*.85) return pts; if((Lv.walls||[]).some(([wx,wy,ww,wh])=>x>wx-8&&x<wx+ww+8&&y>wy-8&&y<wy+wh)) return null; if(y>=GROUND-10||x>900||x<0) return null; } return null; }
+  F.setHelp(()=>{ if(busy||proj) return; const left=tg.filter(q=>!q.hit); if(!left.length) return; errs++; let best=null;
+    for(const t of left){ for(let da=0;da<=40&&!best;da++) for(const sg of (da?[1,-1]:[1])){ const a=-(45+sg*da)*Math.PI/180; for(let L=20;L<=150&&!best;L++){ const P=simShot(a,L,t); if(P) best={a,L,P}; } if(best) break; } if(best) break; }
+    if(!best){ sp(intro); return; } const px=CX-Math.cos(best.a)*best.L, py=CY-Math.sin(best.a)*best.L;
+    ghostIn(svg,best.P.filter((_,i)=>i%2===0).map(([x,y])=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="5" fill="#FFD23F" stroke="#E0A800" stroke-width="1.5"/>`).join('')+`<line x1="${CX}" y1="${CY}" x2="${px.toFixed(0)}" y2="${py.toFixed(0)}" stroke="#FF5D7A" stroke-width="6" stroke-dasharray="10 8"/><circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="22" fill="none" stroke="#FF5D7A" stroke-width="4" class="rb-goal"/><text x="${(px+6).toFixed(0)}" y="${(py+40).toFixed(0)}" font-size="40" text-anchor="middle" class="rb-blink">👆</text>`,9000);
+    sp(HP().cata); });
 }
 
 /* ================= 3. CIRCUITE (v2: calcul real al curentului) ================= */
@@ -7809,7 +7852,7 @@ function circLevel(li){
   const say1=(k,t)=>{ if(said[k]) return; said[k]=true; sp(t); };
   function hint(){ if(done) return; if(L.chk&&L.chk.mat){ sp(XC().matH); return; } if(!L.sol.length) return; errs++; const E=solveCircuit(L,wires,sw);
     const miss=L.sol.find(([p,q])=>E.f(p)!==E.f(q)&&!(L.c.some(([id,t])=>(t==='pot'||t==='btn')&&p.startsWith(id+'.')&&q.startsWith(id+'.')))); const svg=F.stage.firstChild, T=E.T;
-    if(miss){ const a=T[miss[0]], b=T[miss[1]]; const g=svg.querySelector('#rb-ghost'); g.setAttribute('d',`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`); g.classList.add('rb-need'); timers.push(setTimeout(()=>{ g.setAttribute('d',''); },2600)); blip(); }
+    if(miss){ const a=T[miss[0]], b=T[miss[1]]; const g=svg.querySelector('#rb-ghost'); g.setAttribute('d',`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`); g.classList.add('rb-need'); timers.push(setTimeout(()=>{ g.setAttribute('d',''); },5000)); blip(); sp(HP().wire); }
     else if(L.chk&&L.chk.sw) sp(X().swNow);
     else if(L.chk&&(L.chk.press||L.chk.seq)) sp(goalTxt()); }
   /* nivelul cu materiale: prezice → testează → explică */
@@ -7829,7 +7872,7 @@ function circLevel(li){
     busyM=false; if(n>=MATS.length) return win(); placed=null; sw.G1=false; render(); F.set(G()); matTray(); }
   render();
   if(L.chk&&L.chk.mat) matTray();
-  else F.ctrl.append(btn(X().hint,'',hint),btn(X().clear,'',()=>{ selW=null; wires=(L.fx||[]).map(w=>w.slice()); said={}; after(); }));
+  else { F.setHelp(hint); F.ctrl.append(btn(X().clear,'',()=>{ selW=null; wires=(L.fx||[]).map(w=>w.slice()); said={}; after(); })); }
   mission(F,'circ',li,()=>sp(G()+(L.o===0?' '+X().circIntro:'')));
 }
 
@@ -7874,6 +7917,9 @@ function lightGame(li){ li=li||0;
   const intro=X().lightIntro+(Lv.stars?' '+SX().lStars:'')+(Lv.dark?' '+SX().lDark:'')+(Lv.bees?' '+SX().lBee:'');
   const F=frame(intro,stars.length); F.bub.onclick=()=>sp(intro);
   const R0=Lv.dark?115:170, REACH=Lv.dark?210:300;
+  F.setHelp(()=>{ if(busy||!svg) return; errs++; const rem=stars.filter(Boolean); const tgt=rem.length?rem.sort((p,q)=>Math.hypot(p[0]-b.x,p[1]-b.y)-Math.hypot(q[0]-b.x,q[1]-b.y))[0]:Lv.pad;
+    const P=gridPath(b.x,b.y,tgt[0],tgt[1],(x,y)=>hit(x,y)); if(!P){ sp(intro); return; }
+    ghostIn(svg,`<path d="${pathD(P)}" stroke="#FFE45C" stroke-width="10" fill="none" stroke-dasharray="4 18" stroke-linecap="round"/><circle cx="${tgt[0]}" cy="${tgt[1]}" r="54" fill="none" stroke="#FFE45C" stroke-width="5" class="rb-goal"/>`,9000); sp(HP().light); });
   function setup(){ b={x:Lv.bot[0],y:Lv.bot[1]}; lt={x:b.x+150,y:b.y-60};
     let s=`<svg viewBox="0 0 900 520"><defs><radialGradient id="rb-lg"><stop offset="0" stop-color="#FFF7B0" stop-opacity=".95"/><stop offset=".5" stop-color="#FFE45C" stop-opacity=".35"/><stop offset="1" stop-color="#FFE45C" stop-opacity="0"/></radialGradient>${Lv.dark?`<mask id="rb-dm"><rect width="900" height="520" fill="#fff"/><circle id="rb-dmc" r="${R0}" fill="#000"/></mask>`:''}</defs><rect width="900" height="520" rx="24" fill="#1B2340"/>`;
     for(let i=0;i<30;i++) s+=`<circle cx="${(i*173)%900}" cy="${(i*97)%520}" r="${1+i%2}" fill="#fff" opacity=".5"/>`;
@@ -7953,6 +7999,10 @@ function lineGame(li){ li=li||0;
     if(Math.hypot(ex-Lv.bat[0],ey-Lv.bat[1])<70){ chime(); award(); react(bt,'happy'); robo2(); await spW(X().progWin,1200); if(myGen!==gen) return; return finish('sline'+li,rate(errs),null,sNext('line',li,lineGame)); }
     fail(X().lineEnd); }
   setup(); F.ctrl.append(btn(X().erase,'',()=>{ if(!busy) setup(); }),btn(X().run,'go',go)); sp(intro);
+  F.setHelp(()=>{ if(busy) return; errs++; const blk=(x,y)=>x<20||x>880||y<20||y>500||Lv.rocks.some(([rx,ry])=>Math.hypot(x-rx,y-ry)<62);
+    let wp=(Lv.stars||[]).map(q=>q.slice()); if(!Lv.order){ const o=[]; let c=Lv.bot; while(wp.length){ wp.sort((p,q)=>Math.hypot(p[0]-c[0],p[1]-c[1])-Math.hypot(q[0]-c[0],q[1]-c[1])); c=wp.shift(); o.push(c); } wp=o; }
+    wp.push(Lv.bat); let P=[], cur=Lv.bot; for(const w of wp){ const seg=gridPath(cur[0],cur[1],w[0],w[1],blk); if(!seg){ sp(intro); return; } P=P.concat(seg); cur=w; }
+    ghostIn(svg,`<path d="${pathD(P)}" stroke="#4AA8FF" stroke-width="22" fill="none" opacity=".28" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathD(P)}" stroke="#1F6FD1" stroke-width="4" fill="none" stroke-dasharray="10 12" stroke-linecap="round"/>`,14000); sp(HP().line); });
 }
 /* --- 3. atingere: găsește partea + „Pufi spune” (memorie de secvențe) --- */
 const TCH=[{ic:'🖐️',n:5},{ic:'🧠',seq:[2,2,3]},{ic:'🧠🧠',seq:[3,3,4]},{ic:'⚡🧠',seq:[3,4,4],fast:true},{ic:'🧠🧠🧠',seq:[4,5,5],fast:true},{ic:'🏆',seq:[5,6,7],fast:true}];
@@ -7983,6 +8033,7 @@ function touchGame(li){ li=li||0;
     fx(p); if(p!==cur){ errs++; sp(X().touchWrong(pnameN(p))); return; }
     busy=true; n++; F.dot(n); award(); try{ confetti(8); }catch(_){} await spW(X().touchOk(pnameN(p)),1000); if(myGen!==gen) return; busy=false;
     if(n>=Lv.n) return finish('stouch'+li,rate(errs),null,sNext('touch',li,touchGame)); ask(); };
+  F.setHelp(()=>{ if(Lv.seq&&busy){ sp(SX().tWatch); return; } if(busy) return; errs++; if(Lv.seq){ if(seq[pos]){ glow(seq[pos]); sp(HP().part); } return; } if(cur){ const g=svg.querySelector(`[data-part="${cur}"]`); if(g){ g.classList.add('rb-hl'); setTimeout(()=>g.classList.remove('rb-hl'),2500); } sp(X().touchAsk(pname(cur))); } });
   if(Lv.seq) spW(SX().tSimon,600).then(()=>{ if(myGen===gen) newSeq(); }); else spW(X().touchIntro,600).then(()=>{ if(myGen===gen) ask(); });
 }
 /* --- 4. senzorul de distanță (ultrasunete, ca liliacul) --- */
@@ -7995,6 +8046,9 @@ function sonarGame(li){ li=li||0;
   const intro=L.auto?SX().sonAuto:L.night?SX().sonNight:li===0?SX().sonIntro:SX().sonNext;
   const F=frame(intro,0); F.bub.onclick=()=>sp(F.bub.textContent);
   const dist=()=>OBX-(bx+FR);
+  F.setHelp(()=>{ if(run||busy||!svg) return; errs++; const sd=L.v*L.v/(2*DEC);
+    if(L.auto){ const i=L.auto.findIndex(([d])=>d-sd>2&&d-sd<=46); glowEl(svg.querySelectorAll('.rb-flag')[i]); sp(HP().flag); return; }
+    const x=OBX-(sd+24); ghostIn(svg,`<line x1="${x}" y1="250" x2="${x}" y2="440" stroke="#FF3B3B" stroke-width="6" stroke-dasharray="12 8"/><circle cx="${x}" cy="236" r="26" fill="#FF3B3B" stroke="#fff" stroke-width="4" class="rb-goal"/><text x="${x}" y="246" font-size="26" text-anchor="middle">🛑</text>`,20000); glowEl(F.ctrl.querySelector('button')); sp(HP().stop); });
   function setup(){ bx=90; vel=0; run=false; brake=false; trig=null; waves=[]; busy=false;
     let s=`<svg viewBox="0 0 900 520"><defs><linearGradient id="rb-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD8FF"/><stop offset="1" stop-color="#E6F6FF"/></linearGradient></defs><rect width="900" height="520" rx="24" fill="url(#rb-sk)"/>`;
     s+=`<circle cx="120" cy="110" r="40" fill="#FFE45C" opacity=".9"/><text x="560" y="120" font-size="54" opacity=".8">☁️</text><text x="300" y="80" font-size="40" opacity=".7">☁️</text>`;
@@ -8095,6 +8149,8 @@ function thermoGame(li){ li=li||0;
     chime(); award(); try{ confetti(14); }catch(_){} const m=SX().thOk[li]; F.set('✅ '+m); await spW(m,1800); if(myGen!==gen) return;
     finish('sthermo'+li,rate(errs),null,sNext('thermo',li,thermoGame)); }
   scene(L.T0,70,0,{g:0}); panel(); sp(SX().thIntro[li]);
+  F.setHelp(()=>{ if(busy) return; errs++; const OK={cold:'heat',hot:'fan',dark:'lamp',dry:'water'}; const i=L.rules.findIndex(c=>rule[c]!==OK[c]);
+    if(i<0){ glowEl(F.ctrl.lastElementChild); sp(HP().try); return; } const c=L.rules[i]; glowEl(F.ctrl.querySelectorAll('.rb-ra')[i]); sp(HP().rule+' '+SX().thCond[c]+', '+SX().thAct[OK[c]]); });
 }
 /* --- 6. senzorul de culoare: banda de sortare --- */
 const SFOOD={r:['🍓','🍎','🍒','🍅'],y:['🍌','🍋','🌽','🧀'],g:['🥦','🍏','🥒','🥝'],b:['🫐','🐟','🧊']}, SCOL={r:'#FF3B3B',y:'#FFD21E',g:'#3BC48A',b:'#4AA8FF'};
@@ -8107,6 +8163,8 @@ function sortGame(li){ li=li||0;
   let errs=0, n=0, cur=null, busy=false, svg, rule={};
   const intro=Lv.mix?SX().sortMix:Lv.prog?SX().sortProg:Lv.n===4?SX().sortPeng:SX().sortIntro;
   const F=frame(intro,0); F.bub.onclick=()=>sp(F.bub.textContent);
+  F.setHelp(()=>{ if(busy) return; errs++; if(!Lv.prog){ if(!cur) return; const a=SANI.find(x=>x[2]===cur.c); glowEl(svg.querySelector(`.rb-ani[data-k="${a[0]}"]`)); sp(SX().colN[cur.c]+'. '+HP().give); return; }
+    const i=COLS.findIndex(c=>wants(rule[c]||'')!==c); if(i<0){ glowEl(F.ctrl.lastElementChild); sp(HP().try); return; } const c=COLS[i], a=SANI.find(x=>x[2]===c); glowEl(F.ctrl.querySelectorAll('.rb-ra')[i]); sp(HP().rule+' '+SX().colN[c]+', '+SX().an[a[0]]); });
   const H=Lv.n===4?100:124, AY=SANI.map((_,i)=>Lv.n===4?72+i*124:110+i*150);
   function scene(){ let s=`<svg viewBox="0 0 900 520"><rect width="900" height="520" rx="24" fill="#FFF4E0"/><rect y="420" width="900" height="100" fill="#E9D7B8"/>`;
     s+=`<rect x="30" y="300" width="560" height="46" rx="23" fill="#3A4256"/><line class="rb-belt" x1="52" y1="323" x2="568" y2="323" stroke="#8D99AB" stroke-width="10" stroke-dasharray="18 14"/>`;
@@ -8122,7 +8180,7 @@ function sortGame(li){ li=li||0;
   async function feed(){ if(myGen!==gen) return; const c=COLS[R(COLS.length)]; cur={c,e:SFOOD[c][R(SFOOD[c].length)]}; scene(); mv(40,300,0); await wait(40); mv(330,300,T1); await wait(T1+50); if(myGen!==gen) return; look(cur.c); snd(900,.08,'sine',.08); }
   async function fly(k,ok){ const i=SANI.findIndex(a=>a[0]===k), t=Lv.prog?(Lv.fast?220:300):600; mv(800,AY[i]-10,t); await wait(t+30); if(myGen!==gen) return;
     const g=svg.querySelectorAll('.rb-ani')[i]; if(ok){ snd(660,.08); setTimeout(()=>snd(990,.1),90); react(g,'happy',600); } else { boing(); react(g,'bump',600); const fx=svg.querySelector('#rb-fx2'); fx.setAttribute('x',730); fx.setAttribute('y',AY[i]-40); fx.textContent='🤢'; } }
-  const wants=k=>SANI.find(a=>a[0]===k)[2];
+  const wants=k=>(SANI.find(a=>a[0]===k)||[])[2];
   async function pick(k){ if(Lv.prog||busy||!cur) return; busy=true; const ok=wants(k)===cur.c; sp(SX().colN[cur.c]); await fly(k,ok); if(myGen!==gen) return;
     if(!ok){ errs++; const m=SX().sortWrong(SX().an[k]); F.set(m); await spW(m,900); if(myGen!==gen) return; scene(); mv(330,300,0); look(cur.c); busy=false; return; }
     n++; award(); F.set(intro); if(n>=Lv.man){ chime(); try{ confetti(14); }catch(_){} await spW(SX().sortMan,1200); if(myGen!==gen) return; return finish('ssort'+li,rate(errs),null,sNext('sort',li,sortGame)); }
@@ -8229,10 +8287,10 @@ function tubesGame(){
   }
   function task(){ const t=C_().tubeTask(C_().n[order[ti]]); F.set('🧪 '+t); sp(t); }
   function hint(){ if(busy) return; errs++; const T=RECIPES[order[ti]], sm=units(), st=Object.values(T).reduce((a,b)=>a+b,0);
-    const bad=Object.keys(mix).find(p=>!T[p]); if(bad){ sp(C_().extra(C_().n[bad])); return; }
+    const bad=Object.keys(mix).find(p=>!T[p]); if(bad){ glowEl(F.ctrl.querySelector('button')); sp(C_().extra(C_().n[bad])); return; }
     let best=null,bd=-1; for(const p in T){ const d=T[p]/st-(sm?(mix[p]||0)/sm:0); if(d>bd){ bd=d; best=p; } }
-    const t=svg.querySelector('#rb-t'+best); t.classList.add('rb-need'); timers.push(setTimeout(()=>t.classList.remove('rb-need'),2500)); sp(C_().more(C_().n[best])); }
-  build(); F.ctrl.append(btn(C_().empty,'',()=>{ if(busy) return; mix={}; liquid(); snd(250,.2,'sine',.08); F.set('🧪 '+C_().tubeTask(C_().n[order[ti]])); }),btn(X().hint,'',hint));
+    const t=svg.querySelector('#rb-t'+best); t.classList.add('rb-need'); timers.push(setTimeout(()=>t.classList.remove('rb-need'),4000)); sp(C_().more(C_().n[best])); }
+  build(); F.ctrl.append(btn(C_().empty,'',()=>{ if(busy) return; mix={}; liquid(); snd(250,.2,'sine',.08); F.set('🧪 '+C_().tubeTask(C_().n[order[ti]])); })); F.setHelp(hint);
   spW(C_().tubesIntro,300).then(()=>{ if(myGen===gen) task(); });
 }
 
@@ -8269,7 +8327,8 @@ function shirtsGame(){
     errs++; boing(); svg.querySelector('#rb-mood').textContent='😕'; F.set(C_().notMine); await spW(C_().notMine,1200); if(myGen!==gen) return;
     svg.querySelector('#rb-sh').setAttribute('fill','#FFFFFF'); svg.querySelector('#rb-mood').textContent='🫧'; tub={}; tubColor(); busy=false; setTimeout(()=>{ const m=svg&&svg.querySelector('#rb-mood'); if(m) m.textContent=''; },1200); }
   function ask(){ const w=wants[ci]; const t=C_().want(C_().n[w],C_().obj[w]); F.set(custs[ci]+' '+t); sp(t); }
-  build(); F.ctrl.append(btn(C_().empty,'',()=>{ if(busy) return; tub={}; tubColor(); }),btn(X().hint,'',()=>{ errs++; const T=RECIPES[wants[ci]]; sp(C_().make(cap(ingr(T).join(C_().and)),C_().n[wants[ci]])); }));
+  build(); F.ctrl.append(btn(C_().empty,'',()=>{ if(busy) return; tub={}; tubColor(); })); F.setHelp(()=>{ if(busy) return; errs++; const T=RECIPES[wants[ci]]; const wrong=Object.keys(tub).some(q=>(tub[q]||0)>(T[q]||0)); const need=Object.keys(T).find(q=>(tub[q]||0)<T[q]);
+    glowEl(wrong?F.ctrl.querySelector('button'):need?svg.querySelector(`.rb-can[data-p="${need}"]`):svg.querySelector('#rb-shirt')); sp(C_().make(cap(ingr(T).join(C_().and)),C_().n[wants[ci]])); });
   spW(C_().shirtsIntro,300).then(()=>{ if(myGen===gen) ask(); });
 }
 
@@ -8277,6 +8336,7 @@ function shirtsGame(){
 function guessGame(){
   stopAll(); view='guess'; setTop(false); back=zoneCol; curRestart=guessGame; const myGen=gen;
   const Q=shuf(['orange','green','purple','pink','lblue','grey','brown']).slice(0,6); let qi=0, errs=0, busy=false; const F=frame(C_().guessIntro,6);
+  F.setHelp(()=>{ if(busy) return; const svg=F.stage.firstChild, r=svg&&svg.querySelector('#rb-res'); if(!r) return; errs++; r.setAttribute('fill',RCOL[Q[qi]]); r.setAttribute('fill-opacity','.55'); sp(HP().guess); });
   function show(){ const k=Q[qi], T=RECIPES[k], ps=Object.keys(T);
     const opts=shuf([k,...shuf(Object.keys(RECIPES).filter(x=>x!==k&&x!=='lgreen')).slice(0,2)]);
     let s=`<svg viewBox="0 0 900 400"><rect width="900" height="400" rx="22" fill="#F4F0FF"/>`;
@@ -8290,7 +8350,7 @@ function guessGame(){
     if(!ok){ errs++; boing(); b.style.opacity=.4; }
     svg.querySelectorAll('.rb-blob').forEach(g=>{ const cx=+g.querySelector('circle').getAttribute('cx'); g.style.transform=`translate(${(+svg.querySelector('#rb-res').getAttribute('cx'))-cx}px,0)`; g.style.opacity='.0'; g.style.transition='transform .8s, opacity .9s'; });
     svg.querySelectorAll('.rb-plus').forEach(t=>t.style.opacity=0);
-    snd(400,.3,'sine',.08); await wait(800); if(myGen!==gen) return; const r=svg.querySelector('#rb-res'); r.setAttribute('fill',RCOL[k]); r.removeAttribute('stroke-dasharray'); svg.querySelector('#rb-resq').textContent=OBJ[k];
+    snd(400,.3,'sine',.08); await wait(800); if(myGen!==gen) return; const r=svg.querySelector('#rb-res'); r.setAttribute('fill',RCOL[k]); r.removeAttribute('fill-opacity'); r.removeAttribute('stroke-dasharray'); svg.querySelector('#rb-resq').textContent=OBJ[k];
     const msg=C_().make(cap(ingr(RECIPES[k]).join(C_().and)),C_().n[k]);
     if(ok){ chime(); award(); F.dot(qi+1); try{ confetti(10); }catch(e){} F.set('🎉 '+msg); await spW(msg,1500); }
     else { F.set(C_().guessNo+' '+msg); await spW(C_().guessNo+' '+msg,1800); }
@@ -14898,6 +14958,26 @@ document.addEventListener('touchmove',e=>{ if(e.touches&&e.touches.length>1) sto
   const NM={caras:['o carássio','Carássio','O carássio é um peixe dourado e calmo. Ele gosta de plantas e minhocas.'],crap:['a carpa','Carpa','A carpa tem bigodinhos para procurar comida na lama.'],pastrav:['a truta','Truta','A truta vive nos riachos frios das montanhas. Tem pintas pretas e uma listra rosa.'],biban:['a perca','Perca','A perca tem listras nas costas e nadadeiras vermelhas. Ela caça peixinhos.'],somn:['o bagre','Bagre','O bagre tem bigodes compridos e come quase tudo. Ele caça de noite.'],stiuca:['o lúcio','Lúcio','O lúcio é o grande caçador dos rios. Ele se esconde e ataca rapidinho!'],rac:['o lagostim','Lagostim','O lagostim tem pinças e anda para trás. Ele limpa o fundo.'],testoasa:['a tartaruga','Tartaruga','A tartaruga-d’água leva a casa nas costas.'],plev:['o peixinho','Peixinho','']};
   for(const k in A.SP){ const s=A.SP[k], v=NM[k]; if(!v) continue; if(s.n) s.n[i]=v[0]; if(s.N) s.N[i]=v[1]; if(s.fact) s.fact[i]=v[2]; }
   const FD={alg:'as algas',worm:'as minhocas',ins:'os insetos',plev:'os peixinhos'}; for(const k in A.FOOD) A.FOOD[k].n[i]=FD[k];
+})();
+</script>
+<!-- RoboPufi: textele butonului 💡 Ajutor (12 limbi). Folosit de rb_module prin window.__rbHelp(). -->
+<script>
+(()=>{
+const H={
+ro:{wire:"Trage un fir pe linia care clipește!",try:"Încearcă butonul care strălucește!",undo:"Roțile nu se potrivesc. Scoate ultima roată!",hold:"Ține apăsat pe butonul verde!",flat:"Pe drum drept, viteza rapidă merge cel mai repede!",hill:"La deal, alege viteza ușoară!",cnt:"Acum numerele arată câte ture face roata din spate. Numără cu ele!",cntPick:"Apasă numărul care strălucește!",up:"Ridică rampa până la linia punctată!",down:"Coboară rampa până la linia punctată!",drop:"Rampa e bună. Acum dă drumul la minge!",pul:"E prea greu. Cu mai mulți scripeți e mai ușor!",pull:"Acum ține apăsat pe mușchi ca să tragi!",cata:"Trage piatra până la mânuța care clipește, apoi dă drumul!",light:"Du lanterna încet pe drumul punctat. Robotul vine după lumină!",line:"Desenează peste linia punctată, de la robot până la baterie!",part:"Atinge partea care strălucește!",stop:"Apasă STOP când robotul ajunge la linia roșie!",flag:"Alege steagul care strălucește!",rule:"Schimbă butonul care strălucește.",give:"Dă mâncarea animalului care strălucește!",guess:"Uite ce culoare iese! Alege butonul cu aceeași culoare."},
+de:{wire:"Zieh ein Kabel über die blinkende Linie!",try:"Probier den leuchtenden Knopf!",undo:"Die Räder passen nicht. Nimm das letzte Rad weg!",hold:"Halte den grünen Knopf gedrückt!",flat:"Auf gerader Strecke ist der schnelle Gang am schnellsten!",hill:"Am Berg nimm den leichten Gang!",cnt:"Jetzt zeigen die Zahlen, wie oft sich das Hinterrad dreht. Zähl mit!",cntPick:"Tippe auf die leuchtende Zahl!",up:"Mach die Rampe höher, bis zur gestrichelten Linie!",down:"Mach die Rampe niedriger, bis zur gestrichelten Linie!",drop:"Die Rampe passt. Lass jetzt den Ball los!",pul:"Das ist zu schwer. Mit mehr Rollen geht es leichter!",pull:"Halte jetzt den Muskel gedrückt, um zu ziehen!",cata:"Zieh den Stein bis zur blinkenden Hand und lass dann los!",light:"Führ die Taschenlampe langsam den gestrichelten Weg entlang. Der Roboter folgt dem Licht!",line:"Zeichne über die gestrichelte Linie, vom Roboter bis zur Batterie!",part:"Tippe auf den leuchtenden Teil!",stop:"Drück STOPP, wenn der Roboter die rote Linie erreicht!",flag:"Wähl die leuchtende Fahne!",rule:"Ändere den leuchtenden Knopf.",give:"Gib das Essen dem leuchtenden Tier!",guess:"Schau, welche Farbe herauskommt! Wähl den Knopf mit derselben Farbe."},
+en:{wire:"Draw a wire along the blinking line!",try:"Try the glowing button!",undo:"The gears don’t fit. Take the last gear off!",hold:"Hold down the green button!",flat:"On a flat road, the fast gear goes quickest!",hill:"Up the hill, choose the easy gear!",cnt:"Now the numbers show how many turns the back wheel makes. Count with them!",cntPick:"Tap the glowing number!",up:"Raise the ramp up to the dotted line!",down:"Lower the ramp down to the dotted line!",drop:"The ramp is right. Now let the ball go!",pul:"It’s too heavy. More pulleys make it easier!",pull:"Now hold the muscle button to pull!",cata:"Pull the stone back to the blinking hand, then let go!",light:"Move the torch slowly along the dotted path. The robot follows the light!",line:"Draw over the dotted line, from the robot to the battery!",part:"Tap the glowing part!",stop:"Press STOP when the robot reaches the red line!",flag:"Choose the glowing flag!",rule:"Change the glowing button.",give:"Give the food to the glowing animal!",guess:"Look what colour you get! Pick the button with the same colour."},
+fr:{wire:"Trace un fil sur la ligne qui clignote !",try:"Essaie le bouton qui brille !",undo:"Les roues ne vont pas. Enlève la dernière roue !",hold:"Garde le doigt sur le bouton vert !",flat:"Sur une route plate, la vitesse rapide va le plus vite !",hill:"Dans la montée, choisis la vitesse facile !",cnt:"Maintenant, les nombres montrent combien de tours fait la roue arrière. Compte avec eux !",cntPick:"Touche le nombre qui brille !",up:"Monte la rampe jusqu’à la ligne pointillée !",down:"Descends la rampe jusqu’à la ligne pointillée !",drop:"La rampe est bonne. Lâche la balle maintenant !",pul:"C’est trop lourd. Avec plus de poulies, c’est plus facile !",pull:"Maintenant, garde le doigt sur le muscle pour tirer !",cata:"Tire la pierre jusqu’à la petite main qui clignote, puis lâche !",light:"Déplace la lampe doucement sur le chemin pointillé. Le robot suit la lumière !",line:"Dessine sur la ligne pointillée, du robot jusqu’à la pile !",part:"Touche la partie qui brille !",stop:"Appuie sur STOP quand le robot arrive à la ligne rouge !",flag:"Choisis le drapeau qui brille !",rule:"Change le bouton qui brille.",give:"Donne la nourriture à l’animal qui brille !",guess:"Regarde la couleur qu’on obtient ! Choisis le bouton de la même couleur."},
+es:{wire:"¡Pon un cable en la línea que parpadea!",try:"¡Prueba el botón que brilla!",undo:"Las ruedas no encajan. ¡Quita la última rueda!",hold:"¡Mantén pulsado el botón verde!",flat:"En el camino llano, ¡la marcha rápida va más deprisa!",hill:"En la cuesta, ¡elige la marcha fácil!",cnt:"Ahora los números muestran cuántas vueltas da la rueda de atrás. ¡Cuenta con ellos!",cntPick:"¡Toca el número que brilla!",up:"¡Sube la rampa hasta la línea de puntos!",down:"¡Baja la rampa hasta la línea de puntos!",drop:"La rampa está bien. ¡Ahora suelta la pelota!",pul:"Pesa demasiado. ¡Con más poleas es más fácil!",pull:"¡Ahora mantén pulsado el músculo para tirar!",cata:"¡Tira de la piedra hasta la manita que parpadea y suéltala!",light:"Mueve la linterna despacio por el camino de puntos. ¡El robot sigue la luz!",line:"¡Dibuja encima de la línea de puntos, del robot a la pila!",part:"¡Toca la parte que brilla!",stop:"¡Pulsa STOP cuando el robot llegue a la línea roja!",flag:"¡Elige la bandera que brilla!",rule:"Cambia el botón que brilla.",give:"¡Dale la comida al animal que brilla!",guess:"¡Mira qué color sale! Elige el botón del mismo color."},
+it:{wire:"Tira un filo sulla linea che lampeggia!",try:"Prova il pulsante che brilla!",undo:"Le ruote non combaciano. Togli l’ultima ruota!",hold:"Tieni premuto il pulsante verde!",flat:"Sulla strada piana la marcia veloce va più forte!",hill:"In salita scegli la marcia facile!",cnt:"Adesso i numeri mostrano quanti giri fa la ruota dietro. Conta con loro!",cntPick:"Tocca il numero che brilla!",up:"Alza la rampa fino alla linea tratteggiata!",down:"Abbassa la rampa fino alla linea tratteggiata!",drop:"La rampa va bene. Adesso lascia andare la palla!",pul:"È troppo pesante. Con più carrucole è più facile!",pull:"Adesso tieni premuto il muscolo per tirare!",cata:"Tira il sasso fino alla manina che lampeggia, poi lascia andare!",light:"Muovi piano la torcia lungo la strada tratteggiata. Il robot segue la luce!",line:"Disegna sopra la linea tratteggiata, dal robot alla batteria!",part:"Tocca la parte che brilla!",stop:"Premi STOP quando il robot arriva alla linea rossa!",flag:"Scegli la bandierina che brilla!",rule:"Cambia il pulsante che brilla.",give:"Dai il cibo all’animale che brilla!",guess:"Guarda che colore viene fuori! Scegli il pulsante dello stesso colore."},
+pt:{wire:"Puxe um fio na linha que está piscando!",try:"Experimente o botão que está brilhando!",undo:"As rodas não encaixam. Tire a última roda!",hold:"Segure o botão verde!",flat:"Na estrada reta, a marcha rápida vai mais depressa!",hill:"Na subida, escolha a marcha leve!",cnt:"Agora os números mostram quantas voltas a roda de trás dá. Conte com eles!",cntPick:"Toque no número que está brilhando!",up:"Suba a rampa até a linha pontilhada!",down:"Abaixe a rampa até a linha pontilhada!",drop:"A rampa está boa. Agora solte a bola!",pul:"Está pesado demais. Com mais polias fica mais fácil!",pull:"Agora segure o músculo para puxar!",cata:"Puxe a pedra até a mãozinha que pisca e solte!",light:"Leve a lanterna devagar pelo caminho pontilhado. O robô segue a luz!",line:"Desenhe por cima da linha pontilhada, do robô até a bateria!",part:"Toque na parte que está brilhando!",stop:"Aperte STOP quando o robô chegar na linha vermelha!",flag:"Escolha a bandeira que está brilhando!",rule:"Mude o botão que está brilhando.",give:"Dê a comida para o animal que está brilhando!",guess:"Veja que cor sai! Escolha o botão da mesma cor."},
+nl:{wire:"Trek een draad over de knipperende lijn!",try:"Probeer de knop die oplicht!",undo:"De tandwielen passen niet. Haal het laatste wiel weg!",hold:"Houd de groene knop ingedrukt!",flat:"Op een rechte weg gaat de snelle versnelling het snelst!",hill:"Op de heuvel kies je de lichte versnelling!",cnt:"Nu laten de getallen zien hoe vaak het achterwiel draait. Tel mee!",cntPick:"Tik op het getal dat oplicht!",up:"Zet de helling hoger, tot aan de stippellijn!",down:"Zet de helling lager, tot aan de stippellijn!",drop:"De helling is goed. Laat nu de bal los!",pul:"Het is te zwaar. Met meer katrollen gaat het makkelijker!",pull:"Houd nu de spierknop ingedrukt om te trekken!",cata:"Trek de steen tot aan het knipperende handje en laat dan los!",light:"Beweeg de zaklamp langzaam over het stippelpad. De robot volgt het licht!",line:"Teken over de stippellijn, van de robot tot de batterij!",part:"Tik op het deel dat oplicht!",stop:"Druk op STOP als de robot bij de rode lijn is!",flag:"Kies de vlag die oplicht!",rule:"Verander de knop die oplicht.",give:"Geef het eten aan het dier dat oplicht!",guess:"Kijk welke kleur eruit komt! Kies de knop met dezelfde kleur."},
+pl:{wire:"Pociągnij przewód po migającej linii!",try:"Spróbuj świecącego przycisku!",undo:"Kółka nie pasują. Zdejmij ostatnie kółko!",hold:"Przytrzymaj zielony przycisk!",flat:"Na prostej drodze najszybszy jest szybki bieg!",hill:"Pod górkę wybierz lekki bieg!",cnt:"Teraz liczby pokazują, ile obrotów robi tylne koło. Licz razem z nimi!",cntPick:"Dotknij świecącej liczby!",up:"Podnieś zjeżdżalnię do kropkowanej linii!",down:"Obniż zjeżdżalnię do kropkowanej linii!",drop:"Zjeżdżalnia jest dobra. Teraz puść piłkę!",pul:"To za ciężkie. Z większą liczbą bloczków jest łatwiej!",pull:"Teraz przytrzymaj przycisk z mięśniem, żeby ciągnąć!",cata:"Odciągnij kamień do migającej rączki i puść!",light:"Przesuwaj latarkę powoli po kropkowanej drodze. Robot idzie za światłem!",line:"Rysuj po kropkowanej linii, od robota do baterii!",part:"Dotknij świecącej części!",stop:"Naciśnij STOP, gdy robot dojedzie do czerwonej linii!",flag:"Wybierz świecącą flagę!",rule:"Zmień świecący przycisk.",give:"Daj jedzenie świecącemu zwierzątku!",guess:"Zobacz, jaki kolor wychodzi! Wybierz przycisk w tym samym kolorze."},
+uk:{wire:"Протягни дріт по лінії, що блимає!",try:"Спробуй кнопку, яка світиться!",undo:"Колеса не підходять. Зніми останнє колесо!",hold:"Тримай натиснутою зелену кнопку!",flat:"На рівній дорозі найшвидша — швидка передача!",hill:"На гірці обери легку передачу!",cnt:"Тепер числа показують, скільки обертів робить заднє колесо. Лічи разом з ними!",cntPick:"Торкнися числа, яке світиться!",up:"Підійми гірку до пунктирної лінії!",down:"Опусти гірку до пунктирної лінії!",drop:"Гірка добра. Тепер відпусти м’ячик!",pul:"Це надто важко. З більшою кількістю блоків легше!",pull:"Тепер тримай кнопку з м’язом, щоб тягнути!",cata:"Відтягни камінь до долоньки, що блимає, і відпусти!",light:"Веди ліхтарик повільно пунктирною дорогою. Робот іде за світлом!",line:"Малюй по пунктирній лінії, від робота до батарейки!",part:"Торкнися частини, яка світиться!",stop:"Натисни СТОП, коли робот доїде до червоної лінії!",flag:"Обери прапорець, який світиться!",rule:"Зміни кнопку, яка світиться.",give:"Дай їжу звірятку, яке світиться!",guess:"Подивися, який колір виходить! Обери кнопку такого ж кольору."},
+ru:{wire:"Протяни провод по мигающей линии!",try:"Попробуй кнопку, которая светится!",undo:"Колёса не подходят. Сними последнее колесо!",hold:"Держи нажатой зелёную кнопку!",flat:"На ровной дороге быстрее всего быстрая передача!",hill:"В горку выбери лёгкую передачу!",cnt:"Теперь числа показывают, сколько оборотов делает заднее колесо. Считай вместе с ними!",cntPick:"Нажми на число, которое светится!",up:"Подними горку до пунктирной линии!",down:"Опусти горку до пунктирной линии!",drop:"Горка в самый раз. Теперь отпусти мячик!",pul:"Слишком тяжело. С большим числом блоков легче!",pull:"Теперь держи кнопку с мускулом, чтобы тянуть!",cata:"Оттяни камень до мигающей ладошки и отпусти!",light:"Веди фонарик медленно по пунктирной дорожке. Робот идёт за светом!",line:"Рисуй по пунктирной линии, от робота до батарейки!",part:"Нажми на часть, которая светится!",stop:"Нажми СТОП, когда робот доедет до красной линии!",flag:"Выбери флажок, который светится!",rule:"Поменяй кнопку, которая светится.",give:"Дай еду зверюшке, которая светится!",guess:"Посмотри, какой цвет получается! Выбери кнопку такого же цвета."},
+hu:{wire:"Húzz vezetéket a villogó vonalra!",try:"Próbáld ki a világító gombot!",undo:"A kerekek nem illenek össze. Vedd le az utolsó kereket!",hold:"Tartsd lenyomva a zöld gombot!",flat:"Egyenes úton a gyors fokozat a leggyorsabb!",hill:"Emelkedőn válaszd a könnyű fokozatot!",cnt:"Most a számok mutatják, hányat fordul a hátsó kerék. Számolj velük!",cntPick:"Koppints a világító számra!",up:"Emeld a lejtőt a szaggatott vonalig!",down:"Engedd le a lejtőt a szaggatott vonalig!",drop:"Jó a lejtő. Most engedd el a labdát!",pul:"Ez túl nehéz. Több csigával könnyebb!",pull:"Most tartsd lenyomva az izom gombot a húzáshoz!",cata:"Húzd hátra a követ a villogó kis kézig, aztán engedd el!",light:"Vidd a zseblámpát lassan a szaggatott úton. A robot követi a fényt!",line:"Rajzolj a szaggatott vonalra, a robottól az elemig!",part:"Koppints a világító részre!",stop:"Nyomd meg a STOP gombot, amikor a robot a piros vonalhoz ér!",flag:"Válaszd a világító zászlót!",rule:"Változtasd meg a világító gombot.",give:"Add az ételt a világító állatnak!",guess:"Nézd, milyen szín lesz! Válaszd az ugyanilyen színű gombot."}
+};
+window.__rbHelp=()=>H[(typeof lang!=='undefined'&&lang)]||H.en;
 })();
 </script>
 <!-- RoboPufi: poveștile insulei (intro, zone, misiuni pe niveluri) în 12 limbi. Folosit de rb_module prin window.__rbStory(). -->
