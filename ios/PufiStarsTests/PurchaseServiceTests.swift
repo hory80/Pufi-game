@@ -8,14 +8,18 @@ final class PurchaseServiceTests: XCTestCase {
     private var session: SKTestSession!
     private var service: PurchaseService!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Pufi", withExtension: "storekit"))
         session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.disableDialogs = true
         session.clearTransactions()
-        service = PurchaseService(arguments: ["-PufiStoreKitTest"])
+        // Sincronizează ștergerea înainte de citirea cache-ului StoreKit al aplicației.
+        try await AppStore.sync()
+        service = PurchaseService(arguments: ["-PufiStoreKitTest", "-PufiNow", "2026-11-28T12:00:00Z", "-PufiOriginalPurchase", "2026-11-01T00:00:00Z"])
         service.configure()
+        let initialAccess = await waitForAccess(false)
+        XCTAssertFalse(initialAccess, "StoreKit Test must start without an entitlement")
     }
 
     override func tearDownWithError() throws {
@@ -58,7 +62,7 @@ final class PurchaseServiceTests: XCTestCase {
         XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier == "unlock_all" }.count, 1)
 
         // Un serviciu nou trebuie să citească achiziția Apple, fără un flag UserDefaults.
-        service = PurchaseService(arguments: ["-PufiStoreKitTest"])
+        service = PurchaseService(arguments: ["-PufiStoreKitTest", "-PufiNow", "2026-11-28T12:00:00Z", "-PufiOriginalPurchase", "2026-11-01T00:00:00Z"])
         service.configure()
         let restored: Bool = await withCheckedContinuation { continuation in
             service.restore { continuation.resume(returning: $0) }
@@ -68,7 +72,7 @@ final class PurchaseServiceTests: XCTestCase {
 
     func testRefundRemovesPurchasedAccess() async throws {
         let transaction = try await session.buyProduct(identifier: "unlock_all")
-        let owned = await refresh()
+        let owned = await waitForAccess(true)
         XCTAssertTrue(owned)
         try session.refundTransaction(identifier: UInt(transaction.id))
         let afterRefund = await waitForAccess(false)
