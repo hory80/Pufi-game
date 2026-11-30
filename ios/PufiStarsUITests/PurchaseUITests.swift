@@ -18,7 +18,7 @@ final class PurchaseUITests: XCTestCase {
     func testParentGateAndIAPReviewScreenshot() throws {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-PufiStoreKitTest", "-PufiNow", "2026-12-15T00:00:00Z", "-PufiOriginalPurchase", "none"]
+        app.launchArguments = ["-PufiStoreKitTest", "-PufiNow", "2026-11-28T12:00:00Z", "-PufiOriginalPurchase", "2026-11-01T00:00:00Z"]
         app.launch()
         if app.frame.width > 600 {
             XCUIDevice.shared.orientation = .landscapeLeft
