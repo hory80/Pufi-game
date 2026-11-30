@@ -14,6 +14,11 @@ struct GameWebView: UIViewRepresentable {
 
         let controller = WKUserContentController()
         controller.add(WeakScriptHandler(bridge), name: "native")
+        let starUnlock = StarUnlockHandler()
+        controller.add(starUnlock, name: "pufiStarUnlock")
+        controller.addUserScript(WKUserScript(source: StarUnlockHandler.script,
+                                              injectionTime: .atDocumentStart,
+                                              forMainFrameOnly: true))
         controller.addUserScript(WKUserScript(source: Bridge.jsShim,
                                               injectionTime: .atDocumentStart,
                                               forMainFrameOnly: true))
@@ -32,6 +37,7 @@ struct GameWebView: UIViewRepresentable {
         #endif
 
         bridge.webView = webView
+        starUnlock.webView = webView
 
         if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "WebContent") {
             // Blochează și resursele externe (de exemplu fonturi), nu doar navigarea.

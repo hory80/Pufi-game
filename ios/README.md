@@ -108,3 +108,25 @@ compatibilitatea testelor, dar nu mai acordă acces.
 Schema **PufiStoreKit** folosește tranzacțiile locale Apple StoreKit Test.
 Testele `PurchaseServiceTests` verifică prețul, cumpărarea, restaurarea, anularea,
 rambursarea și Ask to Buy, inclusiv cu o dată anterioară vechii limite.
+
+
+### Deblocare locală prin steluță — build 5
+
+În aplicație, nouă apăsări consecutive pe **steluța din titlul Pufi**, pe ecranul
+principal, acordă acces complet pe dispozitiv. Nu este contorul alb al stelelor.
+O atingere în altă parte sau o pauză de peste două secunde resetează secvența.
+La reușită dispar lacătele și se produce feedback haptic. Gestul există și în
+Release, funcționează offline și persistă în Keychain, separat de eligibilitatea
+promoțională și de achizițiile Apple. Nu se transferă pe alt dispozitiv și nu
+creează o tranzacție `unlock_all`. Progresia internă a jocurilor nu este modificată.
+
+Implementarea injectează doar un marcaj în titlul DOM din WKWebView și folosește
+un handler separat; `native.call` și `native.on` rămân neschimbate. Evenimentele
+JavaScript sintetice nu sunt numărate. Reafișarea titlului, inclusiv la schimbarea
+limbii, reface marcajul. Nu sunt adăugate texte în interfață sau legături externe.
+
+**Stare distribuție:** implementare locală / PR, nu aprobare pentru App Store.
+Nu au fost modificate sau trimise note în App Store Connect. Conform regulii
+Apple 2.5.19, funcțiile ascunse/nedocumentate constituie un blocaj pentru o
+recomandare de trimitere a acestei variante publice. Referință verificată la
+30 noiembrie 2026: https://developer.apple.com/app-store/review/guidelines/.

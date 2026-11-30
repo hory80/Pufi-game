@@ -333,3 +333,67 @@ Notele în engleză de mai sus sunt propunere pentru dosarul nou, încă nesalva
   deschis în Xcode și va efectua arhivarea și încărcarea.
 - Proiectul rămâne la `ios/PufiStars.xcodeproj`, în folderul IOS Apps.
   Fișierele generate nu se comit. PR fără merge.
+
+
+## 30 noiembrie 2026 — nouă apăsări pe steluța Pufi, build 5
+
+Sursă: main `0eca129` + configurația/corecția IAP din PR #14 (`7b44832`).
+Branch: `ios/nine-star-unlock`; numai `ios/` este modificat.
+Cerință confirmată de Hory: gestul există și în Release și deblocarea este
+permanentă pe dispozitiv. Separat, Hory a cerut să nu se scrie nimic în App Store
+Connect; nu s-a făcut nicio modificare acolo, nicio încărcare sau retrimitere.
+
+### Comportament implementat
+
+- Steluța din titlul Pufi (nu contorul alb) primește un marcaj prin WKUserScript.
+  Fișierele jocului web nu sunt editate; contractul native.call/native.on rămâne.
+- 9 apăsări consecutive, cu cel mult două secunde între ele. Altă atingere,
+  ieșirea în fundal sau pauza resetează secvența. 8 apăsări nu deblochează.
+- La reușită se salvează un flag Keychain separat, local dispozitivului,
+  se actualizează starea premium și se produce feedback haptic. Nu se creează
+  tranzacție Apple și nu se modifică progresia internă a nivelurilor.
+- Se păstrează accesul la relansare. Funcția nu depinde de dată, rețea,
+  cont Apple, mediu Sandbox sau detectarea App Review. Aceeași logică în Release.
+- Evenimentele DOM sintetice nu sunt acceptate; utilizarea tastaturii și
+  activarea accesibilă a stelei sunt acceptate. Nu se adaugă texte localizabile,
+  analitice, reclame sau linkuri externe.
+
+### Verificare
+
+- Builduri Release finale iPhone și iPad: PASS
+  (`/private/tmp/pufi-star-phone-release-final.log`,
+  `/private/tmp/pufi-star-pad-release-final.log`).
+- Primele probe UI au selectat butonul global Acasă din spatele meniului
+  de matematică. Testul folosește acum butonul vizibil Înapoi și verifică
+  isHittable pentru steluță. Numărarea folosește pointerup pentru atingeri,
+  click doar pentru activare accesibilă, fără dublă numărare, touch-action:
+  manipulation și fără selecție de text pe stea.
+- Teste dedicate: secvență 8/9, resetare la altă țintă, pauză/ceas invers,
+  păstrarea flagului în serviciu nou, atingerea reală în WKWebView și relansare.
+  iPhone: 10 teste unitare PASS (6 acces + 4 secvență/persistență).
+  Proba UI iPhone cu 8/9 apăsări, pornirea jocului și relansare: PASS
+  (`/private/tmp/pufi-star-phone-ui-final.log`, 65.202 secunde, TEST SUCCEEDED).
+  Log unitar: `/private/tmp/pufi-star-phone-final.log`.
+  iPad: 4 teste unitare PASS; proba UI 8/9, pornire joc și relansare PASS
+  (`/private/tmp/pufi-star-pad-final.log`, 133.723 secunde).
+- Prima încercare de regresie PurchaseServiceTests s-a blocat la cererea
+  de autentificare Apple a simulatorului, în AppStore.sync. Nu s-au introdus
+  credențiale. Rularea a fost întreruptă; nu se declară PASS pentru această
+  regresie StoreKit în buildul 5. Rezultatele istorice din buildurile anterioare
+  nu sunt prezentate ca o nouă execuție a tranzacțiilor.
+- Cele două simulatoare existente au blocat lansarea testelor; probele au fost
+  reluate pe simulatoare noi dedicate. Loguri finale:
+  `/private/tmp/pufi-star-phone-ui-final.log`, `/private/tmp/pufi-star-pad-final.log`.
+  Încercarea inițială nereușită rămâne în `/private/tmp/pufi-star-phone-clean.log`.
+
+### Distribuție
+
+Implementare locală/PR, nu trimitere sau aprobare pentru App Store.
+**Recomandare: nu trimite această variantă publică nedocumentată.** Regula Apple
+2.5.19 interzice funcțiile ascunse/nedocumentate; lipsa documentării pentru
+review rămâne un blocaj de distribuție, chiar dacă testele tehnice trec.
+Sursă oficială verificată la 30 noiembrie 2026:
+https://developer.apple.com/app-store/review/guidelines/.
+Nu s-a pregătit sau trimis un mesaj către App Review pentru acest gest.
+Buildul 5 nu a fost arhivat, validat, încărcat ori trimis la Apple și nu a fost
+instalat pe dispozitive fizice. PR fără merge.
