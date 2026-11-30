@@ -310,3 +310,26 @@ Nu s-au executat pentru acest build: cumpărare Sandbox pe dispozitiv fizic,
 Validate App în Organizer, încărcare sau retrimitere la App Review.
 Notele în engleză de mai sus sunt propunere pentru dosarul nou, încă nesalvate
 în App Store Connect. Captura IAP din dosar trebuie verificată față de buildul 3.
+
+
+## 30 noiembrie 2026 — pregătire Xcode, Pufi 1.0 (4)
+
+- Joc web: `main` la `0eca129` (RoboPufi: ajutor în 17 jocuri).
+  Corecția IAP din PR #14 este păstrată pe branchul `ios/iap-review-build3`.
+- `ios/sync_web.sh` executat; versiune 1.0, build 4. Echipa de semnare
+  `ZKNL85HJ94` este acum în `project.yml`, pentru ca regenerarea proiectului
+  să nu piardă selecția necesară arhivării din Xcode.
+- Build Release iPhone simulator: PASS (`/private/tmp/pufi-build4-phone.log`).
+- Build Release iPad simulator: PASS (`/private/tmp/pufi-build4-pad.log`).
+- Build Release generic iOS: PASS (`/private/tmp/pufi-build4-release.log`).
+- Build fără suprascrierea echipei în linia de comandă: PASS
+  (`/private/tmp/pufi-build4-xcode-signing.log`).
+- Proba de instalare nouă în Release pe simulator curat, efectuată înaintea
+  ultimei actualizări web: PASS; jocul premium blocat, poartă pentru părinți,
+  cumpărare/restaurare. Log: `/private/tmp/pufi-iap-clean-release-ui.log`.
+  Acest rezultat nu reprezintă retestarea tuturor modificărilor RoboPufi noi.
+- Pentru buildul 4 nu sunt efectuate: arhivare, Validate App, încărcare,
+  retrimitere la review sau probă Sandbox fizică. Hory a cerut proiectul
+  deschis în Xcode și va efectua arhivarea și încărcarea.
+- Proiectul rămâne la `ios/PufiStars.xcodeproj`, în folderul IOS Apps.
+  Fișierele generate nu se comit. PR fără merge.
