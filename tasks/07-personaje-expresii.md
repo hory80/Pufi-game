@@ -1,0 +1,157 @@
+# Task 07 — Personaje: expresii pentru Pufi și prietenii lui
+
+Jocul are deja un set de personaje în stil 3D de jucărie: Pufi în `isl/raw/pufi-*.png` și 12 animale în `isl/raw/a-*.png`. Acum Claude le pune în joc, în locul emoji-urilor:
+- pe ecranul de victorie;
+- la butonul 💡 Ajutor;
+- când copilul greșește;
+- în poveștile cu misiuni.
+
+Pentru asta lipsesc **emoțiile**: bucurie, „ups”, gândire, arată cu mâna, îngrijorat. Lipsesc și câteva **animale noi** din povești.
+
+Tu (Codex) **generezi imaginile** de mai jos și le **salvezi în repo**. Claude le optimizează, le decupează și le pune în joc cu animații. **Nu modifica `index.html`, nimic din `src/` și nu scrie cod de joc.**
+
+## Unde salvezi
+
+- Folderul: **`chars/raw/`**, în rădăcina repo-ului (`~/Documents/IOS Apps/Pufi-game/chars/raw/`).
+- Câte un subfolder pentru fiecare personaj, cu numele **exact** ca în titlurile de mai jos, de exemplu `chars/raw/pufi/cheer.png` sau `chars/raw/bunny/worried.png`.
+- Numele se scriu cu litere mici, exact ca în titluri.
+- Format: **PNG 1024×1024**, cu **fundal transparent (canal alfa real)**.
+- Excepție de la `AGENTS.md`: pentru acest task ai voie să adaugi fișiere **doar** în `chars/raw/` și să completezi secțiunea „Raport” din `tasks/07-personaje-expresii.md`.
+
+## Pași
+
+1. `git checkout main && git pull`, apoi creează branch-ul `assets/personaje-expresii`.
+2. Generează imaginile **în ordinea din listă**. Folosește promptul **exact cum e scris** (blocul `text`) și adaugă la final blocul „Stil comun”.
+3. **Consecvența personajelor** este cel mai important lucru:
+   - Dă la **fiecare** imagine imaginea de referință indicată la ea (de exemplu `isl/raw/pufi-idle.png` sau `isl/raw/a-bunny.png`).
+   - Personajul trebuie să fie **același**: aceeași față, aceleași culori, aceeași eșarfă sau același accesoriu, aceleași proporții.
+   - Animalele noi (secțiunea C) nu au încă imagine. Generează **întâi `idle.png`** cu referințele de stil indicate, apoi folosește-l ca referință pentru `worried.png` și `happy.png` ale aceluiași animal.
+4. **Aceeași încadrare peste tot.** Jocul le afișează la aceeași mărime și pe aceeași linie de sol, deci:
+   - personajul e întreg, centrat, cu picioarele pe o linie de sol invizibilă la aproximativ **90% din înălțimea imaginii**;
+   - personajul ocupă aproximativ **80% din înălțimea imaginii**, la aceeași scară ca în referință;
+   - mâinile, coada și urechile rămân în interiorul imaginii, nimic tăiat de margine.
+5. **Verifică fiecare imagine** înainte s-o păstrezi. Dacă una nu trece, regenereaz-o (maximum 3 încercări), apoi notează în raport.
+   - Mărimea e exact 1024×1024: `sips -g pixelWidth -g pixelHeight fișier.png`.
+   - Transparența e reală: `sips -g hasAlpha fișier.png` → `yes`, fără pătrățele pictate și fără fundal colorat.
+   - Fără umbră pe sol, fără iarbă, fără obiecte în plus față de prompt.
+   - **Niciun text, nicio literă, nicio cifră, niciun simbol** (fără becuri, semne de întrebare, inimioare sau steluțe desenate), niciun logo sau watermark.
+   - Personajul seamănă clar cu referința lui.
+   - Dacă instrumentul tău nu poate face fundal transparent, folosește fundal **magenta plin `#FF00FF`** și notează în raport. Claude îl scoate.
+6. Fă o planșă de control pentru fiecare secțiune: `chars/raw/_sheet-A.png`, `_sheet-B.png`, `_sheet-C.png`. Pune toate imaginile secțiunii pe fundal gri deschis, cu numele fișierului dedesubt (numele sunt permise doar pe planșe).
+7. Completează „Raport” la finalul acestui fișier: ce s-a generat, ce a eșuat, ce instrument ai folosit, dacă transparența e reală sau magenta.
+8. Commit, `git pull --rebase origin main`, push, apoi deschide un **pull request** spre `main` cu titlul „Personaje: expresii (task 07)”. **Nu face merge.** Răspunde-i lui Hory în română, pe scurt.
+
+**Etapa 1** (obligatorie): secțiunea A (Pufi) și primul animal din secțiunea C (`cat`). **Etapa 2** (în același PR, dacă ai timp): secțiunile B și C complete.
+
+Dacă nu ai deloc acces la generare de imagini, oprește-te și spune-i lui Hory. Nu desena imaginile cu cod, SVG sau alte scripturi.
+
+## Stil comun (adaugă-l la sfârșitul fiecărui prompt)
+
+```text
+Art style: premium children's animated-film look, soft 3D clay and vinyl-toy render exactly like the attached reference image: rounded chunky friendly shapes, matte materials with a very subtle soft fur/felt texture, warm soft light from the upper left, gentle ambient occlusion, no hard black outlines, bright but not neon. Big expressive eyes, rosy cheeks, clear body language that a 6-year-old understands without words. Full body, the whole character visible and centered, front three-quarter view, standing on an invisible ground line at about 90% of the image height, the character fills about 80% of the image height, same camera, scale and proportions as the reference. Paws, tail and ears stay fully inside the image. Transparent background with a real alpha channel. No ground, no grass, no cast shadow, no props unless described, no symbols, no text, letters, numbers, logos, watermarks or borders. Square 1024x1024.
+```
+
+---
+
+## A. Pufi (referință: `isl/raw/pufi-idle.png` la fiecare imagine)
+
+Pufi este vulpița portocalie cu obraji crem, ochi mari și căprui și **eșarfă galbenă tricotată**. Pentru `cheer` dă și `isl/raw/pufi-jump.png` ca a doua referință.
+
+### 1. `chars/raw/pufi/cheer.png` — victorie
+
+```text
+Pufi, the little orange fox with cream cheeks, big brown eyes and a knitted sunflower-yellow scarf (exactly the character in the reference), jumping for joy with both arms raised high above the head, eyes squeezed shut in a huge happy open-mouth smile, tail swishing, both feet slightly off the ground, celebrating a big victory.
+```
+
+### 2. `chars/raw/pufi/oops.png` — când copilul greșește
+
+```text
+Pufi, the little orange fox with the knitted sunflower-yellow scarf (exactly the character in the reference), with a gentle, sheepish "oops" expression: one paw scratching the back of the head, small apologetic smile, eyebrows raised, ears tilted slightly back, a tiny shrug. Light and friendly, not sad and not crying: it says "never mind, let's try again".
+```
+
+### 3. `chars/raw/pufi/think.png` — butonul 💡 Ajutor
+
+```text
+Pufi, the little orange fox with the knitted sunflower-yellow scarf (exactly the character in the reference), thinking hard: one paw under the chin, eyes looking up to the side, head tilted, a small curious smile, tail curled around the feet, the pose of someone about to find a clever idea. No light bulb and no symbols.
+```
+
+### 4. `chars/raw/pufi/point.png` — arată unde e răspunsul
+
+```text
+Pufi, the little orange fox with the knitted sunflower-yellow scarf (exactly the character in the reference), helping a friend: body turned slightly to the right, the right arm stretched out clearly pointing to the right side of the image, looking toward where he points with an encouraging smile, as if saying "look, over here!". The pointing paw stays fully inside the image.
+```
+
+### 5. `chars/raw/pufi/clap.png` — răspuns corect
+
+```text
+Pufi, the little orange fox with the knitted sunflower-yellow scarf (exactly the character in the reference), clapping both paws in front of the chest, delighted wide smile, sparkling eyes, as if a friend just did something great.
+```
+
+### 6. `chars/raw/pufi/thumbs.png` — încurajare
+
+```text
+Pufi, the little orange fox with the knitted sunflower-yellow scarf (exactly the character in the reference), giving a big thumbs-up with one paw and winking with one eye, a confident warm smile, the other paw on the hip, as if saying "you can do it!".
+```
+
+---
+
+## B. Prietenii care există deja (câte 2 imagini fiecare)
+
+Referința fiecăruia este imaginea lui din `isl/raw/`, scrisă în paranteză. Păstrează exact culorile și accesoriile (de exemplu eșarfa galbenă a ursului, eșarfa albastră a iepurașului).
+
+Pentru **fiecare** animal din listă generezi două imagini, cu aceste două prompturi. Înlocuiești `{ANIMAL}` cu descrierea din listă.
+
+**`chars/raw/<nume>/happy.png`**
+
+```text
+{ANIMAL}, exactly the same character as the reference (same face, colours, clothes and proportions), jumping for joy with both arms raised, eyes closed in a big happy open-mouth smile, celebrating, as if saying "thank you, you did it!".
+```
+
+**`chars/raw/<nume>/worried.png`**
+
+```text
+{ANIMAL}, exactly the same character as the reference (same face, colours, clothes and proportions), a little worried and asking for help: paws held together near the chest, eyebrows raised in the middle, a small "oh no" mouth, big hopeful eyes looking at the viewer. Cute and gentle, not scary and not crying.
+```
+
+| Nume (subfolder) | Referință | `{ANIMAL}` |
+|---|---|---|
+| `bear` | `isl/raw/a-bear.png` | a small brown bear cub with a knitted sunflower-yellow scarf |
+| `bunny` | `isl/raw/a-bunny.png` | a small grey-and-white bunny with long ears and a light-blue knitted scarf |
+| `duck` | `isl/raw/a-duck.png` | a small fluffy yellow duckling with an orange beak |
+| `frog` | `isl/raw/a-frog.png` | a small green frog with darker green spots |
+| `hedgehog` | `isl/raw/a-hedgehog.png` | a small brown hedgehog with a cream face and soft spines |
+| `koala` | `isl/raw/a-koala.png` | a small grey koala with big fluffy ears |
+| `lion` | `isl/raw/a-lion.png` | a small golden lion cub with a fluffy mane |
+| `owl` | `isl/raw/a-owl.png` | a small brown owl chick with big eyes |
+| `panda` | `isl/raw/a-panda.png` | a small panda cub |
+| `penguin` | `isl/raw/a-penguin.png` | a small grey penguin chick |
+| `piglet` | `isl/raw/a-piglet.png` | a small pink piglet |
+| `turtle` | `isl/raw/a-turtle.png` | a small green turtle with a teal shell |
+
+---
+
+## C. Animale noi din povești (câte 3 imagini fiecare)
+
+Referințe de stil pentru `idle.png`: **`isl/raw/a-bunny.png` și `isl/raw/pufi-idle.png`**, ca să iasă în același stil și la aceeași scară. Apoi `idle.png` devine referința pentru `worried.png` și `happy.png` ale aceluiași animal. Pentru `worried` și `happy` folosești prompturile din secțiunea B.
+
+**`chars/raw/<nume>/idle.png`**
+
+```text
+{ANIMAL}, a brand-new friend in the same family of characters as the references (same style, same scale, same proportions: big head, small chunky body), standing and waving hello with one paw, friendly open smile, looking at the viewer.
+```
+
+| Nume (subfolder) | `{ANIMAL}` |
+|---|---|
+| `cat` | Miti, a small kitten girl with cream fur and soft ginger tabby stripes, green eyes and a little pink bow on one ear |
+| `puppy` | a small white puppy with floppy brown ears, a brown patch around one eye and a red collar with a tiny plain golden tag |
+| `mouse` | a small grey mouse with big round pink ears, a long thin tail and a tiny lilac neckerchief |
+| `squirrel` | a small red squirrel with tufted ears and a very big fluffy curled tail |
+| `giraffe` | a baby giraffe with short chunky toy proportions (the whole head fits in the image), yellow with soft brown patches and tiny round horns |
+| `raccoon` | a small raccoon with grey fur, a black eye mask and a striped bushy tail |
+| `snail` | a cute snail with a big swirl shell in coral and cream, a friendly face with big eyes on short stalks (no arms: it greets by tilting its head and smiling instead of waving) |
+
+---
+
+## Raport
+
+_(completează Codex)_
