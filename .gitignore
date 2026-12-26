@@ -2,3 +2,4 @@ licenses/.cache/
 dist/
 src/late_credits_data.html
 src/tests/index.html
+tools/voice-test/out/
