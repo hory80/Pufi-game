@@ -1,10 +1,12 @@
 import AVFoundation
+import NaturalLanguage
 
 /// Vocea nativă: folosește vocile Premium/Enhanced instalate pe iPad (Setări > Accesibilitate > Conținut vorbit > Voci).
 @MainActor
 final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
-    private var completions: [ObjectIdentifier: (Bool) -> Void] = [:]
+    private var completion: ((Bool) -> Void)?
+    private var utterances: [ObjectIdentifier: AVSpeechUtterance] = [:]
     private var wordHandlers: [ObjectIdentifier: (NSRange) -> Void] = [:]
 
     static let locales: [String: String] = [
@@ -53,19 +55,47 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
         return ["name": v.name, "quality": q, "language": v.language]
     }
 
-    func speak(_ text: String, lang: String, rate: Float, onWord: ((NSRange) -> Void)?, completion: @escaping (Bool) -> Void) {
-        if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
+    func speak(_ text: String, lang: String, rate: Float, pitch: Double = 1.0, pause: Bool = false,
+               onWord: ((NSRange) -> Void)?, completion: @escaping (Bool) -> Void) {
+        stop()
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { completion(true); return }
-        let u: AVSpeechUtterance
-        if let attr = Self.withPronunciation(text, lang: lang) { u = AVSpeechUtterance(attributedString: attr) } else { u = AVSpeechUtterance(string: text) }
-        u.voice = voice(for: lang)
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * max(0.5, min(1.3, rate))
-        u.preUtteranceDelay = 0.02
-        let key = ObjectIdentifier(u)
-        completions[key] = completion
-        if let onWord { wordHandlers[key] = onWord }
+        var parts = [text]
+        // Reading keeps the original string and its UTF-16 word ranges intact.
+        if pause && onWord == nil {
+            let tokenizer = NLTokenizer(unit: .sentence)
+            tokenizer.string = text
+            tokenizer.setLanguage(NLLanguage(rawValue: String((Self.locales[lang] ?? lang).prefix(2))))
+            var sentences: [String] = []
+            tokenizer.enumerateTokens(in: text.startIndex..<text.endIndex) { range, _ in
+                let sentence = String(text[range]).trimmingCharacters(in: .whitespacesAndNewlines)
+                if !sentence.isEmpty { sentences.append(sentence) }
+                return true
+            }
+            if sentences.count > 1 { parts = sentences }
+        }
+        let selectedVoice = voice(for: lang)
+        let selectedPitch = Float(max(0.75, min(1.5, pitch.isFinite ? pitch : 1.0)))
+        let queue = parts.enumerated().map { index, part -> AVSpeechUtterance in
+            let u: AVSpeechUtterance
+            if let attr = Self.withPronunciation(part, lang: lang) { u = AVSpeechUtterance(attributedString: attr) } else { u = AVSpeechUtterance(string: part) }
+            u.voice = selectedVoice
+            u.rate = AVSpeechUtteranceDefaultSpeechRate * max(0.5, min(1.3, rate))
+            u.pitchMultiplier = selectedPitch
+            u.preUtteranceDelay = index == 0 ? 0.02 : 0
+            u.postUtteranceDelay = index < parts.count - 1 ? 0.22 : 0
+            return u
+        }
+        self.completion = completion
+        for u in queue {
+            let key = ObjectIdentifier(u)
+            utterances[key] = u
+            if let onWord { wordHandlers[key] = onWord }
+        }
         Self.usePlaybackSession()
-        synth.speak(u)
+        for u in queue {
+            guard utterances[ObjectIdentifier(u)] != nil else { break }
+            synth.speak(u)
+        }
     }
 
     /// Pronunții fixate cu IPA: vocea română citea „ora” (ora două) ca „oră”.
@@ -89,13 +119,27 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
     }
 
     func stop() {
-        if synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
+        let hadUtterances = !utterances.isEmpty
+        let cancelled = completion
+        completion = nil
+        utterances.removeAll()
+        wordHandlers.removeAll()
+        // didCancel is not delivered for unspoken utterances or during a delay.
+        // Invalidate the whole request before stopping, so late callbacks are ignored.
+        if hadUtterances || synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
+        cancelled?(false)
     }
 
     private func finish(_ u: AVSpeechUtterance, _ ok: Bool) {
         let key = ObjectIdentifier(u)
+        guard utterances.removeValue(forKey: key) != nil else { return }
         wordHandlers[key] = nil
-        if let c = completions.removeValue(forKey: key) { c(ok) }
+        if !ok { stop(); return }
+        if utterances.isEmpty {
+            let finished = completion
+            completion = nil
+            finished?(true)
+        }
     }
 
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { finish(u, true) }
