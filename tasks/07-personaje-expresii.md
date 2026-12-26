@@ -167,11 +167,37 @@ Referințe de stil pentru `idle.png`: **`isl/raw/a-bunny.png` și `isl/raw/pufi-
 - `sips -g pixelWidth -g pixelHeight -g hasAlpha` pentru fiecare fișier; suplimentar, verificarea numerică a canalului alfa, a pixelilor complet transparenți și a încadrării personajului în interiorul imaginii.
 - Control vizual individual și pe fundal gri: identitatea personajelor, expresiile, lipsa textelor/simbolurilor, lipsa umbrelor pe sol, urechile/coada/lăbuțele întregi. Cele șase imagini Pufi sunt acceptate.
 - `pufi/cheer.png`: prima încercare respinsă pentru artefacte în jurul cozii; a doua încercare păstrată. Celelalte cinci expresii Pufi: câte o încercare.
-- **Abatere rămasă la Miti:** toate cele trei încercări pentru `cat/idle.png` au adăugat o eșarfă roz, accesoriu nespecificat în prompt. Am respectat limita de trei încercări; a treia variantă este păstrată pentru evaluare, nu declarată complet conformă. Expresiile `worried` și `happy` folosesc această referință și păstrează același accesoriu. Setul Miti necesită corectarea sau acceptarea explicită a acestui accesoriu înainte de integrare.
+- **Miti** a primit o eșarfă roz la toate cele trei încercări pentru `cat/idle.png`. Am păstrat a treia variantă ca referință pentru `worried` și `happy`. Hory a acceptat explicit eșarfa pentru etapa 2. Cele trei fișiere din PR #16 au rămas neschimbate.
 - Încadrarea este aproximativ cea cerută (circa 80–85% din înălțime, picioare în jur de 90–92%; poza de salt rămâne ridicată). Nu s-au făcut ajustări manuale ale proporțiilor.
 - Planșe de control: `chars/raw/_sheet-A.png` (toate cele șase expresii Pufi) și `chars/raw/_sheet-C.png` (cele trei imagini Miti), pe gri deschis, cu numele fișierelor dedesubt.
 
-### Ce rămâne
+### La încheierea etapei 1
 
 - Etapa 2 opțională nu este inclusă: secțiunea B și celelalte șase animale din C. `_sheet-B.png` nu este creată deoarece această secțiune nu conține imagini generate în etapa 1.
 - Optimizarea, integrarea și animațiile în joc rămân la Claude. Nu am modificat `index.html`, `src/` sau `ios/`; imaginile raw nu sunt încă folosite de aplicație. Nu am rulat builduri sau teste UI iOS pentru acest PR de resurse neintegrate; verificările efectuate sunt cele ale imaginilor și planșelor.
+
+### Etapa 2 — secțiunile B și C
+
+Am pornit de la `main` la `96ddb24`, cu PR #16 integrat, pe branch-ul separat `assets/personaje-expresii-2`. Am salvat **42 de PNG-uri noi** în `chars/raw/<personaj>/`. Nicio ipostază nu lipsește.
+
+| Secțiune | Personaje în ordinea generării | Fișiere pentru fiecare personaj | Total nou |
+|---|---|---|---:|
+| B | bear, bunny, duck, frog, hedgehog, koala, lion, owl, panda, penguin, piglet, turtle | `happy.png`, `worried.png` | 24 |
+| C | puppy, mouse, squirrel, giraffe, raccoon, snail | `idle.png`, `worried.png`, `happy.png` | 18 |
+
+Am folosit generatorul integrat `image_gen` cu transparență, descrierile și șabloanele din B și C, urmate de „Stil comun”. În B am dat la fiecare imagine referința corespunzătoare din `isl/raw/a-*.png`. În C am dat iepurașul și `pufi-idle.png` pentru fiecare salut, apoi propriul `idle.png` exportat pentru cele două expresii. Accesoriile se păstrează în fiecare trio. Cățelușul are zgardă roșie cu medalion auriu, șoricelul are batistă lila, veverița are eșarfă galbenă, iar girafa, ratonul și melcul au fiecare eșarfa albastră din propria referință.
+
+#### Variante refăcute
+
+- `lion/worried.png` a avut o lăbuță suplimentară în primele două variante. La a treia am adăugat `lion/happy.png` ca reper de anatomie lângă referința originală.
+- `panda/worried.png` și `giraffe/idle.png` au avut urme semitransparente în afara conturului. Am păstrat a doua încercare la fiecare.
+- `snail/idle.png` a avut inițial patru ochi și o lăbuță. De la a doua încercare, inclusiv pentru expresii, am precizat înaintea șablonului că descrierea melcului are prioritate asupra gesturilor cu lăbuțele. Melcul are doar doi ochi pe tentacule și un corp continuu, fără brațe. Salută prin înclinarea capului, iar la bucurie se arcuiește într-un salt.
+- Celelalte 38 de fișiere au trecut din prima încercare. În total am generat 47 de variante și am păstrat 42.
+
+#### Verificări finale
+
+- Am folosit `sips` pentru încadrare prin ajustarea marginilor transparente și redimensionare proporțională. Am păstrat canalul alfa generat. Toate cele 42 de fișiere sunt PNG RGBA distincte de **1024 × 1024 px**, cu transparență reală, fără magenta. Am verificat dimensiunile și `hasAlpha` cu `sips`, apoi am măsurat valorile alfa și limitele siluetei în fiecare fișier.
+- La pragul alfa peste 24 din 255, siluetele au între 832 și 859 px înălțime, cu marginea de jos la 922–934 px. Am folosit drept reper încadrarea lui Miti pentru fiecare ipostază. Am verificat vizual expresiile, accesoriile, contururile întregi și absența textului, simbolurilor și umbrelor pe sol.
+- [Planșa B](../chars/raw/_sheet-B.png) conține cele 12 perechi, iar [planșa C](../chars/raw/_sheet-C.png) conține toate cele 7 trio-uri, inclusiv Miti. Ambele au fundal gri deschis și numele fișierelor sub imagini. Planșa A și imaginile din etapa 1 au rămas intacte.
+- Am compilat și pornit aplicația dintr-o copie temporară a surselor de la `96ddb24` pe simulatoarele iPhone 18 Pro Max și iPad Pro 13″ (M5). La 10 secunde se vedea doar fundalul albastru pe ambele. La relansare, capturile de la 65 de secunde au confirmat meniul principal în română pe iPhone și în engleză pe iPad. Am oprit apoi simulatoarele.
+- Imaginile sunt pregătite pentru optimizare și integrare de către Claude. Am verificat imaginile individual și pe planșe. Afișarea lor în joc va putea fi verificată după integrare. Nu am modificat `index.html`, `src/` sau `ios/`.
