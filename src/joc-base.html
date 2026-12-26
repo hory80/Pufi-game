@@ -1095,14 +1095,15 @@ function pickVoice(){ try{
     if(v===voice) o.selected=true; sel.appendChild(o);});
 }catch(e){} }
 if(synth){ synth.onvoiceschanged=pickVoice; }
-function say(text){
-  if(window.__nativeSay) return (typeof started!=='undefined'&&!started)?Promise.resolve(false):window.__nativeSay(text);
+function say(text,opts){
+  if(window.__nativeSay) return (typeof started!=='undefined'&&!started)?Promise.resolve(false):window.__nativeSay(text,opts);
   return new Promise(resolve=>{
     if(!voiceOn||!synth||!started){ resolve(false); return; }
     try{
       const was=synth.speaking||synth.pending; if(was) synth.cancel();
       const u=new SpeechSynthesisUtterance(fixSpeech(text)); currentU=u;
-      u.lang=voice?voice.lang:T().speech; if(voice) u.voice=voice; u.rate=.9; u.pitch=1;
+      const vp=(opts&&opts.as&&{robo:{pitch:.86,rate:.93},friend:{pitch:1.2,rate:.9},pufi:{pitch:1.12,rate:.92}}[opts.as])||{pitch:1,rate:.9};
+      u.lang=voice?voice.lang:T().speech; if(voice) u.voice=voice; u.rate=vp.rate; u.pitch=vp.pitch;
       let done=false; const fin=()=>{ if(!done){ done=true; resolve(true); } };
       u.onend=fin; u.onerror=fin; setTimeout(fin,2500+text.length*110);
       setTimeout(()=>synth.speak(u), was?150:0);

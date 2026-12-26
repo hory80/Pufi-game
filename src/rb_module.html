@@ -214,7 +214,7 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 const $=id=>document.getElementById('rb-'+id), root=$('root'), main=$('main');
 const R=n=>Math.floor(Math.random()*n), RR=(a,b)=>a+R(b-a+1);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const sp=t=>(typeof say==='function')?say(t):Promise.resolve(false);
+const sp=(t,as)=>(typeof say==='function')?say(t,{as:as||'robo'}):Promise.resolve(false);
 const spW=(t,ms)=>Promise.all([sp(t),wait(ms)]);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -427,11 +427,11 @@ function gridPath(sx,sy,gx,gy,blocked,W,H){ const st=20, cols=Math.ceil((W||900)
 const pathD=P=>'M'+P.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join(' L');
 const ST=()=>window.__rbStory?window.__rbStory():null;
 function mission(F,kind,li,then){ const S=ST(), m=S&&S[kind]&&S[kind][li]; curWho=null; if(!m){ then&&then(); return; } curWho=m[0];
-  const chip=el('button','rb-who',m[0]); F.face.after(chip); chip.onclick=()=>{ react(chip,'rbJoy',800); F.set(m[0]+' '+m[1]); sp(m[1]); };
+  const chip=el('button','rb-who',m[0]); F.face.after(chip); chip.onclick=()=>{ react(chip,'rbJoy',800); F.set(m[0]+' '+m[1]); sp(m[1],'friend'); };
   const orig=F.bub.textContent, txt=m[0]+' '+m[1], g=gen; F.set(txt); react(chip,'rbJoy',800);
-  sp(m[1]).then(()=>{ if(g!==gen) return; if(F.bub.textContent===txt) F.set(orig); then&&then(); }); }
+  sp(m[1],'friend').then(()=>{ if(g!==gen) return; if(F.bub.textContent===txt) F.set(orig); then&&then(); }); }
 function storyCard(pic,text,after){ const S=ST(); const ov=el('div','rb-box rb-story'); ov.innerHTML=`<div class="rb-boxIn"><div class="rb-spic">${pic}</div><div class="rb-bubble" style="flex:0 0 auto">${text}</div><div class="rb-ctrl"></div></div>`;
-  root.appendChild(ov); sp(text); ov.querySelector('.rb-bubble').onclick=()=>sp(text);
+  root.appendChild(ov); sp(text,'narr'); ov.querySelector('.rb-bubble').onclick=()=>sp(text,'narr');
   ov.querySelector('.rb-ctrl').append(btn('▶ '+((S&&S.go)||'OK'),'go',()=>{ stopAll(); ov.remove(); after&&after(); })); }
 const ZPIC={prog:'🌪️🌼🔋🤖',circ:'🏚️💡🐱🔌',mech:'⚓⚙️⛵🏗️',sens:'👀👂🌡️🤖',col:'🌈🎨🖌️🤖'};
 function zoneStory(z,go){ const S=ST(); data.storyZ=data.storyZ||{}; if(!S||!S.zones[z]||data.storyZ[z]){ go(); return; } data.storyZ[z]=1; save(); storyCard(ZPIC[z],S.zones[z],go); }
@@ -442,7 +442,7 @@ function finish(key,s,txt,onNext){ try{ window.__lvDone&&window.__lvDone(1); }ca
   $('ovNext').textContent=X().next; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toZone;
   $('ovNext').hidden=!onNext; curNext=onNext; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){}
   party(s,gain);
-  const S_=ST(); sp((curWho&&S_?S_.thanks+' ':'')+X().done(s)); if(gain&&boxesFor()>bx0) timers.push(setTimeout(()=>{ if(!$('ov').hidden) sp(N_().boxReady); },2200));
+  const S_=ST(); if(curWho&&S_) sp(S_.thanks,'friend').then(()=>{ if($('ov')&&!$('ov').hidden) sp(X().done(s)); }); else sp(X().done(s)); if(gain&&boxesFor()>bx0) timers.push(setTimeout(()=>{ if(!$('ov').hidden) sp(N_().boxReady); },2200));
 }
 function party(s,gain){ const old=document.querySelector('.rb-party'); if(old) old.remove(); const d=el('div','rb-party');
   d.innerHTML=`<div class="rb-pIn">${curWho&&ST()?`<div class="rb-pWho"><span>${curWho}</span><b>${ST().thanks}</b></div>`:''}<div class="rb-pRobo">${roboSVG(null,'dance')}</div><div class="rb-pStars">${[0,1,2].map(i=>`<span class="${i<s?'on':''}" style="animation-delay:${.25+i*.32}s">★</span>`).join('')}</div>${gain?`<div class="rb-pGain" style="animation-delay:${.35+s*.32}s">+${gain} 🔩</div>`:''}</div>`;
