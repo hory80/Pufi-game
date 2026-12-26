@@ -581,7 +581,7 @@ let mainReturn='home';
 function ensureStart(){ if(typeof started!=='undefined'&&!started){ started=true; const s=document.getElementById('start'); if(s) s.hidden=true; try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
 function render(){ { const t=H().title.replace(/\s*⭐\s*$/,''), pr=t.split(' – '), e=$('title'); if(pr.length===2){ e.innerHTML=''; e.append(pr[0]+' ⭐'); const sm=document.createElement('small'); sm.textContent=pr[1]; e.appendChild(sm); } else e.textContent=H().title; try{ document.title=t; }catch(_){} } $('q').textContent=H().q; $('stars').textContent='⭐ '+(typeof stars!=='undefined'?stars:0);
   paintLangs();
-  const g=$('grid'); g.innerHTML=''; CARDS.forEach(([k,ic,bg])=>{ const c=document.createElement('button'); c.className='hm-card'; c.style.background=bg; c.innerHTML=`<span class="ic">${ic}</span><span class="t">${H()[k]}</span>`; c.onclick=()=>openCard(k); g.appendChild(c); });
+  const g=$('grid'); g.innerHTML=''; CARDS.forEach(([k,ic,bg])=>{ const c=document.createElement('button'); c.className='hm-card'; c.dataset.k=k; c.style.background=bg; c.innerHTML=`<span class="ic">${ic}</span><span class="t">${H()[k]}</span>`; c.onclick=()=>openCard(k); g.appendChild(c); });
   const hb=document.getElementById('gHome'); if(hb) hb.textContent=H().home; }
 function openCard(k){ ensureStart(); try{ if(synth) synth.cancel(); }catch(e){}
   if(k==='math') return window.openMath&&window.openMath();
