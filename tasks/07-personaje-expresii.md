@@ -154,4 +154,24 @@ Referințe de stil pentru `idle.png`: **`isl/raw/a-bunny.png` și `isl/raw/pufi-
 
 ## Raport
 
-_(completează Codex)_
+### Etapa 1 — Pufi și Miti
+
+- Bază: `main`, commit `c2b8dcf`; branch: `assets/personaje-expresii`.
+- Generate în ordinea etapei 1: `pufi/cheer.png`, `oops.png`, `think.png`, `point.png`, `clap.png`, `thumbs.png`, apoi `cat/idle.png`, `worried.png`, `happy.png` (toate în `chars/raw/`).
+- Instrument: generatorul de imagini integrat `image_gen`, cu fundal transparent. Prompturile sunt cele din task, cu blocul „Stil comun” adăugat la final; fără desenare procedurală a personajelor.
+- Referințe: `isl/raw/pufi-idle.png` pentru fiecare Pufi, plus `isl/raw/pufi-jump.png` pentru `cheer`; `isl/raw/a-bunny.png` și `isl/raw/pufi-idle.png` pentru Miti `idle`; apoi `chars/raw/cat/idle.png` pentru ambele expresii Miti.
+- Fișierele finale sunt exportate la exact **1024×1024 PNG RGBA**, păstrând alfa generată. Generatorul a livrat inițial alte dimensiuni pătrate; exportul cu `sips` schimbă doar rezoluția, fără decupare, desenare sau înlocuire de fundal. Nu s-a folosit magenta.
+
+### Verificări și încercări
+
+- `sips -g pixelWidth -g pixelHeight -g hasAlpha` pentru fiecare fișier; suplimentar, verificarea numerică a canalului alfa, a pixelilor complet transparenți și a încadrării personajului în interiorul imaginii.
+- Control vizual individual și pe fundal gri: identitatea personajelor, expresiile, lipsa textelor/simbolurilor, lipsa umbrelor pe sol, urechile/coada/lăbuțele întregi. Cele șase imagini Pufi sunt acceptate.
+- `pufi/cheer.png`: prima încercare respinsă pentru artefacte în jurul cozii; a doua încercare păstrată. Celelalte cinci expresii Pufi: câte o încercare.
+- **Abatere rămasă la Miti:** toate cele trei încercări pentru `cat/idle.png` au adăugat o eșarfă roz, accesoriu nespecificat în prompt. Am respectat limita de trei încercări; a treia variantă este păstrată pentru evaluare, nu declarată complet conformă. Expresiile `worried` și `happy` folosesc această referință și păstrează același accesoriu. Setul Miti necesită corectarea sau acceptarea explicită a acestui accesoriu înainte de integrare.
+- Încadrarea este aproximativ cea cerută (circa 80–85% din înălțime, picioare în jur de 90–92%; poza de salt rămâne ridicată). Nu s-au făcut ajustări manuale ale proporțiilor.
+- Planșe de control: `chars/raw/_sheet-A.png` (toate cele șase expresii Pufi) și `chars/raw/_sheet-C.png` (cele trei imagini Miti), pe gri deschis, cu numele fișierelor dedesubt.
+
+### Ce rămâne
+
+- Etapa 2 opțională nu este inclusă: secțiunea B și celelalte șase animale din C. `_sheet-B.png` nu este creată deoarece această secțiune nu conține imagini generate în etapa 1.
+- Optimizarea, integrarea și animațiile în joc rămân la Claude. Nu am modificat `index.html`, `src/` sau `ios/`; imaginile raw nu sunt încă folosite de aplicație. Nu am rulat builduri sau teste UI iOS pentru acest PR de resurse neintegrate; verificările efectuate sunt cele ale imaginilor și planșelor.
