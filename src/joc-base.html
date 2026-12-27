@@ -1840,6 +1840,7 @@ const CH={
   escapeTask:'Regele tău este în șah! Mută-l într-un loc sigur.', safe:'Regele este în siguranță!',
   mateTask:'Dă șah mat dintr-o singură mutare!', mate:'Șah mat! Ai câștigat!', notMate:'Nu este mat. Mai încearcă!', mateHint:'Indiciu: încearcă cu piesa care clipește.',
   pawnsTask:'Du un pion alb până la capăt! Robotul joacă cu negrele.', pawnsWin:'Pionul tău a ajuns la capăt! Ai câștigat!',
+  epYou:'Captură în trecere! Ai luat pionul care a sărit două pătrățele.', epBot:'Robotul a luat în trecere! Un pion care sare două pătrățele poate fi luat ca și cum ar fi mers doar una.', epCan:'Atenție! Poți lua pionul negru în trecere: mută pionul tău în diagonală, chiar în spatele lui.',
   pawnsLose:'Robotul a câștigat de data asta. Mai încercăm?', botStuck:'Robotul nu mai poate muta. Ai câștigat!',
   youStuck:'Nu mai poți muta. Robotul câștigă de data asta.', botThinks:'Robotul se gândește…', yourTurn:'Rândul tău!',
   cant:n=>`${n} nu poate merge acolo.`, kingBad:'Acolo regele ar fi atacat!' },
@@ -1864,6 +1865,7 @@ const CH={
   escapeTask:'Dein König steht im Schach! Bring ihn in Sicherheit.', safe:'Der König ist in Sicherheit!',
   mateTask:'Setze schachmatt mit einem einzigen Zug!', mate:'Schachmatt! Du hast gewonnen!', notMate:'Das ist kein Matt. Versuch es nochmal!', mateHint:'Tipp: Versuch es mit der blinkenden Figur.',
   pawnsTask:'Bring einen weißen Bauern ans Ende! Der Roboter spielt Schwarz.', pawnsWin:'Dein Bauer ist am Ende! Du hast gewonnen!',
+  epYou:'Schlagen im Vorbeigehen! Du hast den Bauern geschlagen, der zwei Felder gesprungen ist.', epBot:'Der Roboter hat im Vorbeigehen geschlagen! Ein Bauer, der zwei Felder springt, darf geschlagen werden, als wäre er nur ein Feld gegangen.', epCan:'Achtung! Du kannst den schwarzen Bauern im Vorbeigehen schlagen: Zieh deinen Bauern schräg, direkt hinter ihn.',
   pawnsLose:'Der Roboter hat diesmal gewonnen. Nochmal?', botStuck:'Der Roboter kann nicht mehr ziehen. Du hast gewonnen!',
   youStuck:'Du kannst nicht mehr ziehen. Der Roboter gewinnt diesmal.', botThinks:'Der Roboter denkt nach…', yourTurn:'Du bist dran!',
   cant:n=>`${n} kann da nicht hin.`, kingBad:'Dort wäre der König angegriffen!' }
@@ -1890,6 +1892,7 @@ CH.en={ tab:'♟️ Chess', title:'Chess School', back:'⬅ Back', menu:'⬅ Men
   escapeTask:'Your king is in check! Move him to a safe square.', safe:'The king is safe!',
   mateTask:'Give checkmate in just one move!', mate:'Checkmate! You won!', notMate:'That is not checkmate. Try again!', mateHint:'Hint: try the blinking piece.',
   pawnsTask:'Get a white pawn to the other side! The robot plays black.', pawnsWin:'Your pawn reached the end! You won!',
+  epYou:'En passant! You took the pawn that jumped two squares.', epBot:'The robot captured en passant! A pawn that jumps two squares can be taken as if it had moved only one.', epCan:'Look! You can take the black pawn en passant: move your pawn diagonally, right behind it.',
   pawnsLose:'The robot won this time. Shall we try again?', botStuck:'The robot cannot move any more. You won!',
   youStuck:'You cannot move any more. The robot wins this time.', botThinks:'The robot is thinking…', yourTurn:'Your turn!',
   cant:n=>`${n} cannot go there.`, kingBad:'The king would be attacked there!' };
@@ -1908,7 +1911,8 @@ function pseudo(b,s,att){
   else if(p.t==='P'){ const d=p.c==='w'?-1:1, st=p.c==='w'?6:1;
     if(!att&&on(r+d,c)&&!b[sq(r+d,c)]){ out.push(sq(r+d,c)); if(r===st&&!b[sq(r+2*d,c)]) out.push(sq(r+2*d,c)); }
     [-1,1].forEach(dc=>{ const rr=r+d,cc=c+dc; if(!on(rr,cc)) return; const q=b[sq(rr,cc)];
-      if(att?(!q||q.t!=='X'):(q&&q.t!=='X'&&q.c!==p.c)) out.push(sq(rr,cc)); }); }
+      const epOk=!att&&!q&&sq(rr,cc)===b.ep&&(()=>{ const v=b[sq(r,cc)]; return v&&v.t==='P'&&v.c!==p.c; })();
+      if(att?(!q||q.t!=='X'):((q&&q.t!=='X'&&q.c!==p.c)||epOk)) out.push(sq(rr,cc)); }); }
   else D[p.t].forEach(([a,d])=>{ let rr=r+a,cc=c+d; while(on(rr,cc)){ const q=b[sq(rr,cc)];
     if(!q) out.push(sq(rr,cc)); else { if(q.t!=='X'&&(att||q.c!==p.c)) out.push(sq(rr,cc)); break; } rr+=a; cc+=d; } });
   return out;
@@ -1916,7 +1920,11 @@ function pseudo(b,s,att){
 function attacked(b,s,by){ for(let i=0;i<64;i++){ const p=b[i]; if(p&&p.c===by&&pseudo(b,i,true).includes(s)) return true; } return false; }
 const kingSq=(b,c)=>b.findIndex(p=>p&&p.t==='K'&&p.c===c);
 const inCheck=(b,c)=>{ const k=kingSq(b,c); return k>=0&&attacked(b,k,c==='w'?'b':'w'); };
-function doMove(b,f,t){ const n=b.slice(), p=n[f]; n[t]=(p.t==='P'&&((p.c==='w'&&t<8)||(p.c==='b'&&t>=56)))?{t:'Q',c:p.c}:p; n[f]=null; return n; }
+/* en passant („în trecere”): b.ep = pătratul peste care a sărit un pion cu două pătrățele la mutarea de dinainte */
+const isEp=(b,f,t)=>{ const p=b[f]; return !!(p&&p.t==='P'&&!b[t]&&t===b.ep&&(f&7)!==(t&7)); };
+function doMove(b,f,t){ const n=b.slice(), p=n[f]; if(isEp(b,f,t)) n[(f&~7)|(t&7)]=null;
+  n[t]=(p.t==='P'&&((p.c==='w'&&t<8)||(p.c==='b'&&t>=56)))?{t:'Q',c:p.c}:p; n[f]=null;
+  n.ep=(p.t==='P'&&Math.abs((t>>3)-(f>>3))===2)?(f+t)>>1:-1; return n; }
 const legal=(b,f)=>pseudo(b,f,false).filter(t=>!inCheck(doMove(b,f,t),b[f].c));
 function allLegal(b,c){ const o=[]; for(let i=0;i<64;i++){ const p=b[i]; if(p&&p.c===c) legal(b,i).forEach(t=>o.push([i,t])); } return o; }
 const isMate=(b,c)=>inCheck(b,c)&&allLegal(b,c).length===0;
@@ -1973,8 +1981,8 @@ function tap(s){
     msg(m); speak(m); sel=-1; legalFrom=[]; render(); }
 }
 function makeMove(f,t){
-  const prev=Bd, p=Bd[f], cap=Bd[t];
-  Bd=doMove(Bd,f,t); last=[f,t]; sel=-1; legalFrom=[]; task.moves=(task.moves||0)+1;
+  const prev=Bd, p=Bd[f], ep=isEp(Bd,f,t), cap=ep?Bd[(f&~7)|(t&7)]:Bd[t];
+  Bd=doMove(Bd,f,t); if(ep){ try{ confetti(10); }catch(e){} msg('⚔️ '+C().epYou); speak(C().epYou); } last=[f,t]; sel=-1; legalFrom=[]; task.moves=(task.moves||0)+1;
   try{tick()}catch(e){}
   let gotStar=false; if(task.stars&&task.stars.has(t)){ task.stars.delete(t); gotStar=true; try{ tone2(); }catch(e){} }
   render(); onMoved(f,t,p,cap,prev,gotStar);
@@ -2020,10 +2028,12 @@ function botMove(){
   mv.forEach(([f,t])=>{ const [r]=rc(t); let s=r*3+Math.random()*12; if(r===7) s+=1000; if(Bd[t]) s+=40;
     const nb=doMove(Bd,f,t); if(attacked(nb,t,'w')) s-=attacked(nb,t,'b')?8:35; if(s>bs){ bs=s; best=[f,t]; } });
   if(Math.random()<.25&&!mv.some(([f,t])=>t>=56)) best=mv[rnd(mv.length)];
-  const [f,t]=best; Bd=doMove(Bd,f,t); last=[f,t]; try{tick()}catch(e){} render();
+  const [f,t]=best, bep=isEp(Bd,f,t); Bd=doMove(Bd,f,t); last=[f,t]; try{tick()}catch(e){} render();
   if(t>=56){ busy=true; msg(C().pawnsLose); try{beep(false)}catch(e){} speak(C().pawnsLose); return showAgain(); }
   if(!allLegal(Bd,'w').length){ busy=true; msg(C().youStuck); speak(C().youStuck); return showAgain(); }
   busy=false; msg(C().yourTurn);
+  if(bep){ msg('⚔️ '+C().epBot); speak(C().epBot); }
+  else if(allLegal(Bd,'w').some(([a,b2])=>isEp(Bd,a,b2))){ msg('💡 '+C().epCan); speak(C().epCan); }
 }
 function showAgain(){ $('newBtn').textContent=C().again; }
 
@@ -2107,6 +2117,7 @@ addEventListener('resize',()=>{ if(!root.hidden&&view==='play') sizeBoard(); });
 openGame=(f=>g=>{ if(window.__gate&&window.__gate('ch',g)) return showMenu(); return f(g); })(openGame);
 (window.__LR=window.__LR||[]).push(()=>{ if(root.hidden) return; if(view==='play') openGame(mode); else showMenu(); });
 window.openChess=()=>{ root.hidden=false; showMenu(); };
+if(window.__PUFI_TEST) window.__chessT={isEp,doMove,legal,empty};
 window.__chess={pseudo,legal,allLegal,isMate,inCheck,parse,MATES,doMove,genStars,genCapture,genEscape};
 })();
 

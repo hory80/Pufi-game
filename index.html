@@ -1851,6 +1851,7 @@ const CH={
   escapeTask:'Regele tău este în șah! Mută-l într-un loc sigur.', safe:'Regele este în siguranță!',
   mateTask:'Dă șah mat dintr-o singură mutare!', mate:'Șah mat! Ai câștigat!', notMate:'Nu este mat. Mai încearcă!', mateHint:'Indiciu: încearcă cu piesa care clipește.',
   pawnsTask:'Du un pion alb până la capăt! Robotul joacă cu negrele.', pawnsWin:'Pionul tău a ajuns la capăt! Ai câștigat!',
+  epYou:'Captură în trecere! Ai luat pionul care a sărit două pătrățele.', epBot:'Robotul a luat în trecere! Un pion care sare două pătrățele poate fi luat ca și cum ar fi mers doar una.', epCan:'Atenție! Poți lua pionul negru în trecere: mută pionul tău în diagonală, chiar în spatele lui.',
   pawnsLose:'Robotul a câștigat de data asta. Mai încercăm?', botStuck:'Robotul nu mai poate muta. Ai câștigat!',
   youStuck:'Nu mai poți muta. Robotul câștigă de data asta.', botThinks:'Robotul se gândește…', yourTurn:'Rândul tău!',
   cant:n=>`${n} nu poate merge acolo.`, kingBad:'Acolo regele ar fi atacat!' },
@@ -1875,6 +1876,7 @@ const CH={
   escapeTask:'Dein König steht im Schach! Bring ihn in Sicherheit.', safe:'Der König ist in Sicherheit!',
   mateTask:'Setze schachmatt mit einem einzigen Zug!', mate:'Schachmatt! Du hast gewonnen!', notMate:'Das ist kein Matt. Versuch es nochmal!', mateHint:'Tipp: Versuch es mit der blinkenden Figur.',
   pawnsTask:'Bring einen weißen Bauern ans Ende! Der Roboter spielt Schwarz.', pawnsWin:'Dein Bauer ist am Ende! Du hast gewonnen!',
+  epYou:'Schlagen im Vorbeigehen! Du hast den Bauern geschlagen, der zwei Felder gesprungen ist.', epBot:'Der Roboter hat im Vorbeigehen geschlagen! Ein Bauer, der zwei Felder springt, darf geschlagen werden, als wäre er nur ein Feld gegangen.', epCan:'Achtung! Du kannst den schwarzen Bauern im Vorbeigehen schlagen: Zieh deinen Bauern schräg, direkt hinter ihn.',
   pawnsLose:'Der Roboter hat diesmal gewonnen. Nochmal?', botStuck:'Der Roboter kann nicht mehr ziehen. Du hast gewonnen!',
   youStuck:'Du kannst nicht mehr ziehen. Der Roboter gewinnt diesmal.', botThinks:'Der Roboter denkt nach…', yourTurn:'Du bist dran!',
   cant:n=>`${n} kann da nicht hin.`, kingBad:'Dort wäre der König angegriffen!' }
@@ -1901,6 +1903,7 @@ CH.en={ tab:'♟️ Chess', title:'Chess School', back:'⬅ Back', menu:'⬅ Men
   escapeTask:'Your king is in check! Move him to a safe square.', safe:'The king is safe!',
   mateTask:'Give checkmate in just one move!', mate:'Checkmate! You won!', notMate:'That is not checkmate. Try again!', mateHint:'Hint: try the blinking piece.',
   pawnsTask:'Get a white pawn to the other side! The robot plays black.', pawnsWin:'Your pawn reached the end! You won!',
+  epYou:'En passant! You took the pawn that jumped two squares.', epBot:'The robot captured en passant! A pawn that jumps two squares can be taken as if it had moved only one.', epCan:'Look! You can take the black pawn en passant: move your pawn diagonally, right behind it.',
   pawnsLose:'The robot won this time. Shall we try again?', botStuck:'The robot cannot move any more. You won!',
   youStuck:'You cannot move any more. The robot wins this time.', botThinks:'The robot is thinking…', yourTurn:'Your turn!',
   cant:n=>`${n} cannot go there.`, kingBad:'The king would be attacked there!' };
@@ -1919,7 +1922,8 @@ function pseudo(b,s,att){
   else if(p.t==='P'){ const d=p.c==='w'?-1:1, st=p.c==='w'?6:1;
     if(!att&&on(r+d,c)&&!b[sq(r+d,c)]){ out.push(sq(r+d,c)); if(r===st&&!b[sq(r+2*d,c)]) out.push(sq(r+2*d,c)); }
     [-1,1].forEach(dc=>{ const rr=r+d,cc=c+dc; if(!on(rr,cc)) return; const q=b[sq(rr,cc)];
-      if(att?(!q||q.t!=='X'):(q&&q.t!=='X'&&q.c!==p.c)) out.push(sq(rr,cc)); }); }
+      const epOk=!att&&!q&&sq(rr,cc)===b.ep&&(()=>{ const v=b[sq(r,cc)]; return v&&v.t==='P'&&v.c!==p.c; })();
+      if(att?(!q||q.t!=='X'):((q&&q.t!=='X'&&q.c!==p.c)||epOk)) out.push(sq(rr,cc)); }); }
   else D[p.t].forEach(([a,d])=>{ let rr=r+a,cc=c+d; while(on(rr,cc)){ const q=b[sq(rr,cc)];
     if(!q) out.push(sq(rr,cc)); else { if(q.t!=='X'&&(att||q.c!==p.c)) out.push(sq(rr,cc)); break; } rr+=a; cc+=d; } });
   return out;
@@ -1927,7 +1931,11 @@ function pseudo(b,s,att){
 function attacked(b,s,by){ for(let i=0;i<64;i++){ const p=b[i]; if(p&&p.c===by&&pseudo(b,i,true).includes(s)) return true; } return false; }
 const kingSq=(b,c)=>b.findIndex(p=>p&&p.t==='K'&&p.c===c);
 const inCheck=(b,c)=>{ const k=kingSq(b,c); return k>=0&&attacked(b,k,c==='w'?'b':'w'); };
-function doMove(b,f,t){ const n=b.slice(), p=n[f]; n[t]=(p.t==='P'&&((p.c==='w'&&t<8)||(p.c==='b'&&t>=56)))?{t:'Q',c:p.c}:p; n[f]=null; return n; }
+/* en passant („în trecere”): b.ep = pătratul peste care a sărit un pion cu două pătrățele la mutarea de dinainte */
+const isEp=(b,f,t)=>{ const p=b[f]; return !!(p&&p.t==='P'&&!b[t]&&t===b.ep&&(f&7)!==(t&7)); };
+function doMove(b,f,t){ const n=b.slice(), p=n[f]; if(isEp(b,f,t)) n[(f&~7)|(t&7)]=null;
+  n[t]=(p.t==='P'&&((p.c==='w'&&t<8)||(p.c==='b'&&t>=56)))?{t:'Q',c:p.c}:p; n[f]=null;
+  n.ep=(p.t==='P'&&Math.abs((t>>3)-(f>>3))===2)?(f+t)>>1:-1; return n; }
 const legal=(b,f)=>pseudo(b,f,false).filter(t=>!inCheck(doMove(b,f,t),b[f].c));
 function allLegal(b,c){ const o=[]; for(let i=0;i<64;i++){ const p=b[i]; if(p&&p.c===c) legal(b,i).forEach(t=>o.push([i,t])); } return o; }
 const isMate=(b,c)=>inCheck(b,c)&&allLegal(b,c).length===0;
@@ -1984,8 +1992,8 @@ function tap(s){
     msg(m); speak(m); sel=-1; legalFrom=[]; render(); }
 }
 function makeMove(f,t){
-  const prev=Bd, p=Bd[f], cap=Bd[t];
-  Bd=doMove(Bd,f,t); last=[f,t]; sel=-1; legalFrom=[]; task.moves=(task.moves||0)+1;
+  const prev=Bd, p=Bd[f], ep=isEp(Bd,f,t), cap=ep?Bd[(f&~7)|(t&7)]:Bd[t];
+  Bd=doMove(Bd,f,t); if(ep){ try{ confetti(10); }catch(e){} msg('⚔️ '+C().epYou); speak(C().epYou); } last=[f,t]; sel=-1; legalFrom=[]; task.moves=(task.moves||0)+1;
   try{tick()}catch(e){}
   let gotStar=false; if(task.stars&&task.stars.has(t)){ task.stars.delete(t); gotStar=true; try{ tone2(); }catch(e){} }
   render(); onMoved(f,t,p,cap,prev,gotStar);
@@ -2031,10 +2039,12 @@ function botMove(){
   mv.forEach(([f,t])=>{ const [r]=rc(t); let s=r*3+Math.random()*12; if(r===7) s+=1000; if(Bd[t]) s+=40;
     const nb=doMove(Bd,f,t); if(attacked(nb,t,'w')) s-=attacked(nb,t,'b')?8:35; if(s>bs){ bs=s; best=[f,t]; } });
   if(Math.random()<.25&&!mv.some(([f,t])=>t>=56)) best=mv[rnd(mv.length)];
-  const [f,t]=best; Bd=doMove(Bd,f,t); last=[f,t]; try{tick()}catch(e){} render();
+  const [f,t]=best, bep=isEp(Bd,f,t); Bd=doMove(Bd,f,t); last=[f,t]; try{tick()}catch(e){} render();
   if(t>=56){ busy=true; msg(C().pawnsLose); try{beep(false)}catch(e){} speak(C().pawnsLose); return showAgain(); }
   if(!allLegal(Bd,'w').length){ busy=true; msg(C().youStuck); speak(C().youStuck); return showAgain(); }
   busy=false; msg(C().yourTurn);
+  if(bep){ msg('⚔️ '+C().epBot); speak(C().epBot); }
+  else if(allLegal(Bd,'w').some(([a,b2])=>isEp(Bd,a,b2))){ msg('💡 '+C().epCan); speak(C().epCan); }
 }
 function showAgain(){ $('newBtn').textContent=C().again; }
 
@@ -2118,6 +2128,7 @@ addEventListener('resize',()=>{ if(!root.hidden&&view==='play') sizeBoard(); });
 openGame=(f=>g=>{ if(window.__gate&&window.__gate('ch',g)) return showMenu(); return f(g); })(openGame);
 (window.__LR=window.__LR||[]).push(()=>{ if(root.hidden) return; if(view==='play') openGame(mode); else showMenu(); });
 window.openChess=()=>{ root.hidden=false; showMenu(); };
+if(window.__PUFI_TEST) window.__chessT={isEp,doMove,legal,empty};
 window.__chess={pseudo,legal,allLegal,isMate,inCheck,parse,MATES,doMove,genStars,genCapture,genEscape};
 })();
 
@@ -3431,6 +3442,7 @@ S('ch',{ tab:'♟️ Ajedrez', title:'La escuela de ajedrez', back:'⬅ Atrás',
   escapeTask:'¡Tu rey está en jaque! Ponlo en una casilla segura.', safe:'¡El rey está a salvo!',
   mateTask:'¡Da jaque mate en un solo movimiento!', mate:'¡Jaque mate! ¡Has ganado!', notMate:'No es jaque mate. ¡Inténtalo otra vez!', mateHint:'Pista: prueba con la pieza que parpadea.',
   pawnsTask:'¡Lleva un peón blanco al otro lado! El robot juega con las negras.', pawnsWin:'¡Tu peón ha llegado al final! ¡Has ganado!',
+  epYou:'¡Captura al paso! Has comido el peón que saltó dos casillas.', epBot:'¡El robot ha comido al paso! Un peón que avanza dos casillas puede ser comido como si solo hubiera avanzado una.', epCan:'¡Mira! Puedes comer el peón negro al paso: mueve tu peón en diagonal, justo detrás de él.',
   pawnsLose:'Esta vez ha ganado el robot. ¿Lo intentamos otra vez?', botStuck:'El robot ya no puede moverse. ¡Has ganado!',
   youStuck:'Ya no puedes moverte. Esta vez gana el robot.', botThinks:'El robot está pensando…', yourTurn:'¡Te toca!',
   cant:n=>`${n} no puede ir allí.`, kingBad:'¡Allí atacarían al rey!' });
@@ -3817,6 +3829,7 @@ S('ch',{ tab:'♟️ Échecs', title:'L’école des échecs', back:'⬅ Retour'
   escapeTask:'Ton roi est en échec ! Mets-le sur une case sûre.', safe:'Le roi est en sécurité !',
   mateTask:'Fais échec et mat en un seul coup !', mate:'Échec et mat ! Tu as gagné !', notMate:'Ce n’est pas échec et mat. Essaie encore !', mateHint:'Indice : essaie avec la pièce qui clignote.',
   pawnsTask:'Amène un pion blanc de l’autre côté ! Le robot joue les noirs.', pawnsWin:'Ton pion est arrivé au bout ! Tu as gagné !',
+  epYou:'Prise en passant ! Tu as pris le pion qui a sauté deux cases.', epBot:'Le robot a pris en passant ! Un pion qui avance de deux cases peut être pris comme s’il n’avait avancé que d’une.', epCan:'Regarde ! Tu peux prendre le pion noir en passant : avance ton pion en diagonale, juste derrière lui.',
   pawnsLose:'Le robot a gagné cette fois. On réessaie ?', botStuck:'Le robot ne peut plus bouger. Tu as gagné !',
   youStuck:'Tu ne peux plus bouger. Le robot gagne cette fois.', botThinks:'Le robot réfléchit…', yourTurn:'À toi !',
   cant:n=>`${n} ne peut pas aller là.`, kingBad:'Là, le roi serait attaqué !' });
@@ -4200,6 +4213,7 @@ S('ch',{ tab:'♟️ Sakk', title:'Sakkiskola', back:'⬅ Vissza', menu:'⬅ Men
   escapeTask:'Sakkban van a királyod! Lépj vele biztonságos mezőre.', safe:'A király biztonságban van!',
   mateTask:'Adj mattot egy lépésből!', mate:'Sakk-matt! Nyertél!', notMate:'Ez nem matt. Próbáld újra!', mateHint:'Tipp: próbáld a villogó bábuval.',
   pawnsTask:'Juttass el egy fehér gyalogot a túloldalra! A robot sötéttel játszik.', pawnsWin:'A gyalogod átért! Nyertél!',
+  epYou:'En passant ütés! Leütötted a gyalogot, amelyik két mezőt ugrott.', epBot:'A robot en passant ütött! Azt a gyalogot, amelyik két mezőt lép, úgy is le lehet ütni, mintha csak egyet lépett volna.', epCan:'Figyelj! En passant leütheted a fekete gyalogot: lépj a gyalogoddal átlósan, éppen mögé.',
   pawnsLose:'Most a robot nyert. Próbáljuk újra?', botStuck:'A robot nem tud lépni. Nyertél!',
   youStuck:'Nem tudsz lépni. Most a robot nyer.', botThinks:'A robot gondolkodik…', yourTurn:'Te jössz!',
   cant:n=>`${n} nem léphet oda.`, kingBad:'Ott a királyt megtámadnák!' });
@@ -4585,6 +4599,7 @@ S('ch',{ tab:'♟️ Scacchi', title:'La scuola di scacchi', back:'⬅ Indietro'
   escapeTask:'Il tuo re è sotto scacco! Mettilo su una casella sicura.', safe:'Il re è al sicuro!',
   mateTask:'Dai scacco matto in una sola mossa!', mate:'Scacco matto! Hai vinto!', notMate:'Non è scacco matto. Riprova!', mateHint:'Suggerimento: prova con il pezzo che lampeggia.',
   pawnsTask:'Porta un pedone bianco dall’altra parte! Il robot gioca con il nero.', pawnsWin:'Il tuo pedone è arrivato in fondo! Hai vinto!',
+  epYou:'Presa en passant! Hai preso il pedone che ha saltato due case.', epBot:'Il robot ha preso en passant! Un pedone che avanza di due case può essere preso come se fosse avanzato di una sola.', epCan:'Guarda! Puoi prendere il pedone nero en passant: muovi il tuo pedone in diagonale, proprio dietro di lui.',
   pawnsLose:'Questa volta ha vinto il robot. Riproviamo?', botStuck:'Il robot non può più muovere. Hai vinto!',
   youStuck:'Non puoi più muovere. Questa volta vince il robot.', botThinks:'Il robot sta pensando…', yourTurn:'Tocca a te!',
   cant:n=>`${n} non può andare lì.`, kingBad:'Lì il re sarebbe attaccato!' });
@@ -4968,6 +4983,7 @@ S('ch',{ tab:'♟️ Schaken', title:'De schaakschool', back:'⬅ Terug', menu:'
   escapeTask:'Je koning staat schaak! Zet hem op een veilig vakje.', safe:'De koning is veilig!',
   mateTask:'Zet schaakmat in één zet!', mate:'Schaakmat! Je hebt gewonnen!', notMate:'Dat is geen schaakmat. Probeer het nog eens!', mateHint:'Tip: probeer het met het stuk dat knippert.',
   pawnsTask:'Breng een witte pion naar de overkant! De robot speelt met zwart.', pawnsWin:'Je pion is aan de overkant! Je hebt gewonnen!',
+  epYou:'En passant! Je hebt de pion geslagen die twee velden sprong.', epBot:'De robot sloeg en passant! Een pion die twee velden springt, mag geslagen worden alsof hij maar één veld ging.', epCan:'Kijk! Je kunt de zwarte pion en passant slaan: zet je pion schuin, net achter hem.',
   pawnsLose:'Deze keer heeft de robot gewonnen. Nog een keer?', botStuck:'De robot kan niet meer zetten. Je hebt gewonnen!',
   youStuck:'Je kunt niet meer zetten. Deze keer wint de robot.', botThinks:'De robot denkt na…', yourTurn:'Jij bent!',
   cant:n=>`${n} mag daar niet heen.`, kingBad:'Daar zou de koning aangevallen worden!' });
@@ -5354,6 +5370,7 @@ S('ch',{ tab:'♟️ Szachy', title:'Szkoła szachowa', back:'⬅ Wstecz', menu:
   escapeTask:'Twój król jest szachowany! Przesuń go na bezpieczne pole.', safe:'Król jest bezpieczny!',
   mateTask:'Daj mata w jednym ruchu!', mate:'Szach mat! Wygrałeś!', notMate:'To nie jest mat. Spróbuj jeszcze raz!', mateHint:'Podpowiedź: spróbuj bierką, która miga.',
   pawnsTask:'Doprowadź białego pionka na drugą stronę! Robot gra czarnymi.', pawnsWin:'Twój pionek doszedł do końca! Wygrałeś!',
+  epYou:'Bicie w przelocie! Pionek, który skoczył o dwa pola, został zbity.', epBot:'Robot zbił w przelocie! Pionka, który rusza się o dwa pola, można zbić tak, jakby ruszył się tylko o jedno.', epCan:'Uwaga! Możesz zbić czarnego pionka w przelocie: przesuń swojego pionka na ukos, tuż za niego.',
   pawnsLose:'Tym razem wygrał robot. Spróbujemy jeszcze raz?', botStuck:'Robot nie może się już ruszyć. Wygrałeś!',
   youStuck:'Nie możesz się już ruszyć. Tym razem wygrywa robot.', botThinks:'Robot myśli…', yourTurn:'Twój ruch!',
   cant:n=>`${n} nie może tam pójść.`, kingBad:'Tam król byłby atakowany!' });
@@ -5741,6 +5758,7 @@ S('ch',{ tab:'♟️ Xadrez', title:'A escola de xadrez', back:'⬅ Voltar', men
   escapeTask:'Seu rei está em xeque! Leve ele para uma casa segura.', safe:'O rei está seguro!',
   mateTask:'Dê xeque-mate numa jogada só!', mate:'Xeque-mate! Você ganhou!', notMate:'Não é xeque-mate. Tente de novo!', mateHint:'Dica: tente com a peça que está piscando.',
   pawnsTask:'Leve um peão branco até o outro lado! O robô joga com as pretas.', pawnsWin:'Seu peão chegou no fim! Você ganhou!',
+  epYou:'Captura en passant! Você pegou o peão que pulou duas casas.', epBot:'O robô capturou en passant! Um peão que anda duas casas pode ser capturado como se tivesse andado só uma.', epCan:'Olha! Você pode capturar o peão preto en passant: mova seu peão na diagonal, logo atrás dele.',
   pawnsLose:'Desta vez o robô ganhou. Vamos tentar de novo?', botStuck:'O robô não pode mais se mexer. Você ganhou!',
   youStuck:'Você não pode mais se mexer. Desta vez o robô ganha.', botThinks:'O robô está pensando…', yourTurn:'Sua vez!',
   cant:n=>`${n} não pode ir para lá.`, kingBad:'Lá o rei seria atacado!' });
@@ -6127,6 +6145,7 @@ S('ch',{ tab:'♟️ Шахматы', title:'Шахматная школа', bac
   escapeTask:'Твоему королю шах! Переведи его на безопасную клетку.', safe:'Король в безопасности!',
   mateTask:'Поставь мат в один ход!', mate:'Мат! Ты победил!', notMate:'Это ещё не мат. Попробуй ещё раз!', mateHint:'Подсказка: попробуй фигурой, которая мигает.',
   pawnsTask:'Проведи белую пешку на другой край доски! Робот играет чёрными.', pawnsWin:'Твоя пешка дошла до конца! Ты победил!',
+  epYou:'Взятие на проходе! Пешка, которая прыгнула на две клетки, взята.', epBot:'Робот взял на проходе! Пешку, которая ходит на две клетки, можно взять так, будто она прошла только одну.', epCan:'Смотри! Ты можешь взять чёрную пешку на проходе: сходи своей пешкой наискосок, прямо за неё.',
   pawnsLose:'В этот раз выиграл робот. Попробуем ещё?', botStuck:'Робот больше не может ходить. Ты победил!',
   youStuck:'Ты больше не можешь ходить. В этот раз выигрывает робот.', botThinks:'Робот думает…', yourTurn:'Твой ход!',
   cant:n=>`${n} не может туда пойти.`, kingBad:'Там короля атакуют!' });
@@ -6516,6 +6535,7 @@ S('ch',{ tab:'♟️ Шахи', title:'Шахова школа', back:'⬅ На�
   escapeTask:'Твоєму королю шах! Переведи його на безпечну клітинку.', safe:'Король у безпеці!',
   mateTask:'Постав мат за один хід!', mate:'Мат! Ти переміг!', notMate:'Це ще не мат. Спробуй ще раз!', mateHint:'Підказка: спробуй фігурою, яка блимає.',
   pawnsTask:'Доведи білого пішака на інший бік дошки! Робот грає чорними.', pawnsWin:'Твій пішак дійшов до кінця! Ти переміг!',
+  epYou:'Взяття на проході! Пішака, який стрибнув на дві клітинки, побито.', epBot:'Робот побив на проході! Пішака, який ходить на дві клітинки, можна побити так, ніби він пройшов лише одну.', epCan:'Дивись! Ти можеш побити чорного пішака на проході: піди своїм пішаком навскіс, просто за нього.',
   pawnsLose:'Цього разу виграв робот. Спробуємо ще?', botStuck:'Робот більше не може ходити. Ти переміг!',
   youStuck:'Ти більше не можеш ходити. Цього разу виграє робот.', botThinks:'Робот думає…', yourTurn:'Твій хід!',
   cant:n=>`${n} не може туди піти.`, kingBad:'Там короля атакуватимуть!' });
