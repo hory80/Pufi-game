@@ -12,7 +12,7 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 | 4 | Limita zilnică opțională de timp (doar părinții, oprită implicit) | 🟡 | `pufi_limit`; „+10 min” trece prin poarta nativă pentru părinți (`__parentsGate`) — de verificat pe aparat |
 | 5 | Problema zilei la șah devine gratuită (restul regulilor comerciale neschimbate) | ✅ | `late_lock.html` FREE.ch += 'daily'; verificat cu `__gate` |
 | 6 | Hărți interactive ale stațiilor în fiecare lume (trasee, progres, recompense, animații) | ✅ | `late_worlds.html`: stații rotunde pe drum șerpuit (2–4 pe rând), indicatoare pentru grupe, cufere la fiecare 3 stații (+3 puncte pe insulă), Pufi sare la stația curentă; Matematică, Citește, Timpul, Forme, Șah. Reparat: bucla de redesenare a drumului (120 → 1 modificare/2 s) | |
-| 7 | Muzică ambientală originală per lume (oprire, volum, coborâre în timpul vocii) | ⬜ | |
+| 7 | Muzică ambientală originală per lume (oprire, volum, coborâre în timpul vocii) | 🟡 | `late_music.html`: compusă în timp real (Web Audio, fără fișiere), 9 teme (tonalitate/tempo/instrument), valuri pe arhipelag, tic-tac la Timpul; volum 35% implicit; scade la 22% cât vorbește vocea; Părinți → 🎵. Logica testată (`music.cjs`); sunetul trebuie ascultat pe aparat |
 | 8 | Verificarea listelor de cuvinte (accent pe hu, pl, uk, ru); marcaj pentru vorbitor nativ | ⬜ | |
 | 9 | Materiale App Store actualizate, 12 limbi (task pentru Codex cu scenele) | ⬜ | |
 | 10 | Verificare generală copil + părinte; teste finale (regresie, rotații, navigare rapidă, apăsări aleatorii, limbi, progres, gratuit/plătit) | ⬜ | |

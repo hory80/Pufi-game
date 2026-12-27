@@ -15219,6 +15219,96 @@ window.__micFail=async reason=>{ const r=String(reason||''); const langIssue=/un
   if(v==='open'&&N()){ let okGate=true; try{ if(window.__parentsGate) okGate=!!(await window.__parentsGate()); }catch(e){} if(okGate){ const done=await call('openSettings',{},2500); if(done===undefined||done===false) dlg(`<p>${X().how}</p><ol><li>${X().s1}</li><li>${X().s2}</li><li>${X().s3}</li></ol>`,[{t:X().ok,v:1}]); } } };
 })();
 </script>
+<!-- Muzică ambientală originală, generată în timp real (Web Audio): fiecare lume are tonalitatea, tempoul și instrumentul ei.
+     Fără fișiere audio (aplicația rămâne mică), funcționează offline. Se poate opri și regla din meniul Părinți.
+     Volumul coboară automat cât vorbește vocea (say). -->
+<script>
+(()=>{
+const MT={ro:['Muzică','Muzica de fundal','Pornită','Oprită','Volum','Muzica e compusă de joc pentru fiecare lume și coboară singură când vorbește Pufi.'],
+ de:['Musik','Hintergrundmusik','An','Aus','Lautstärke','Die Musik wird vom Spiel für jede Welt komponiert und wird leiser, wenn Pufi spricht.'],
+ en:['Music','Background music','On','Off','Volume','The game composes music for each world, and it gets quieter when Pufi speaks.'],
+ fr:['Musique','Musique de fond','Activée','Désactivée','Volume','Le jeu compose la musique de chaque monde, et elle baisse quand Pufi parle.'],
+ es:['Música','Música de fondo','Activada','Desactivada','Volumen','El juego compone la música de cada mundo y baja sola cuando habla Pufi.'],
+ it:['Musica','Musica di sottofondo','Attiva','Disattiva','Volume','Il gioco compone la musica di ogni mondo, che si abbassa quando parla Pufi.'],
+ pt:['Música','Música de fundo','Ligada','Desligada','Volume','O jogo compõe a música de cada mundo, e ela abaixa sozinha quando o Pufi fala.'],
+ nl:['Muziek','Achtergrondmuziek','Aan','Uit','Volume','Het spel componeert muziek voor elke wereld, en die wordt zachter als Pufi praat.'],
+ pl:['Muzyka','Muzyka w tle','Włączona','Wyłączona','Głośność','Gra komponuje muzykę dla każdego świata, a ta cichnie, gdy mówi Pufi.'],
+ uk:['Музика','Фонова музика','Увімкнено','Вимкнено','Гучність','Гра складає музику для кожного світу, і вона стихає, коли говорить Пуфі.'],
+ ru:['Музыка','Фоновая музыка','Вкл.','Выкл.','Громкость','Игра сочиняет музыку для каждого мира, и она стихает, когда говорит Пуфи.'],
+ hu:['Zene','Háttérzene','Be','Ki','Hangerő','A játék minden világnak saját zenét komponál, és elhalkul, amikor Pufi beszél.']};
+const T=()=>{ try{ return MT[lang]||MT.en; }catch(e){ return MT.en; } };
+const cfg=()=>{ try{ return Object.assign({on:true,vol:35},JSON.parse(localStorage.getItem('pufi_music')||'{}')); }catch(e){ return {on:true,vol:35}; } };
+const saveCfg=c=>{ try{ localStorage.setItem('pufi_music',JSON.stringify(c)); }catch(e){} };
+/* lumile: tonica (MIDI), mod, tempo, instrument, densitate */
+const MAJ=[0,2,4,7,9], MIN=[0,3,5,7,10];
+const W={home:{r:60,sc:MAJ,bpm:76,ins:'marimba',d:.45,sea:true},math:{r:67,sc:MAJ,bpm:96,ins:'marimba',d:.6},read:{r:65,sc:MAJ,bpm:70,ins:'box',d:.42},
+ time:{r:62,sc:MAJ,bpm:90,ins:'bell',d:.5,tick:true},shapes:{r:69,sc:MIN,bpm:84,ins:'bell',d:.5},world:{r:70,sc:MAJ,bpm:92,ins:'pluck',d:.55},
+ chess:{r:64,sc:MIN,bpm:66,ins:'box',d:.38},robo:{r:60,sc:MAJ,bpm:100,ins:'bleep',d:.55},pufi:{r:67,sc:MAJ,bpm:108,ins:'pluck',d:.62}};
+const PROG=[[0,4,7],[9,12,16],[5,9,12],[7,11,14]]; /* I – vi – IV – V */
+let ac=null, master=null, duck=null, cur=null, next=0, step=0, motif=null, timer=null, sea=null, speaking=0;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function ensure(){ if(ac) return true; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return false; }
+  master=ac.createGain(); duck=ac.createGain(); master.gain.value=0; duck.gain.value=1; master.connect(duck).connect(ac.destination); return true; }
+const level=()=>{ const c=cfg(); return c.on?(c.vol/100)*.16:0; };
+function setLevel(t=.8){ if(!master) return; const g=level(); master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(g,ac.currentTime,t/3); }
+function note(m,t,dur,ins,v){ const o=ac.createOscillator(), g=ac.createGain(); let out=g;
+  if(ins==='marimba'){ o.type='sine'; const o2=ac.createOscillator(), g2=ac.createGain(); o2.type='sine'; o2.frequency.value=hz(m)*4; g2.gain.setValueAtTime(v*.25,t); g2.gain.exponentialRampToValueAtTime(.0005,t+.12); o2.connect(g2).connect(master); o2.start(t); o2.stop(t+.15); dur=.55; }
+  else if(ins==='box'){ o.type='sine'; m+=12; dur=1.4; }
+  else if(ins==='bell'){ o.type='sine'; const o2=ac.createOscillator(), g2=ac.createGain(); o2.frequency.value=hz(m)*2.76; g2.gain.setValueAtTime(v*.18,t); g2.gain.exponentialRampToValueAtTime(.0005,t+.8); o2.connect(g2).connect(master); o2.start(t); o2.stop(t+.85); dur=1.3; }
+  else if(ins==='pluck'){ o.type='triangle'; const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(3200,t); f.frequency.exponentialRampToValueAtTime(500,t+.4); g.connect(f); out=f; dur=.6; }
+  else if(ins==='bleep'){ o.type='square'; const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1400; g.connect(f); out=f; v*=.35; dur=.28; }
+  else if(ins==='bass'){ o.type='sine'; }
+  else if(ins==='pad'){ o.type='triangle'; }
+  o.frequency.value=hz(m);
+  if(ins==='pad'){ g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+dur*.35); g.gain.linearRampToValueAtTime(.0001,t+dur); }
+  else { g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.0005,t+dur); }
+  o.connect(g); out.connect(master); o.start(t); o.stop(t+dur+.05); }
+function tick(t){ const b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=b; f.type='highpass'; f.frequency.value=5000; g.gain.value=.09; s.connect(f).connect(g).connect(master); s.start(t); }
+function seaOn(on){ if(on&&!sea){ const len=ac.sampleRate*2, b=ac.createBuffer(1,len,ac.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<len;i++){ l=(l+.02*(Math.random()*2-1))/1.02; d[i]=l*3; }
+    const s=ac.createBufferSource(); s.buffer=b; s.loop=true; const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=700; const g=ac.createGain(); g.gain.value=.05;
+    const lfo=ac.createOscillator(), lg=ac.createGain(); lfo.frequency.value=.09; lg.gain.value=.04; lfo.connect(lg).connect(g.gain); lfo.start();
+    s.connect(f).connect(g).connect(master); s.start(); sea={s,lfo,g}; }
+  else if(!on&&sea){ try{ sea.g.gain.setTargetAtTime(0,ac.currentTime,.4); const z=sea; setTimeout(()=>{ try{ z.s.stop(); z.lfo.stop(); }catch(e){} },1500); }catch(e){} sea=null; } }
+/* un motiv de 16 pași pe pentatonică, repetat cu mici variații: sună a melodie, nu a note la întâmplare */
+function makeMotif(w){ const c=W[w], m=[]; let deg=2; for(let i=0;i<16;i++){ if(Math.random()<c.d||i%8===0){ deg=Math.max(0,Math.min(9,deg+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)])); m.push(deg); } else m.push(null); } return m; }
+const degNote=(c,d)=>c.r+Math.floor(d/5)*12+c.sc[d%5];
+function sched(){ if(!ac||!cur) return; const c=W[cur], spb=60/c.bpm/2; while(next<ac.currentTime+.25){
+    const i=step%16, bar=Math.floor(step/16)%4, ch=PROG[bar];
+    if(i===0){ ch.forEach(x=>note(c.r-12+x,next,spb*16,'pad',.035)); note(c.r-24+ch[0],next,spb*7,'bass',.09); if(step%64===0&&Math.random()<.5) motif=makeMotif(cur); }
+    if(i===8) note(c.r-24+ch[0]+(Math.random()<.5?7:0),next,spb*6,'bass',.07);
+    let d=motif[i]; if(d!=null){ if(Math.random()<.12) d+=Math.random()<.5?1:-1; note(degNote(c,Math.max(0,d)),next,spb*2,c.ins,.11); }
+    if(c.tick&&i%4===0) tick(next);
+    next+=spb; step++; } }
+function play(w){ if(!W[w]||!ensure()) return; if(cur===w) return; cur=w; motif=makeMotif(w); step=0; next=Math.max(next,ac.currentTime+.1); seaOn(!!W[w].sea&&cfg().on); if(!timer) timer=setInterval(sched,60); }
+function stop(){ cur=null; if(timer){ clearInterval(timer); timer=null; } if(sea) seaOn(false); }
+/* lumea de pe ecran (aceeași logică ca raportul pentru părinți) */
+const RW={mw:'math',sa:'math',rd:'read',tm:'time',gm:'shapes',cg:'chess',ch:'chess',rb:'robo',pq:'pufi',pf:'pufi',isl:'home',hm:'home'};
+function where(){ const e=document.elementFromPoint(innerWidth/2,innerHeight*.55); if(!e) return null; if(e.closest('.pa-overlay,#pt-ov,#pw,#ar-portal')) return cur; if(e.closest('#tl-ov')) return 'chess'; const r=e.closest('[id$="-root"]'); if(r) return RW[r.id.replace('-root','')]||null;
+  try{ return (typeof game!=='undefined'&&game==='abacus')?'math':'world'; }catch(_){ return 'world'; } }
+let started=false;
+function update(){ if(!started||!ac) return; if(document.hidden){ try{ ac.suspend(); }catch(e){} return; } try{ if(ac.state!=='running') ac.resume(); }catch(e){}
+  if(!cfg().on){ setLevel(.3); if(cur) setTimeout(()=>{ if(!cfg().on) stop(); },800); return; }
+  const w=where(); if(w&&w!==cur){ const old=cur; if(old){ master.gain.setTargetAtTime(0,ac.currentTime,.25); setTimeout(()=>{ cur=null; play(w); setLevel(1.2); },700); } else { play(w); setLevel(1.5); } } else setLevel(.6); }
+document.addEventListener('pointerdown',()=>{ if(!started){ started=true; ensure(); } try{ if(ac&&ac.state!=='running') ac.resume(); }catch(e){} setTimeout(update,300); },true);
+setInterval(update,2000); document.addEventListener('visibilitychange',update);
+/* coborârea volumului cât vorbește vocea */
+const duckOn=()=>{ if(!duck) return; speaking++; duck.gain.setTargetAtTime(.22,ac.currentTime,.08); };
+const duckOff=()=>{ if(!duck) return; speaking=Math.max(0,speaking-1); if(!speaking) duck.gain.setTargetAtTime(1,ac.currentTime,.5); };
+const _say=window.say; if(typeof _say==='function') window.say=function(){ duckOn(); let r; try{ r=_say.apply(this,arguments); }catch(e){ duckOff(); throw e; } Promise.resolve(r).then(duckOff,duckOff); setTimeout(()=>{ if(speaking) { speaking=1; duckOff(); } },20000); return r; };
+window.__music={state:()=>({ctx:ac&&ac.state,world:cur,level:master&&master.gain.value,duck:duck&&duck.gain.value,cfg:cfg()}),update};
+/* meniul Părinți */
+const prev=window.__parentsExtra; window.__parentsExtra=async body=>{ if(prev) try{ await prev(body); }catch(e){} if(!body.isConnected) return; const t=T(), c=cfg();
+  const d=document.createElement('details'); d.className='pa-section'; d.innerHTML='<summary><span class="pa-section-icon">🎵</span><span></span></summary><div class="pa-section-body"></div>'; d.querySelector('summary span:last-child').textContent=t[0]; body.appendChild(d);
+  const b=d.querySelector('.pa-section-body');
+  const tg=document.createElement('button'); tg.className='pa-button'; const paint=()=>{ const k=cfg(); tg.textContent=`${t[1]}: ${k.on?t[2]:t[3]}`; tg.setAttribute('aria-pressed',String(k.on)); };
+  tg.onclick=()=>{ const k=cfg(); k.on=!k.on; saveCfg(k); paint(); if(k.on){ started=true; ensure(); cur=null; } update(); }; paint();
+  const lab=document.createElement('label'); lab.className='pa-field'; const sp=document.createElement('span'); sp.textContent=t[4]; const r=document.createElement('input'); r.type='range'; r.min='0'; r.max='100'; r.step='5'; r.value=String(c.vol);
+  r.oninput=()=>{ const k=cfg(); k.vol=+r.value; saveCfg(k); setLevel(.2); }; lab.append(sp,r);
+  const p=document.createElement('p'); p.className='pa-muted'; p.textContent=t[5];
+  b.append(tg,lab,p); };
+})();
+</script>
 <style>
 /* ===== Povestea mea: textul scris, lipit sau dictat de părinte ===== */
 .rd-card.my{background:#FFF3B0;box-shadow:0 8px 0 #E8C95A}
