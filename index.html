@@ -14888,7 +14888,9 @@ function close(){ placing=null; $('shop').hidden=true; root.hidden=true; clearIn
 $('back').onclick=close; $('shopb').onclick=shop; $('q').onclick=questPop;
 window.openIsland=openIsland; window.__islBanner=banner;
 /* pentru arhipelagul de pe ecranul de start: numele insulei, insigna și nivelul clădirii fiecărei lumi */
-window.__islInfo=()=>{ reload(); const es=eggState(), pd=pending(); return {title:T().title,hot:!!(es==='ready'||pd||giftReady()),badge:pd?'🏗️ !':es==='ready'?'🥚 !':giftReady()?'🎁 !':es==='wait'?'🥚 '+day().n+'/3':'🐾 '+animals().length,lv:Object.fromEntries(KEYS.map(k=>[k,lvOf(k)])),night:phase(hour())==='night'}; };
+window.__islInfo=()=>{ reload(); const es=eggState(), pd=pending(); return {title:T().title,hot:!!(es==='ready'||pd||giftReady()),badge:pd?'🏗️ !':es==='ready'?'🥚 !':giftReady()?'🎁 !':es==='wait'?'🥚 '+day().n+'/3':'🐾 '+animals().length,lv:Object.fromEntries(KEYS.map(k=>[k,lvOf(k)])),night:phase(hour())==='night',quest:(()=>{ const q=quest(); return {k:q.k,n:Math.min(q.n,5),c:q.c}; })()}; };
+/* textul misiunii zilei, rostit de pe arhipelag */
+window.__islQuestSay=()=>{ const q=quest(), card=HM()[q.k]||q.k; sayT(q.c?T().gift:q.n>=5?T().qDone:T().quest(card,Math.min(q.n,5))); };
 (window.__LR=window.__LR||[]).push(()=>{ banner(); if(!root.hidden){ texts(); } });
 setTimeout(banner,0);
 })();
@@ -16256,6 +16258,8 @@ for(const l in M){ const o=T[l]||R[l]; if(!o||!o.sx) continue; const x=o.sx, m=M
 #arch{position:relative;flex:1;min-height:0;width:100%;border-radius:28px;overflow:hidden;box-shadow:0 8px 0 rgba(36,50,95,.18);background:#2EA7E0;touch-action:manipulation}
 #arch svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;-webkit-user-select:none;user-select:none}
 #arch .ar-isl{cursor:pointer}
+#arch .ar-quest{cursor:pointer}
+#arch .ar-qring{animation:arSpin 12s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
 #arch .ar-isl .ar-bob{animation:arBob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 #arch .ar-isl:active .ar-bob,#arch .ar-isl.tap .ar-bob{animation:arTap .45s cubic-bezier(.3,1.6,.5,1)}
 #arch .ar-sw{animation:arSpin 3.5s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
@@ -16385,10 +16389,16 @@ function draw(){ let a=document.getElementById('arch'); if(!a) return; const r=a
   const ks=['math','read','time','shapes','world','robo','chess','pufi'];
   ks.forEach(k=>{ const [x,y]=P[k]; svg+=island(k,x,y,(I.lv||{})[k]||0,h[k]||k,false); });
   const [cx,cy]=P.c; svg+=island('home',cx,cy,0,I.title||'🏝️',true);
+  /* misiunea zilei (din Insula lui Pufi): lumea de azi strălucește și are un cadou cu progresul */
+  const Q=I.quest; if(Q&&!Q.c&&P[Q.k]){ const [qx,qy]=P[Q.k], own=OWN(), qw=own?SZ2[por?'por':'land'][0]:330, top=own?-qw*.64:-200;
+    svg=svg.replace(`data-k="${Q.k}" transform`,`data-k="${Q.k}" data-quest="1" transform`);
+    svg+=`<g transform="translate(${qx} ${qy})" pointer-events="none"><ellipse cx="0" cy="${own?-qw*.28:-40}" rx="${qw*.62}" ry="${qw*.5}" fill="none" stroke="#FFD43B" stroke-width="8" stroke-dasharray="4 18" stroke-linecap="round" class="ar-qring"/></g>`;
+    svg+=`<g class="ar-quest" data-qk="${Q.k}" transform="translate(${qx+qw*.4} ${qy+top})"><g class="ar-hot"><rect x="-70" y="-34" width="140" height="62" rx="31" fill="${Q.n>=5?'#FFD43B':'#fff'}" stroke="#FF9F1C" stroke-width="5"/><text x="-30" y="12" font-size="38" text-anchor="middle">🎁</text><text x="24" y="11" font-size="30" font-weight="800" text-anchor="middle" fill="#24325f">${Q.n}/5</text></g></g>`; }
   if(I.badge) svg+=`<g transform="translate(${cx+(OWN()?(por?215:-215):150)} ${cy-(OWN()?(por?70:225):210)})" pointer-events="none"><g class="${I.hot?'ar-hot':''}"><rect x="-58" y="-26" width="116" height="48" rx="24" fill="${I.hot?'#FFD43B':'#fff'}" stroke="#24325f" stroke-width="3"/><text y="10" font-size="28" font-weight="800" text-anchor="middle" fill="#24325f">${I.badge}</text></g></g>`;
   boat=[cx+(por?330:-300),cy+(por?30:(OWN()?-5:40))]; svg+=`<g transform="translate(${boat[0]} ${boat[1]})">${boatSVG()}</g></svg>`;
   a.innerHTML=svg;
-  a.querySelectorAll('.ar-isl').forEach(g=>g.addEventListener('click',()=>go(g.dataset.k,g))); }
+  a.querySelectorAll('.ar-isl').forEach(g=>g.addEventListener('click',()=>go(g.dataset.k,g)));
+  a.querySelectorAll('.ar-quest').forEach(q=>q.addEventListener('click',ev=>{ ev.stopPropagation(); try{ window.__islQuestSay&&window.__islQuestSay(); }catch(e){} })); }
 
 /* intrarea prin portal: bărcuța lui Pufi navighează până la insulă, apoi vârtejul se deschide peste tot ecranul */
 function go(k,g){ if(busy) return; const open=()=>k==='home'?(window.openIsland&&window.openIsland()):(window.__hmOpen&&window.__hmOpen(k));
