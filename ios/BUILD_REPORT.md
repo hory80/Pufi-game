@@ -242,3 +242,158 @@ Pentru Claude: în ecranul separat al unui joc blocat, `paywall()` citește gre�
 afara excepției autorizate pentru meniul Părinți și nu a fost schimbat.
 Licențierea materialelor rămâne o verificare separată înainte de lansare.
 PR fără merge automat.
+
+
+## 28 noiembrie 2026 — Pufi 1.0 (3), IAP pentru instalări noi
+
+Sursă: `main` la `11a1f0a`, branch `ios/iap-review-build3`.
+Apple a respins buildul 2 la 2.1(b): instalarea nouă avea deja versiunea completă.
+Cu acordul lui Hory, promoția care acorda automat acces înainte de 15 decembrie
+2026 a fost eliminată pentru instalări noi. Nici data curentă, nici data primei
+descărcări nu mai acordă acces. Se păstrează eligibilitatea **deja salvată în
+Keychain pe dispozitiv** de versiuni anterioare și achizițiile Apple verificate.
+Eligibilitatea promoțională nu se reconstruiește pe un dispozitiv nou.
+
+### Modificări și arhivă
+
+- Build 3, versiune 1.0, minim iOS 17.0; `unlock_all` rămâne non-consumable.
+- Sincronizarea web include acum și resursele optimizate `isl/` și `benzi/`,
+  excluzând subfolderele `raw/`. `index.html` și `src/` nu sunt modificate.
+- Testele acoperă explicit data de 28 noiembrie, când vechea promoție era activă.
+  Testele sincronizează resetarea StoreKit, iar testul rambursării așteaptă
+  propagarea tranzacției înainte de verificare.
+- Buildurile pentru iPhone 18 Pro Max și iPad Pro 13-inch (M5), simulator iOS 27,
+  au reușit. Arhiva Release a reușit și semnătura `codesign --verify --deep --strict`
+  a trecut. Bundle ID `com.horace.pufistars`, echipa `ZKNL85HJ94`.
+- Arhivă locală: `~/Library/Developer/Xcode/Archives/2026-11-28/Pufi 1.0 (3).xcarchive`.
+  `WebContent/index.html` este identic cu sursa sincronizată; cele 14 JPEG ale
+  benzilor desenate sunt incluse; originale `raw/` excluse. Export compliance:
+  `ITSAppUsesNonExemptEncryption = false`.
+
+### Verificări și limite
+
+Testele unitare finale: **10/10 trecute pe iPhone și 10/10 pe iPad**, incluzând
+preț 3 USD, achiziție, restaurare într-un serviciu nou, anulare, Ask to Buy,
+rambursare și persistența eligibilității Keychain. Testele UI: **4/4 trecute pe iPhone și 4/4 pe iPad**,
+instalare nouă blocată + poartă, eligibilitate existentă, utilizator plătitor și
+meniu Părinți cu cumpărare/restaurare vizibile. O primă rulare fără
+semnare a eșuat la Keychain; testul trece când aplicația simulatorului este semnată.
+Rularea extinsă iPad a găsit separat un timeout în testul existent
+`ParentsMenuTests/testBirthdayIsRemovedAndLegacyValueIsDeleted`; celelalte patru
+teste ale meniului au trecut. Nu s-a modificat jocul web pentru acest timeout.
+
+Nu s-a făcut încă o cumpărare Sandbox pe un dispozitiv fizic cu buildul 3.
+Nu s-a validat în Organizer și nu s-a încărcat/trimis buildul 3 în App Store Connect.
+Captura IAP și notele de review trebuie verificate înainte de retrimitere.
+Keychain poate supraviețui reinstalării: un dispozitiv eligibil din buildul 2
+va rămâne deblocat, conform cerinței de păstrare a accesului existent.
+
+### Proposed App Review notes (English)
+
+Build 3 removes the automatic launch promotion for new installations. New users
+receive the free activities and can purchase permanent full access through the
+non-consumable `unlock_all`. There is no subscription or date-based free unlock.
+Open Home > Parents, complete the parental gate, then use Full version > Unlock
+everything or Restore purchases. Existing verified purchases and promotional
+eligibility already saved on a device by an older version remain valid. Such
+legacy eligibility may persist in the Keychain after reinstalling; please test
+the new-user purchase flow on a device without that previously saved eligibility.
+No sign-in is required. This behavior is the same for review and customers.
+
+Jurnale finale: `/private/tmp/pufi-build3-phone-purchase-final.log`,
+`/private/tmp/pufi-build3-pad-purchase-final.log`,
+`/private/tmp/pufi-build3-phone-final-tests.log` (UI 4/4; vechea rulare unitară
+Ask to Buy eșuată este înlocuită de rerularea unitară finală),
+`/private/tmp/pufi-build3-pad-ui-final.log`.
+
+Nu s-au executat pentru acest build: cumpărare Sandbox pe dispozitiv fizic,
+Validate App în Organizer, încărcare sau retrimitere la App Review.
+Notele în engleză de mai sus sunt propunere pentru dosarul nou, încă nesalvate
+în App Store Connect. Captura IAP din dosar trebuie verificată față de buildul 3.
+
+
+## 30 noiembrie 2026 — pregătire Xcode, Pufi 1.0 (4)
+
+- Joc web: `main` la `0eca129` (RoboPufi: ajutor în 17 jocuri).
+  Corecția IAP din PR #14 este păstrată pe branchul `ios/iap-review-build3`.
+- `ios/sync_web.sh` executat; versiune 1.0, build 4. Echipa de semnare
+  `ZKNL85HJ94` este acum în `project.yml`, pentru ca regenerarea proiectului
+  să nu piardă selecția necesară arhivării din Xcode.
+- Build Release iPhone simulator: PASS (`/private/tmp/pufi-build4-phone.log`).
+- Build Release iPad simulator: PASS (`/private/tmp/pufi-build4-pad.log`).
+- Build Release generic iOS: PASS (`/private/tmp/pufi-build4-release.log`).
+- Build fără suprascrierea echipei în linia de comandă: PASS
+  (`/private/tmp/pufi-build4-xcode-signing.log`).
+- Proba de instalare nouă în Release pe simulator curat, efectuată înaintea
+  ultimei actualizări web: PASS; jocul premium blocat, poartă pentru părinți,
+  cumpărare/restaurare. Log: `/private/tmp/pufi-iap-clean-release-ui.log`.
+  Acest rezultat nu reprezintă retestarea tuturor modificărilor RoboPufi noi.
+- Pentru buildul 4 nu sunt efectuate: arhivare, Validate App, încărcare,
+  retrimitere la review sau probă Sandbox fizică. Hory a cerut proiectul
+  deschis în Xcode și va efectua arhivarea și încărcarea.
+- Proiectul rămâne la `ios/PufiStars.xcodeproj`, în folderul IOS Apps.
+  Fișierele generate nu se comit. PR fără merge.
+
+
+## 30 noiembrie 2026 — nouă apăsări pe steluța Pufi, build 5
+
+Sursă: main `0eca129` + configurația/corecția IAP din PR #14 (`7b44832`).
+Branch: `ios/nine-star-unlock`; numai `ios/` este modificat.
+Cerință confirmată de Hory: gestul există și în Release și deblocarea este
+permanentă pe dispozitiv. Separat, Hory a cerut să nu se scrie nimic în App Store
+Connect; nu s-a făcut nicio modificare acolo, nicio încărcare sau retrimitere.
+
+### Comportament implementat
+
+- Steluța din titlul Pufi (nu contorul alb) primește un marcaj prin WKUserScript.
+  Fișierele jocului web nu sunt editate; contractul native.call/native.on rămâne.
+- 9 apăsări consecutive, cu cel mult două secunde între ele. Altă atingere,
+  ieșirea în fundal sau pauza resetează secvența. 8 apăsări nu deblochează.
+- La reușită se salvează un flag Keychain separat, local dispozitivului,
+  se actualizează starea premium și se produce feedback haptic. Nu se creează
+  tranzacție Apple și nu se modifică progresia internă a nivelurilor.
+- Se păstrează accesul la relansare. Funcția nu depinde de dată, rețea,
+  cont Apple, mediu Sandbox sau detectarea App Review. Aceeași logică în Release.
+- Evenimentele DOM sintetice nu sunt acceptate; utilizarea tastaturii și
+  activarea accesibilă a stelei sunt acceptate. Nu se adaugă texte localizabile,
+  analitice, reclame sau linkuri externe.
+
+### Verificare
+
+- Builduri Release finale iPhone și iPad: PASS
+  (`/private/tmp/pufi-star-phone-release-final.log`,
+  `/private/tmp/pufi-star-pad-release-final.log`).
+- Primele probe UI au selectat butonul global Acasă din spatele meniului
+  de matematică. Testul folosește acum butonul vizibil Înapoi și verifică
+  isHittable pentru steluță. Numărarea folosește pointerup pentru atingeri,
+  click doar pentru activare accesibilă, fără dublă numărare, touch-action:
+  manipulation și fără selecție de text pe stea.
+- Teste dedicate: secvență 8/9, resetare la altă țintă, pauză/ceas invers,
+  păstrarea flagului în serviciu nou, atingerea reală în WKWebView și relansare.
+  iPhone: 10 teste unitare PASS (6 acces + 4 secvență/persistență).
+  Proba UI iPhone cu 8/9 apăsări, pornirea jocului și relansare: PASS
+  (`/private/tmp/pufi-star-phone-ui-final.log`, 65.202 secunde, TEST SUCCEEDED).
+  Log unitar: `/private/tmp/pufi-star-phone-final.log`.
+  iPad: 4 teste unitare PASS; proba UI 8/9, pornire joc și relansare PASS
+  (`/private/tmp/pufi-star-pad-final.log`, 133.723 secunde).
+- Prima încercare de regresie PurchaseServiceTests s-a blocat la cererea
+  de autentificare Apple a simulatorului, în AppStore.sync. Nu s-au introdus
+  credențiale. Rularea a fost întreruptă; nu se declară PASS pentru această
+  regresie StoreKit în buildul 5. Rezultatele istorice din buildurile anterioare
+  nu sunt prezentate ca o nouă execuție a tranzacțiilor.
+- Cele două simulatoare existente au blocat lansarea testelor; probele au fost
+  reluate pe simulatoare noi dedicate. Loguri finale:
+  `/private/tmp/pufi-star-phone-ui-final.log`, `/private/tmp/pufi-star-pad-final.log`.
+  Încercarea inițială nereușită rămâne în `/private/tmp/pufi-star-phone-clean.log`.
+
+### Distribuție
+
+Implementare locală/PR, nu trimitere sau aprobare pentru App Store.
+**Recomandare: nu trimite această variantă publică nedocumentată.** Regula Apple
+2.5.19 interzice funcțiile ascunse/nedocumentate; lipsa documentării pentru
+review rămâne un blocaj de distribuție, chiar dacă testele tehnice trec.
+Sursă oficială verificată la 30 noiembrie 2026:
+https://developer.apple.com/app-store/review/guidelines/.
+Nu s-a pregătit sau trimis un mesaj către App Review pentru acest gest.
+Buildul 5 nu a fost arhivat, validat, încărcat ori trimis la Apple și nu a fost
+instalat pe dispozitive fizice. PR fără merge.

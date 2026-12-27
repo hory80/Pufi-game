@@ -4,13 +4,8 @@ final class EntitlementUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
 
     @MainActor
-    func testBeforeCutoffIsUnlocked() {
-        assertUnlocked(now: "2026-12-14T22:59:59Z", original: "none")
-    }
-
-    @MainActor
-    func testEarlyUserAfterCutoffIsUnlocked() {
-        assertUnlocked(now: "2026-12-15T00:00:00Z", original: "2026-12-14T22:59:59Z")
+    func testExistingSavedEligibilityIsUnlocked() {
+        assertUnlocked(now: "2026-11-28T12:00:00Z", original: "none", grandfathered: true)
     }
 
     @MainActor
@@ -19,13 +14,13 @@ final class EntitlementUITests: XCTestCase {
     }
 
     @MainActor
-    func testNewUserAfterCutoffHasLockedNeighborsAndParentalPaywall() {
-        let app = launch(now: "2026-12-15T00:00:00Z", original: "none")
+    func testNewInstallBeforeOldCutoffHasLockedNeighborsAndParentalPaywall() {
+        let app = launch(now: "2026-11-28T12:00:00Z", original: "2026-11-01T00:00:00Z")
         let neighbors = openNumberWorld(in: app)
         let locked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "🔒"), object: neighbors)
         XCTAssertEqual(XCTWaiter.wait(for: [locked], timeout: 10), .completed)
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = "New user after cutoff — locked neighbors"
+        shot.name = "New install — locked neighbors"
         shot.lifetime = .keepAlways
         add(shot)
         neighbors.tap()
@@ -43,8 +38,8 @@ final class EntitlementUITests: XCTestCase {
     }
 
     @MainActor
-    private func assertUnlocked(now: String, original: String, premium: Bool = false) {
-        let app = launch(now: now, original: original, premium: premium)
+    private func assertUnlocked(now: String, original: String, premium: Bool = false, grandfathered: Bool = false) {
+        let app = launch(now: now, original: original, premium: premium, grandfathered: grandfathered)
         let neighbors = openNumberWorld(in: app)
         XCTAssertFalse(neighbors.label.contains("🔒"))
         neighbors.tap()
@@ -53,10 +48,10 @@ final class EntitlementUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(now: String, original: String, premium: Bool = false) -> XCUIApplication {
+    private func launch(now: String, original: String, premium: Bool = false, grandfathered: Bool = false) -> XCUIApplication {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-PufiNow", now, "-PufiOriginalPurchase", original, "-PufiPremium", String(premium)]
+        app.launchArguments = ["-PufiNow", now, "-PufiOriginalPurchase", original, "-PufiPremium", String(premium), "-PufiGrandfathered", String(grandfathered)]
         app.launch()
         let language = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "▾")).firstMatch
         XCTAssertTrue(language.waitForExistence(timeout: 20))

@@ -3,48 +3,17 @@ import Security
 @testable import PufiStars
 
 final class EntitlementPolicyTests: XCTestCase {
-    private let cutoff = EntitlementPolicy.cutoff
-
-    func testCutoffIsMidnightZurich() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Zurich"))
-        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: cutoff)
-        XCTAssertEqual(parts.year, 2026)
-        XCTAssertEqual(parts.month, 12)
-        XCTAssertEqual(parts.day, 15)
-        XCTAssertEqual(parts.hour, 0)
-        XCTAssertEqual(parts.minute, 0)
+    func testNewInstallRequiresPurchase() {
+        XCTAssertFalse(EntitlementPolicy.isUnlocked(grandfathered: false, premium: false))
     }
 
-    func testLaunchWindowIsFreeEvenWithoutStoreData() {
-        XCTAssertTrue(unlocked(now: cutoff.addingTimeInterval(-1)))
-        XCTAssertFalse(unlocked(now: cutoff))
-        XCTAssertFalse(unlocked(now: cutoff.addingTimeInterval(1)))
+    func testExistingEligibilityKeepsAccess() {
+        XCTAssertTrue(EntitlementPolicy.isUnlocked(grandfathered: true, premium: false))
     }
 
-    func testEarlyOriginalDownloadKeepsAccessAfterCutoff() {
-        XCTAssertTrue(unlocked(now: cutoff.addingTimeInterval(100_000), original: cutoff.addingTimeInterval(-1)))
-        XCTAssertFalse(unlocked(now: cutoff.addingTimeInterval(1), original: cutoff))
-        XCTAssertFalse(unlocked(now: cutoff.addingTimeInterval(100), original: cutoff.addingTimeInterval(1)))
-    }
-
-    func testNewUserWhoBoughtPremiumIsUnlocked() {
-        XCTAssertTrue(unlocked(now: cutoff.addingTimeInterval(1), original: cutoff, premium: true))
-        XCTAssertFalse(unlocked(now: cutoff.addingTimeInterval(1), original: cutoff, premium: false))
-    }
-
-    func testOfflineFallbacksWithoutOriginalTransaction() {
-        let later = cutoff.addingTimeInterval(100_000)
-        XCTAssertTrue(unlocked(now: later, grandfathered: true))
-        XCTAssertTrue(unlocked(now: later, premium: true))
-        XCTAssertFalse(unlocked(now: later))
-        XCTAssertTrue(unlocked(now: cutoff.addingTimeInterval(-1)))
-    }
-
-    func testOnlyEarlyDatesQualifyForPermanentFlag() {
-        XCTAssertFalse(EntitlementPolicy.qualifies(nil))
-        XCTAssertFalse(EntitlementPolicy.qualifies(cutoff))
-        XCTAssertTrue(EntitlementPolicy.qualifies(cutoff.addingTimeInterval(-0.001)))
+    func testPurchasedUnlockAllGrantsAccess() {
+        XCTAssertTrue(EntitlementPolicy.isUnlocked(grandfathered: false, premium: true))
+        XCTAssertTrue(EntitlementPolicy.isUnlocked(grandfathered: true, premium: true))
     }
 
     func testKeychainFlagSurvivesNewStoreInstance() {
@@ -60,26 +29,23 @@ final class EntitlementPolicyTests: XCTestCase {
     }
 
     #if DEBUG
-    func testDebugOverridesCoverAllFourScenarios() throws {
-        let scenarios: [(String, String, String, Bool)] = [
-            ("2026-12-14T22:59:59Z", "none", "false", true),
-            ("2026-12-15T00:00:00Z", "2026-12-14T22:59:59Z", "false", true),
-            ("2026-12-15T00:00:00Z", "none", "false", false),
-            ("2026-12-15T00:00:00Z", "2026-12-15T00:00:00Z", "true", true)
-        ]
-        XCTAssertNil(EntitlementTestOverrides(arguments: []))
-        for (now, original, premium, expected) in scenarios {
+    func testLegacyDateArgumentsCannotUnlockNewInstall() throws {
+        for date in ["2026-11-28T12:00:00Z", "2026-12-15T00:00:00Z"] {
             let overrides = try XCTUnwrap(EntitlementTestOverrides(arguments: [
-                "-PufiNow", now, "-PufiOriginalPurchase", original, "-PufiPremium", premium
+                "-PufiNow", date, "-PufiOriginalPurchase", "2026-11-01T00:00:00Z"
             ]))
-            XCTAssertEqual(overrides.isUnlocked, expected)
+            XCTAssertFalse(overrides.isUnlocked)
         }
     }
-    #endif
 
-    private func unlocked(now: Date, original: Date? = nil,
-                          grandfathered: Bool = false, premium: Bool = false) -> Bool {
-        EntitlementPolicy.isUnlocked(now: now, originalPurchaseDate: original,
-                                     grandfathered: grandfathered, premium: premium)
+    func testDebugOverridesIsolateExistingAccessAndPurchases() throws {
+        XCTAssertNil(EntitlementTestOverrides(arguments: []))
+        let existing = try XCTUnwrap(EntitlementTestOverrides(arguments: ["-PufiGrandfathered", "true"]))
+        XCTAssertTrue(existing.isUnlocked)
+        let purchased = try XCTUnwrap(EntitlementTestOverrides(arguments: ["-PufiPremium", "true"]))
+        XCTAssertTrue(purchased.isUnlocked)
+        let fresh = try XCTUnwrap(EntitlementTestOverrides(arguments: ["-PufiPremium", "false"]))
+        XCTAssertFalse(fresh.isUnlocked)
     }
+    #endif
 }
