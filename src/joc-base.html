@@ -79,6 +79,9 @@ body.waiting #sb .bead{pointer-events:none}
 .tf span{aspect-ratio:1;border-radius:50%;background:var(--soft)}
 .tf span.r{background:var(--berry)} .tf span.g{background:var(--leaf)}
 .tf span.need{box-shadow:inset 0 0 0 4px var(--plum);animation:blink 1s infinite}
+.tf span.cnt{background:#FFD23F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(.8rem,2.4vh,1.2rem);color:#24325F;animation:none}
+#sb .bead.sb-glow{filter:drop-shadow(0 0 7px #FFD23F) drop-shadow(0 0 3px #fff) brightness(1.25);stroke:#FFD23F;stroke-width:5}
+.abHelp{min-width:64px}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.tf span.need{animation:none}#sb .bead{transition:none}}
 .mapbox{position:fixed;inset:0;z-index:3;background:var(--sky);box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -487,6 +490,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
     </div>
     <div class="answers" id="abAns" hidden></div>
     <div class="msg" id="abmsg" aria-live="polite"></div>
+    <button class="nextBtn abHelp" id="abHelp" type="button">💡</button>
   </div>
 
   <div class="view" id="flagView" hidden>
@@ -1342,6 +1346,20 @@ function pickTen(bt,v){
     win(T().tenWin(tenA,tenB,v), $('abmsg'), $('cherryBox'));
   }
 }
+
+/* ---------- 💡 ajutor la Soroban și Face 10: arată concret pasul următor ---------- */
+function glowHint(e,cls,ms){ if(!e) return; cls=cls||'rb-hint'; e.classList.remove(cls); void e.getBoundingClientRect(); e.classList.add(cls); clearTimeout(e._ht); e._ht=setTimeout(()=>e.classList.remove(cls),ms||4500); }
+$('abHelp').onclick=()=>{ if(locked) return; if(window.pufiPop) window.pufiPop(sbMode==='ten'?'think':'point',2400);
+  const btnFor=v=>[...$('abAns').children].find(b=>+b.textContent===v);
+  if(sbMode==='ten'){ const need=10-tenA, rest=tenB-need;
+    if(tenStep===1){ const cells=[...$('tf1').children].slice(tenA); cells.forEach((c,i)=>setTimeout(()=>{ c.classList.add('cnt'); c.textContent=i+1; tick(); },i*420)); setTimeout(()=>glowHint(btnFor(need)),cells.length*420+150); say(T().tenQ1(tenA)); }
+    else { glowHint(btnFor(10+rest)); say(abSay); }
+    return; }
+  const t=sbTarget, want=[{h:Math.floor(t/10)%10>=5,e:Math.floor(t/10)%5},{h:t%10>=5,e:t%5}];
+  for(let r=0;r<2;r++){ const rd=sbRods[r], g=want[r];
+    if(rd.h!==g.h){ glowHint($('b'+r+'h'),'sb-glow'); say(T().sbHint); return; }
+    if(rd.e!==g.e){ glowHint($('b'+r+'e'+(rd.e<g.e?g.e-1:g.e)),'sb-glow'); say(T().sbHint); return; } }
+  glowHint($('sbCheck')); say(abSay); };
 
 /* ---------- texte + butoane ---------- */
 function applyLang(){
@@ -2985,7 +3003,7 @@ $('back').onclick=()=>{ if(view==='menu'){ root.hidden=true; try{ speechSynthesi
 $('unlock').onclick=()=>{ unlockAll=!unlockAll; try{ localStorage.setItem('sa_all',unlockAll?'1':'0'); }catch(e){} showMenu(); };
 $('eye').onclick=()=>setEye(!eye);
 $('clear').onclick=()=>{ if(busy||readOnly) return; rods=stateOf(0); clack(nR-1); clearNeed(); draw(); if(freeMode) onChange(); };
-$('hint').onclick=hint;
+$('hint').onclick=()=>{ if(window.pufiPop) window.pufiPop('point',2400); hint(); };
 $('again').onclick=()=>{ if(!tk||busy) return; errs++; $('flash').innerHTML=`<span>${tk.n}</span>`; $('flash').hidden=false; setTimeout(()=>$('flash').hidden=true,1200); };
 $('check').onclick=()=>{ if(!tk||busy||tk.wait) return; const v=val(); if(v===tk.n){ busy=true; success(); return; }
   errs++; try{ beep(false); }catch(e){} shake(); setTask('🤔 '+X().have(v)); sp(X().have(v)); };

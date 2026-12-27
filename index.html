@@ -87,6 +87,9 @@ body.waiting #sb .bead{pointer-events:none}
 .tf span{aspect-ratio:1;border-radius:50%;background:var(--soft)}
 .tf span.r{background:var(--berry)} .tf span.g{background:var(--leaf)}
 .tf span.need{box-shadow:inset 0 0 0 4px var(--plum);animation:blink 1s infinite}
+.tf span.cnt{background:#FFD23F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(.8rem,2.4vh,1.2rem);color:#24325F;animation:none}
+#sb .bead.sb-glow{filter:drop-shadow(0 0 7px #FFD23F) drop-shadow(0 0 3px #fff) brightness(1.25);stroke:#FFD23F;stroke-width:5}
+.abHelp{min-width:64px}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.tf span.need{animation:none}#sb .bead{transition:none}}
 .mapbox{position:fixed;inset:0;z-index:3;background:var(--sky);box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -498,6 +501,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
     </div>
     <div class="answers" id="abAns" hidden></div>
     <div class="msg" id="abmsg" aria-live="polite"></div>
+    <button class="nextBtn abHelp" id="abHelp" type="button">💡</button>
   </div>
 
   <div class="view" id="flagView" hidden>
@@ -1353,6 +1357,20 @@ function pickTen(bt,v){
     win(T().tenWin(tenA,tenB,v), $('abmsg'), $('cherryBox'));
   }
 }
+
+/* ---------- 💡 ajutor la Soroban și Face 10: arată concret pasul următor ---------- */
+function glowHint(e,cls,ms){ if(!e) return; cls=cls||'rb-hint'; e.classList.remove(cls); void e.getBoundingClientRect(); e.classList.add(cls); clearTimeout(e._ht); e._ht=setTimeout(()=>e.classList.remove(cls),ms||4500); }
+$('abHelp').onclick=()=>{ if(locked) return; if(window.pufiPop) window.pufiPop(sbMode==='ten'?'think':'point',2400);
+  const btnFor=v=>[...$('abAns').children].find(b=>+b.textContent===v);
+  if(sbMode==='ten'){ const need=10-tenA, rest=tenB-need;
+    if(tenStep===1){ const cells=[...$('tf1').children].slice(tenA); cells.forEach((c,i)=>setTimeout(()=>{ c.classList.add('cnt'); c.textContent=i+1; tick(); },i*420)); setTimeout(()=>glowHint(btnFor(need)),cells.length*420+150); say(T().tenQ1(tenA)); }
+    else { glowHint(btnFor(10+rest)); say(abSay); }
+    return; }
+  const t=sbTarget, want=[{h:Math.floor(t/10)%10>=5,e:Math.floor(t/10)%5},{h:t%10>=5,e:t%5}];
+  for(let r=0;r<2;r++){ const rd=sbRods[r], g=want[r];
+    if(rd.h!==g.h){ glowHint($('b'+r+'h'),'sb-glow'); say(T().sbHint); return; }
+    if(rd.e!==g.e){ glowHint($('b'+r+'e'+(rd.e<g.e?g.e-1:g.e)),'sb-glow'); say(T().sbHint); return; } }
+  glowHint($('sbCheck')); say(abSay); };
 
 /* ---------- texte + butoane ---------- */
 function applyLang(){
@@ -2996,7 +3014,7 @@ $('back').onclick=()=>{ if(view==='menu'){ root.hidden=true; try{ speechSynthesi
 $('unlock').onclick=()=>{ unlockAll=!unlockAll; try{ localStorage.setItem('sa_all',unlockAll?'1':'0'); }catch(e){} showMenu(); };
 $('eye').onclick=()=>setEye(!eye);
 $('clear').onclick=()=>{ if(busy||readOnly) return; rods=stateOf(0); clack(nR-1); clearNeed(); draw(); if(freeMode) onChange(); };
-$('hint').onclick=hint;
+$('hint').onclick=()=>{ if(window.pufiPop) window.pufiPop('point',2400); hint(); };
 $('again').onclick=()=>{ if(!tk||busy) return; errs++; $('flash').innerHTML=`<span>${tk.n}</span>`; $('flash').hidden=false; setTimeout(()=>$('flash').hidden=true,1200); };
 $('check').onclick=()=>{ if(!tk||busy||tk.wait) return; const v=val(); if(v===tk.n){ busy=true; success(); return; }
   errs++; try{ beep(false); }catch(e){} shake(); setTask('🤔 '+X().have(v)); sp(X().have(v)); };
@@ -9396,6 +9414,8 @@ function award(){ try{ stars++; renderBar(); }catch(e){} pill(); }
 let back=null, curRestart=null, curNext=null, timers=[], gen=0;
 function stopAll(){ timers.forEach(clearTimeout); timers=[]; try{ speechSynthesis.cancel(); }catch(e){} $('ov').hidden=true; gen++; }
 const rate=e=>e===0?3:e<=2?2:1;
+const glowEl=(e,ms)=>{ if(!e) return; e.classList.remove('rb-hint'); void e.getBoundingClientRect(); e.classList.add('rb-hint'); clearTimeout(e._ht); e._ht=setTimeout(()=>e.classList.remove('rb-hint'),ms||4500); };
+const helpPufi=p=>{ if(window.pufiPop) window.pufiPop(p||'point',2400); };
 function frame(task,n){ main.innerHTML=''; const head=el('div','rb-head'); const face=el('div','rb-face','<div style="font-size:clamp(40px,7vh,58px);line-height:1">🦉</div>'); const bub=el('div','rb-bubble'); bub.textContent=task||'';
   const dots=el('div','rb-dots'); for(let i=0;i<(n||0);i++) dots.appendChild(el('span')); head.append(face,bub,dots);
   const stage=el('div','mw-stage'); const ctrl=el('div','rb-ctrl'); ctrl.style.flexDirection='column'; main.append(head,stage,ctrl); bub.onclick=face.onclick=()=>sp(bub.textContent.replace(/^[^\p{L}\d]+/u,''));
@@ -9656,7 +9676,7 @@ function gAdd(li){ const L=ADDL[li]; let ti=0, errs=0, busy=false, task=null; co
       else { const as=[...svg.querySelectorAll('.mw-a')]; as.slice(a-b).forEach(t=>{ t.style.transition='transform .8s, opacity .8s'; t.style.transform='translateY(-120px)'; t.style.opacity='0'; }); await wait(800); let k=0; for(const t of as.slice(0,a-b)){ k++; svg.insertAdjacentHTML('beforeend',`<text x="${+t.getAttribute('x')+14}" y="${+t.getAttribute('y')+18}" font-size="18" font-weight="800" fill="#24325F">${k}</text>`); pop(k); await wait(160); } } }
     chime(); award(); F.dot(ti+1); try{ confetti(10); }catch(e){} const m=X().addA(a,op==='add'?X().plus:X().minus,b,c); F.set('🎉 '+m); await spW(m,1300); if(myGen!==gen) return;
     ti++; busy=false; if(ti>=PER) return levelDone('add',li,errs); show(); }
-  function hint(){ if(busy) return; errs++; const {op,a,b}=task, svg=F.stage.firstChild; const old=svg.querySelector('#mw-nl'); if(old) return; const hi=L.max<=10?10:L.max<=20?20:100;
+  function hint(){ if(busy) return; helpPufi('think'); errs++; const {op,a,b}=task, svg=F.stage.firstChild; const old=svg.querySelector('#mw-nl'); if(old) return; const hi=L.max<=10?10:L.max<=20?20:100;
     if(!L.obj) { svg.querySelectorAll('rect').forEach((r,i)=>{ if(i>0) r.setAttribute('opacity','.25'); }); }
     const sg=op==='add'?1:-1; const list=hi===100?[...Array(Math.floor(b/10)).fill(10*sg),...Array(b%10).fill(sg)]:Array(b).fill(sg); numLine(svg,0,hi,a,list,350); sp(X().frog); }
   show(); }
@@ -9678,7 +9698,11 @@ function gCmp(li){ const L=CMPL[li]; let ti=0, errs=0, busy=false, t=null; const
       const fs=L.m==='sum'?80:L.obj?70:120; s+=`<text x="${L.obj?180:170}" y="${L.obj?110:235}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#24325F">${t.ea}</text><text x="${L.obj?720:730}" y="${L.obj?110:235}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#24325F">${t.eb}</text>`; }
     s+=`<g id="mw-croc">${croc('C',450,L.obj?230:200,.9)}</g></svg>`; F.stage.innerHTML=s; const svg=F.stage.firstChild; F.ctrl.innerHTML='';
     if(L.m==='pile'){ svg.querySelector('.mw-pa').onclick=()=>pick(t.a>t.b?'L':'R','L'); svg.querySelector('.mw-pb').onclick=()=>pick(t.a>t.b?'L':'R','R'); F.set('🐊 '+X().cmpPile); sp(X().cmpPile); }
-    else { const box=el('div','mw-ans'); ['L','E','R'].forEach(k=>{ const b=el('button',null,`<span style="font-size:3rem;line-height:1">${SYM[k]}</span>`); b.style.minWidth='120px'; b.onclick=()=>pick(t.a>t.b?'L':t.a<t.b?'R':'E',k,b); box.appendChild(b); }); F.ctrl.appendChild(box); F.set('🐊 '+X().cmpSym); if(ti===0) sp(X().cmpSym); else sp(`${t.ea} … ${t.eb}`); } }
+    else { const box=el('div','mw-ans'); box.id='mw-cmpbox'; ['L','E','R'].forEach(k=>{ const b=el('button',null,`<span style="font-size:3rem;line-height:1">${SYM[k]}</span>`); b.style.minWidth='120px'; b.onclick=()=>pick(t.a>t.b?'L':t.a<t.b?'R':'E',k,b); box.appendChild(b); }); F.ctrl.appendChild(box); F.set('🐊 '+X().cmpSym); if(ti===0) sp(X().cmpSym); else sp(`${t.ea} … ${t.eb}`); }
+    F.ctrl.appendChild(btn(X().hint,'',()=>{ if(busy) return; helpPufi('point'); errs++; const right=t.a>t.b?'L':t.a<t.b?'R':'E';
+      if(L.m==='pile'){ glowEl(svg.querySelector(right==='L'?'.mw-pa':'.mw-pb')); sp(X().cmpPile); return; }
+      const c=svg.querySelector('#mw-croc'); c.innerHTML=croc(right,450,L.obj?230:200,.9); setTimeout(()=>{ if(!busy&&c.isConnected) c.innerHTML=croc('C',450,L.obj?230:200,.9); },2500);
+      glowEl(document.getElementById('mw-cmpbox').children[['L','E','R'].indexOf(right)]); sp(X().cmpSym); })); }
   async function pick(right,k,b){ if(busy) return; const svg=F.stage.firstChild; svg.querySelector('#mw-croc').innerHTML=croc(k,450,L.obj?230:200,.9);
     if(k!==right){ errs++; boing(); if(b) b.classList.add('no'); sp(X().cmpBad); setTimeout(()=>{ const c=svg.querySelector('#mw-croc'); if(c) c.innerHTML=croc('C',450,L.obj?230:200,.9); },700); return; }
     busy=true; if(b) b.classList.add('ok'); snd(200,.12,'square',.12); setTimeout(()=>snd(160,.15,'square',.12),130);
@@ -9708,7 +9732,7 @@ function gNb(li){ const L=NBL[li]; let ti=0, errs=0, busy=false, n=0, slots=[], 
     b.classList.add('ok'); b.disabled=true; slots[idx]=v; pop(5); draw('');
     if(slots.includes(null)) return; busy=true; chime(); award(); F.dot(ti+1); try{ confetti(10); }catch(e){} const m=X().nbOk(slots.join(', ')); F.set('🎉 '+m); await spW(m,1500); if(myGen!==gen) return;
     ti++; busy=false; if(ti>=PER) return levelDone('nb',li,errs); show(); }
-  function hint(){ if(busy) return; errs++; const svg=F.stage.firstChild; if(svg.querySelector('#mw-nl')) return; const c=L.ask==='B'?n:n; const lo=Math.max(0,c-5), hi=lo+10; svg.setAttribute('viewBox','0 0 900 400'); numLine(svg,lo,hi,c-1,[1,1],380); sp(X().frog); }
+  function hint(){ if(busy) return; helpPufi('think'); errs++; const svg=F.stage.firstChild; if(svg.querySelector('#mw-nl')) return; const c=L.ask==='B'?n:n; const lo=Math.max(0,c-5), hi=lo+10; svg.setAttribute('viewBox','0 0 900 400'); numLine(svg,lo,hi,c-1,[1,1],380); sp(X().frog); }
   show(); }
 
 /* ================= 4. PINGUINII ÎN ORDINE ================= */
@@ -9738,7 +9762,9 @@ function gOrd(li){ const L=ORDL[li]; ordRedraw=()=>{ if(myGen===gen&&!busy&&F.st
     F.set((L.gap?'❓ ':dir==='up'?'⬆️ ':'⬇️ ')+q());
     if(ti===0||(!L.gap&&dir!==lastDir)) sp(q()); lastDir=dir;
     F.ctrl.innerHTML=''; const row=el('div'); row.style.cssText='display:flex;gap:10px;justify-content:center';
-    row.append(btn('🔊','',()=>sp(q()))); if(!L.gap) row.append(btn('↺','',()=>{ if(busy) return; slots=slots.map(()=>null); blip(); draw(); })); F.ctrl.append(row); draw(); }
+    row.append(btn('🔊','',()=>sp(q())),btn(X().hint,'',()=>{ if(busy) return; helpPufi('point'); errs++; const svg=F.stage.firstChild; let v;
+      if(L.gap) v=nums[gapAt]; else { const want=[...nums].sort((a,b)=>dir==='up'?a-b:b-a); const i=slots.findIndex((x,k)=>x!==want[k]); if(i>=0&&slots[i]!=null){ slots=slots.map((x,k)=>k<i?x:null); draw(); } v=want[slots.indexOf(null)]; }
+      glowEl(F.stage.querySelector(`.mw-pg[data-v="${v}"]`)); sp(q()); })); if(!L.gap) row.append(btn('↺','',()=>{ if(busy) return; slots=slots.map(()=>null); blip(); draw(); })); F.ctrl.append(row); draw(); }
   function lay(){ const N=slots.length, st=F.stage, por=st.clientHeight>st.clientWidth*1.15;
     const pool=L.gap?cands.filter(v=>!slots.includes(v)):nums.filter(v=>!slots.includes(v));
     if(!por){ const sw=Math.min(140,820/N), sx=450-N*sw/2, rw=Math.min(150,820/Math.max(1,pool.length)), rx=450-pool.length*rw/2;
@@ -9796,7 +9822,8 @@ function gBox(li){ const L=BOXL[li]; let ti=0, errs=0, busy=false, t=null, x=0; 
     if(L.max>20) row.append(btn('−10','',()=>add(-10)));
     row.append(btn('−🍎','',()=>add(-1)),btn('+🍎','go',()=>add(1)));
     if(L.max>20) row.append(btn('+10','go',()=>add(10)));
-    F.ctrl.append(row,btn(X().hint,'',()=>{ if(busy) return; errs++; const l=side(t.L), r=side(t.R); sp(l>r?X().heavyL:X().heavyR); })); }
+    F.ctrl.append(row,btn(X().hint,'',()=>{ if(busy) return; helpPufi('point'); errs++; const l=side(t.L), r=side(t.R), d=t.ans-x, bs=[...row.children];
+      const big=L.max>20; const pick=d>0?(big&&d>=10?bs[bs.length-1]:bs[big?2:1]):(big&&d<=-10?bs[0]:bs[big?1:0]); glowEl(pick); sp(l>r?X().heavyL:X().heavyR); })); }
   let chk=0; function check(){ clearTimeout(chk); if(x!==t.ans) return; chk=setTimeout(async()=>{ if(x!==t.ans||busy) return; busy=true; chime(); award(); F.dot(ti+1); try{ confetti(12); }catch(e){}
       const eq=t.txt.replace('?',t.ans); const m=X().boxOk(eq); F.set('🎉 '+m); await spW(m.replace('−',X().minus).replace('+',X().plus),1600); if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('box',li,errs); show(); },500); }
   show(); }
