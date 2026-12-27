@@ -50,7 +50,7 @@ S('cg',{ title:'Partita a scacchi', back:'⬅ Indietro', menu:'⬅ Menu', hintsO
   NA:{1:'il pedone',2:'il cavallo',3:'l’alfiere',4:'la torre',5:'la regina',6:'il re'},
   NY:{1:'il tuo pedone',2:'il tuo cavallo',3:'il tuo alfiere',4:'la tua torre',5:'la tua regina',6:'il tuo re'},
   ND:{1:'il pedone',2:'il cavallo',3:'l’alfiere',4:'la torre',5:'la regina',6:'il re'},
-  youMoved:p=>`Hai mosso ${p}.`, botMoved:(n,p)=>`${n} ha mosso ${p}.`, botTook:(n,p)=>`${n} ti ha preso ${p.replace(/^il tuo |^la tua /,'')}.`, youTook:p=>`Bravo! Hai preso ${p}.`,
+  freeWhy:'Il tuo pezzo non era protetto. La freccia rossa mostra da dove è arrivato l’attacco. La prossima volta guarda i cerchi rossi prima di muovere. Puoi anche annullare la mossa.', youMoved:p=>`Hai mosso ${p}.`, botMoved:(n,p)=>`${n} ha mosso ${p}.`, botTook:(n,p)=>`${n} ti ha preso ${p.replace(/^il tuo |^la tua /,'')}.`, youTook:p=>`Bravo! Hai preso ${p}.`,
   castle:'Arrocco! Il re si nasconde dietro la torre.', check:'Scacco!', checkYou:'Scacco! Il tuo re è attaccato. Salvalo!',
   mateWin:'Scacco matto! Hai vinto! Bravo, campione!', mateLose:n=>`Scacco matto. Questa volta ha vinto ${n}. Facciamo un’altra partita?`,
   mateW:'Scacco matto! Ha vinto il bianco!', mateB:'Scacco matto! Ha vinto il nero!',

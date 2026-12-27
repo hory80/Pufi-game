@@ -50,7 +50,7 @@ S('cg',{ title:'Partie d’échecs', back:'⬅ Retour', menu:'⬅ Menu', hintsOn
   NA:{1:'le pion',2:'le cavalier',3:'le fou',4:'la tour',5:'la dame',6:'le roi'},
   NY:{1:'ton pion',2:'ton cavalier',3:'ton fou',4:'ta tour',5:'ta dame',6:'ton roi'},
   ND:{1:'le pion',2:'le cavalier',3:'le fou',4:'la tour',5:'la dame',6:'le roi'},
-  youMoved:p=>`Tu as joué ${p}.`, botMoved:(n,p)=>`${n} a joué ${p}.`, botTook:(n,p)=>`${n} a pris ${p}.`, youTook:p=>`Bravo ! Tu as pris ${p}.`,
+  freeWhy:'Ta pièce n’était pas protégée. La flèche rouge montre d’où venait l’attaque. La prochaine fois, regarde les cercles rouges avant de jouer. Tu peux aussi annuler le coup.', youMoved:p=>`Tu as joué ${p}.`, botMoved:(n,p)=>`${n} a joué ${p}.`, botTook:(n,p)=>`${n} a pris ${p}.`, youTook:p=>`Bravo ! Tu as pris ${p}.`,
   castle:'Roque ! Le roi se cache derrière la tour.', check:'Échec !', checkYou:'Échec ! Ton roi est attaqué. Sauve-le !',
   mateWin:'Échec et mat ! Tu as gagné ! Bravo, champion !', mateLose:n=>`Échec et mat. ${n} a gagné cette fois. On rejoue ?`,
   mateW:'Échec et mat ! Les blancs ont gagné !', mateB:'Échec et mat ! Les noirs ont gagné !',

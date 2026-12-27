@@ -50,7 +50,7 @@ S('cg',{ title:'Partida de ajedrez', back:'⬅ Atrás', menu:'⬅ Menú', hintsO
   NA:{1:'el peón',2:'el caballo',3:'el alfil',4:'la torre',5:'la reina',6:'el rey'},
   NY:{1:'tu peón',2:'tu caballo',3:'tu alfil',4:'tu torre',5:'tu reina',6:'tu rey'},
   ND:{1:'el peón',2:'el caballo',3:'el alfil',4:'la torre',5:'la reina',6:'el rey'},
-  youMoved:p=>`Has movido ${p}.`, botMoved:(n,p)=>`${n} ha movido ${p}.`, botTook:(n,p)=>`${n} te ha comido ${p}.`, youTook:p=>`¡Muy bien! Has comido ${p}.`,
+  freeWhy:'Tu pieza no estaba protegida. La flecha roja muestra de dónde vino el ataque. La próxima vez, mira los círculos rojos antes de mover. También puedes deshacer la jugada.', youMoved:p=>`Has movido ${p}.`, botMoved:(n,p)=>`${n} ha movido ${p}.`, botTook:(n,p)=>`${n} te ha comido ${p}.`, youTook:p=>`¡Muy bien! Has comido ${p}.`,
   castle:'¡Enroque! El rey se esconde detrás de la torre.', check:'¡Jaque!', checkYou:'¡Jaque! Atacan a tu rey. ¡Sálvalo!',
   mateWin:'¡Jaque mate! ¡Has ganado! ¡Bravo, campeón!', mateLose:n=>`Jaque mate. Esta vez ha ganado ${n}. ¿Jugamos otra partida?`,
   mateW:'¡Jaque mate! ¡Ganan las blancas!', mateB:'¡Jaque mate! ¡Ganan las negras!',

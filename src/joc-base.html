@@ -206,7 +206,14 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .ch-btn{font:inherit;font-weight:800;font-size:clamp(.95rem,2.4vw,1.25rem);border:3px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 14px;cursor:pointer;white-space:nowrap}
 .ch-btn[aria-pressed="true"]{background:var(--sun)}
 .ch-pill{background:var(--card);border-radius:999px;padding:2px 14px;font-weight:800;font-size:clamp(1.1rem,2.8vw,1.5rem);white-space:nowrap}
-.ch-menu{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;align-content:center;max-width:960px;width:100%;margin:0 auto;overflow:auto}
+.ch-menu{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(42%,230px),1fr));gap:14px;align-content:start;max-width:960px;width:100%;margin:0 auto;overflow:auto}
+.ch-menu{align-content:safe center}
+@media (max-width:560px){.ch-menu .ch-card{padding:10px 6px}.ch-menu .ch-card .ic{font-size:2.2rem}.ch-belt{padding:8px 12px}.ch-belt .bg{width:44px;height:44px;font-size:28px}}
+.ch-belt{grid-column:1/-1;position:relative;z-index:1;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);border-radius:22px;padding:10px 16px;box-shadow:0 6px 0 rgba(36,50,95,.15);cursor:pointer;font-family:var(--display)}
+.ch-belt .bg{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 0 0 4px #fff;flex:none}
+.ch-belt .tx{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.ch-belt b{font-size:1.1rem}.ch-belt small{opacity:.75;font-weight:700}
+.ch-belt .bar{height:12px;border-radius:999px;background:#E8ECF5;overflow:hidden}.ch-belt .bar i{display:block;height:100%;border-radius:999px}
+.ch-card.ch-daily{background:#FFF3C4}
 .ch-card{font:inherit;background:var(--card);border:none;border-radius:24px;box-shadow:0 8px 0 #B9D9F2;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}
 .ch-card:active{transform:translateY(6px);box-shadow:0 2px 0 #B9D9F2}
 .ch-card .ic{font-size:clamp(2.4rem,min(7vw,8vh),4rem);line-height:1.1}
@@ -1900,7 +1907,7 @@ CH.en={ tab:'♟️ Chess', title:'Chess School', back:'⬅ Back', menu:'⬅ Men
   youStuck:'You cannot move any more. The robot wins this time.', botThinks:'The robot is thinking…', yourTurn:'Your turn!',
   cant:n=>`${n} cannot go there.`, kingBad:'The king would be attacked there!' };
 const C=()=>TR('ch',CH);
-const GAMES=['learn','stars','capture','seen','defend','escape','mini','pawns','mate','rmate'];
+const GAMES=['daily','learn','stars','capture','seen','defend','escape','mini','pawns','mate','rmate'];
 
 /* ---------- motor de șah ---------- */
 const rc=s=>[s>>3,s&7], sq=(r,c)=>r*8+c, on=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
@@ -2026,6 +2033,12 @@ function onMoved(f,t,p,cap,prev,gotStar){
     task.tries=(task.tries||0)+1;
     if(task.tries>=2){ const sol=allLegal(prev,'w').find(([a,b2])=>isMate(doMove(prev,a,b2),'b')); if(sol) task.hintFrom=sol[0]; }
     undo(prev,C().notMate+(task.tries>=2?' '+C().mateHint:''));
+  } else if(mode==='daily'){
+    if(isMate(Bd,'b')){ const first=load('ch_daily')!==String(task.daily); store('ch_daily',String(task.daily)); busy=true; stars+=first?2:0; try{ renderBar(); updStars(); window.__lvDone&&window.__lvDone(1); window.pufiWin&&window.pufiWin(3,C().mate); confetti(30); }catch(e){}
+      speak(C().mate+' '+C2().dailyDone).then(()=>setTimeout(()=>{ busy=false; if(view==='play'&&mode==='daily') showMenu(); },2600)); return; }
+    task.tries=(task.tries||0)+1;
+    if(task.tries>=2){ const sol=allLegal(prev,'w').find(([a,b2])=>isMate(doMove(prev,a,b2),'b')); if(sol) task.hintFrom=sol[0]; }
+    undo(prev,C().notMate+(task.tries>=2?' '+C().mateHint:''));
   } else if(mode==='mini'){
     if(!Bd.some(x=>x&&x.c==='b')) return win(C2().miniWin);
     busy=true; msg(C().botThinks); setTimeout(botMini,700);
@@ -2061,69 +2074,82 @@ function showAgain(){ $('newBtn').textContent=C().again; }
 
 /* ---------- lecții noi (2026-12): piesa contra pionilor, ce e atacat, apără piesa, mat cu regina/turnul ---------- */
 const CH2={
- ro:{games:{mini:['🏰','Piesa contra pionilor'],seen:['👀','Ce e atacat?'],defend:['🤝','Apără piesa'],rmate:['🏁','Mat cu regina și turnul']},
+ ro:{daily:['📅','Problema zilei'],dailyDone:'Ai rezolvat problema de azi! Revino mâine pentru una nouă.',dailySolved:'Rezolvată azi ✓',belt:'Centura ta',beltNew:'Bravo! Ai câștigat centura',beltLeft:n=>'Mai ai {n} pași până la centura următoare.'.replace('{n}',n),games:{mini:['🏰','Piesa contra pionilor'],seen:['👀','Ce e atacat?'],defend:['🤝','Apără piesa'],rmate:['🏁','Mat cu regina și turnul']},
   miniTask:n=>`Prinde toți pionii negri cu ${n}! Nu-i lăsa să ajungă pe ultimul rând.`, miniWin:'Ai prins toți pionii! Bravo!', miniLose:'Un pion a ajuns pe ultimul rând. Mai încercăm?', miniLost:n=>`Un pion ți-a luat ${n}. Ai grijă: pionii iau pe diagonală!`,
   seenTask:'Atinge piesele tale albe care pot fi luate de negru!', seenOk:'Da! Piesa asta este atacată.', seenNo:'Nu, piesa asta este în siguranță.', seenBlack:'Caută printre piesele albe.', seenDone:'Le-ai găsit pe toate!',
   defendTask:n=>`O piesă albă este în pericol: ${n}! Mut-o, apăr-o sau ia piesa care o atacă.`, defendOk:'Bravo! Acum toate piesele tale sunt în siguranță.', defendBad:'O piesă albă poate fi încă luată gratis. Mai încearcă!',
   rmateTask:n=>`Dă șah mat regelui negru cu ${n} și cu regele tău!`, rmateStale:'Pat! Regele negru nu mai poate muta, dar nu este în șah. E remiză. Mai încercăm!', rmateLost:n=>`Regele negru ți-a luat ${n}. Păzește-o cu regele tău!`, rmateLong:'Au fost prea multe mutări. Hai să încercăm din nou!', rmateTip:'Indiciu: piesa care clipește poate da mat acum!'},
- de:{games:{mini:['🏰','Figur gegen Bauern'],seen:['👀','Was ist angegriffen?'],defend:['🤝','Rette die Figur'],rmate:['🏁','Matt mit Dame und Turm']},
+ de:{daily:['📅','Rätsel des Tages'],dailyDone:'Du hast das heutige Rätsel gelöst! Komm morgen für ein neues wieder.',dailySolved:'Heute gelöst ✓',belt:'Dein Gürtel',beltNew:'Super! Du hast einen neuen Gürtel:',beltLeft:n=>'Noch {n} Schritte bis zum nächsten Gürtel.'.replace('{n}',n),games:{mini:['🏰','Figur gegen Bauern'],seen:['👀','Was ist angegriffen?'],defend:['🤝','Rette die Figur'],rmate:['🏁','Matt mit Dame und Turm']},
   miniTask:n=>`Schlag alle schwarzen Bauern mit ${n}! Lass sie nicht bis zur letzten Reihe kommen.`, miniWin:'Du hast alle Bauern geschlagen! Super!', miniLose:'Ein Bauer hat die letzte Reihe erreicht. Nochmal?', miniLost:n=>`Ein Bauer hat ${n} geschlagen. Pass auf: Bauern schlagen schräg!`,
   seenTask:'Tippe auf deine weißen Figuren, die Schwarz schlagen kann!', seenOk:'Ja! Diese Figur ist angegriffen.', seenNo:'Nein, diese Figur ist sicher.', seenBlack:'Such bei den weißen Figuren.', seenDone:'Du hast alle gefunden!',
   defendTask:n=>`Eine weiße Figur ist in Gefahr: ${n}! Zieh sie weg, schütze sie oder schlag den Angreifer.`, defendOk:'Super! Jetzt sind alle deine Figuren sicher.', defendBad:'Eine weiße Figur kann noch umsonst geschlagen werden. Versuch es nochmal!',
   rmateTask:n=>`Setz den schwarzen König matt mit ${n} und deinem König!`, rmateStale:'Patt! Der schwarze König kann nicht ziehen, steht aber nicht im Schach. Unentschieden. Nochmal!', rmateLost:n=>`Der schwarze König hat ${n} geschlagen. Schütze sie mit deinem König!`, rmateLong:'Das waren zu viele Züge. Wir versuchen es nochmal!', rmateTip:'Tipp: Die blinkende Figur kann jetzt matt setzen!'},
- en:{games:{mini:['🏰','Piece vs pawns'],seen:['👀','What is attacked?'],defend:['🤝','Save the piece'],rmate:['🏁','Mate with queen and rook']},
+ en:{daily:['📅','Puzzle of the day'],dailyDone:'You solved today’s puzzle! Come back tomorrow for a new one.',dailySolved:'Solved today ✓',belt:'Your belt',beltNew:'Well done! You earned a new belt:',beltLeft:n=>'{n} more steps to the next belt.'.replace('{n}',n),games:{mini:['🏰','Piece vs pawns'],seen:['👀','What is attacked?'],defend:['🤝','Save the piece'],rmate:['🏁','Mate with queen and rook']},
   miniTask:n=>`Catch all the black pawns with ${n}! Don’t let them reach the last row.`, miniWin:'You caught all the pawns! Well done!', miniLose:'A pawn reached the last row. Shall we try again?', miniLost:n=>`A pawn took ${n}. Careful: pawns capture diagonally!`,
   seenTask:'Tap your white pieces that black can take!', seenOk:'Yes! This piece is attacked.', seenNo:'No, this piece is safe.', seenBlack:'Look at the white pieces.', seenDone:'You found them all!',
   defendTask:n=>`A white piece is in danger: ${n}! Move it, protect it, or take the attacker.`, defendOk:'Great! Now all your pieces are safe.', defendBad:'A white piece can still be taken for free. Try again!',
   rmateTask:n=>`Checkmate the black king with ${n} and your king!`, rmateStale:'Stalemate! The black king cannot move but is not in check. It is a draw. Let’s try again!', rmateLost:n=>`The black king took ${n}. Protect it with your king!`, rmateLong:'That was too many moves. Let’s try again!', rmateTip:'Hint: the blinking piece can give checkmate now!'},
- fr:{games:{mini:['🏰','Pièce contre pions'],seen:['👀','Qu’est-ce qui est attaqué ?'],defend:['🤝','Sauve la pièce'],rmate:['🏁','Mat avec la dame et la tour']},
+ fr:{daily:['📅','Problème du jour'],dailyDone:'Tu as résolu le problème du jour ! Reviens demain pour un nouveau.',dailySolved:'Résolu aujourd’hui ✓',belt:'Ta ceinture',beltNew:'Bravo ! Tu as gagné une nouvelle ceinture :',beltLeft:n=>'Encore {n} étapes jusqu’à la prochaine ceinture.'.replace('{n}',n),games:{mini:['🏰','Pièce contre pions'],seen:['👀','Qu’est-ce qui est attaqué ?'],defend:['🤝','Sauve la pièce'],rmate:['🏁','Mat avec la dame et la tour']},
   miniTask:n=>`Attrape tous les pions noirs avec ${n} ! Ne les laisse pas arriver à la dernière rangée.`, miniWin:'Tu as attrapé tous les pions ! Bravo !', miniLose:'Un pion est arrivé à la dernière rangée. On recommence ?', miniLost:n=>`Un pion a pris ${n}. Attention : les pions prennent en diagonale !`,
   seenTask:'Touche tes pièces blanches que les noirs peuvent prendre !', seenOk:'Oui ! Cette pièce est attaquée.', seenNo:'Non, cette pièce est en sécurité.', seenBlack:'Cherche parmi les pièces blanches.', seenDone:'Tu les as toutes trouvées !',
   defendTask:n=>`Une pièce blanche est en danger : ${n} ! Déplace-la, protège-la ou prends l’attaquant.`, defendOk:'Bravo ! Maintenant toutes tes pièces sont en sécurité.', defendBad:'Une pièce blanche peut encore être prise gratuitement. Réessaie !',
   rmateTask:n=>`Fais échec et mat au roi noir avec ${n} et ton roi !`, rmateStale:'Pat ! Le roi noir ne peut plus bouger, mais il n’est pas en échec. Match nul. On recommence !', rmateLost:n=>`Le roi noir a pris ${n}. Protège-la avec ton roi !`, rmateLong:'Il y a eu trop de coups. On recommence !', rmateTip:'Indice : la pièce qui clignote peut faire mat maintenant !'},
- es:{games:{mini:['🏰','Pieza contra peones'],seen:['👀','¿Qué está atacado?'],defend:['🤝','Salva la pieza'],rmate:['🏁','Mate con dama y torre']},
+ es:{daily:['📅','Problema del día'],dailyDone:'¡Has resuelto el problema de hoy! Vuelve mañana para uno nuevo.',dailySolved:'Resuelto hoy ✓',belt:'Tu cinturón',beltNew:'¡Muy bien! Has ganado un cinturón nuevo:',beltLeft:n=>'Te faltan {n} pasos para el próximo cinturón.'.replace('{n}',n),games:{mini:['🏰','Pieza contra peones'],seen:['👀','¿Qué está atacado?'],defend:['🤝','Salva la pieza'],rmate:['🏁','Mate con dama y torre']},
   miniTask:n=>`¡Atrapa todos los peones negros con ${n}! No dejes que lleguen a la última fila.`, miniWin:'¡Has atrapado todos los peones! ¡Muy bien!', miniLose:'Un peón llegó a la última fila. ¿Lo intentamos otra vez?', miniLost:n=>`Un peón se comió ${n}. Cuidado: ¡los peones comen en diagonal!`,
   seenTask:'¡Toca tus piezas blancas que las negras pueden comer!', seenOk:'¡Sí! Esta pieza está atacada.', seenNo:'No, esta pieza está a salvo.', seenBlack:'Busca entre las piezas blancas.', seenDone:'¡Las has encontrado todas!',
   defendTask:n=>`Una pieza blanca está en peligro: ¡${n}! Muévela, protégela o come a la pieza que la ataca.`, defendOk:'¡Muy bien! Ahora todas tus piezas están a salvo.', defendBad:'Una pieza blanca todavía puede ser comida gratis. ¡Inténtalo otra vez!',
   rmateTask:n=>`¡Da jaque mate al rey negro con ${n} y tu rey!`, rmateStale:'¡Ahogado! El rey negro no puede moverse, pero no está en jaque. Es tablas. ¡Otra vez!', rmateLost:n=>`El rey negro se comió ${n}. ¡Protégela con tu rey!`, rmateLong:'Han sido demasiadas jugadas. ¡Lo intentamos otra vez!', rmateTip:'Pista: ¡la pieza que parpadea puede dar mate ahora!'},
- it:{games:{mini:['🏰','Pezzo contro pedoni'],seen:['👀','Cosa è attaccato?'],defend:['🤝','Salva il pezzo'],rmate:['🏁','Matto con donna e torre']},
+ it:{daily:['📅','Problema del giorno'],dailyDone:'Hai risolto il problema di oggi! Torna domani per uno nuovo.',dailySolved:'Risolto oggi ✓',belt:'La tua cintura',beltNew:'Bravo! Hai conquistato una nuova cintura:',beltLeft:n=>'Ancora {n} passi alla prossima cintura.'.replace('{n}',n),games:{mini:['🏰','Pezzo contro pedoni'],seen:['👀','Cosa è attaccato?'],defend:['🤝','Salva il pezzo'],rmate:['🏁','Matto con donna e torre']},
   miniTask:n=>`Prendi tutti i pedoni neri con ${n}! Non lasciarli arrivare all’ultima riga.`, miniWin:'Hai preso tutti i pedoni! Bravo!', miniLose:'Un pedone è arrivato all’ultima riga. Riproviamo?', miniLost:n=>`Un pedone ha preso ${n}. Attento: i pedoni prendono in diagonale!`,
   seenTask:'Tocca i tuoi pezzi bianchi che il nero può prendere!', seenOk:'Sì! Questo pezzo è attaccato.', seenNo:'No, questo pezzo è al sicuro.', seenBlack:'Cerca tra i pezzi bianchi.', seenDone:'Li hai trovati tutti!',
   defendTask:n=>`Un pezzo bianco è in pericolo: ${n}! Spostalo, proteggilo o prendi chi lo attacca.`, defendOk:'Bravo! Ora tutti i tuoi pezzi sono al sicuro.', defendBad:'Un pezzo bianco può ancora essere preso gratis. Riprova!',
   rmateTask:n=>`Dai scacco matto al re nero con ${n} e il tuo re!`, rmateStale:'Stallo! Il re nero non può muoversi, ma non è sotto scacco. È patta. Riproviamo!', rmateLost:n=>`Il re nero ha preso ${n}. Proteggila con il tuo re!`, rmateLong:'Sono state troppe mosse. Riproviamo!', rmateTip:'Indizio: il pezzo che lampeggia può dare matto adesso!'},
- pt:{games:{mini:['🏰','Peça contra peões'],seen:['👀','O que está atacado?'],defend:['🤝','Salve a peça'],rmate:['🏁','Mate com dama e torre']},
+ pt:{daily:['📅','Problema do dia'],dailyDone:'Você resolveu o problema de hoje! Volte amanhã para um novo.',dailySolved:'Resolvido hoje ✓',belt:'Sua faixa',beltNew:'Muito bem! Você ganhou uma faixa nova:',beltLeft:n=>'Faltam {n} passos para a próxima faixa.'.replace('{n}',n),games:{mini:['🏰','Peça contra peões'],seen:['👀','O que está atacado?'],defend:['🤝','Salve a peça'],rmate:['🏁','Mate com dama e torre']},
   miniTask:n=>`Pegue todos os peões pretos com ${n}! Não deixe que cheguem à última fileira.`, miniWin:'Você pegou todos os peões! Muito bem!', miniLose:'Um peão chegou à última fileira. Vamos tentar de novo?', miniLost:n=>`Um peão pegou ${n}. Cuidado: os peões capturam na diagonal!`,
   seenTask:'Toque nas suas peças brancas que as pretas podem capturar!', seenOk:'Sim! Esta peça está atacada.', seenNo:'Não, esta peça está segura.', seenBlack:'Procure entre as peças brancas.', seenDone:'Você encontrou todas!',
   defendTask:n=>`Uma peça branca está em perigo: ${n}! Mova, proteja ou capture a peça que ataca.`, defendOk:'Muito bem! Agora todas as suas peças estão seguras.', defendBad:'Uma peça branca ainda pode ser capturada de graça. Tente de novo!',
   rmateTask:n=>`Dê xeque-mate no rei preto com ${n} e o seu rei!`, rmateStale:'Afogamento! O rei preto não pode se mover, mas não está em xeque. É empate. Vamos de novo!', rmateLost:n=>`O rei preto capturou ${n}. Proteja com o seu rei!`, rmateLong:'Foram jogadas demais. Vamos tentar de novo!', rmateTip:'Dica: a peça que pisca pode dar mate agora!'},
- nl:{games:{mini:['🏰','Stuk tegen pionnen'],seen:['👀','Wat wordt aangevallen?'],defend:['🤝','Red het stuk'],rmate:['🏁','Mat met dame en toren']},
+ nl:{daily:['📅','Puzzel van de dag'],dailyDone:'Je hebt de puzzel van vandaag opgelost! Kom morgen terug voor een nieuwe.',dailySolved:'Vandaag opgelost ✓',belt:'Jouw band',beltNew:'Goed zo! Je hebt een nieuwe band verdiend:',beltLeft:n=>'Nog {n} stappen tot de volgende band.'.replace('{n}',n),games:{mini:['🏰','Stuk tegen pionnen'],seen:['👀','Wat wordt aangevallen?'],defend:['🤝','Red het stuk'],rmate:['🏁','Mat met dame en toren']},
   miniTask:n=>`Sla alle zwarte pionnen met ${n}! Laat ze de laatste rij niet halen.`, miniWin:'Je hebt alle pionnen geslagen! Goed zo!', miniLose:'Een pion heeft de laatste rij gehaald. Nog een keer?', miniLost:n=>`Een pion heeft ${n} geslagen. Let op: pionnen slaan schuin!`,
   seenTask:'Tik op je witte stukken die zwart kan slaan!', seenOk:'Ja! Dit stuk wordt aangevallen.', seenNo:'Nee, dit stuk is veilig.', seenBlack:'Zoek bij de witte stukken.', seenDone:'Je hebt ze allemaal gevonden!',
   defendTask:n=>`Een wit stuk is in gevaar: ${n}! Zet het weg, bescherm het of sla de aanvaller.`, defendOk:'Goed zo! Nu zijn al je stukken veilig.', defendBad:'Een wit stuk kan nog gratis geslagen worden. Probeer het nog eens!',
   rmateTask:n=>`Zet de zwarte koning mat met ${n} en je koning!`, rmateStale:'Pat! De zwarte koning kan niet zetten, maar staat niet schaak. Remise. Nog een keer!', rmateLost:n=>`De zwarte koning heeft ${n} geslagen. Bescherm haar met je koning!`, rmateLong:'Dat waren te veel zetten. We proberen het opnieuw!', rmateTip:'Tip: het knipperende stuk kan nu mat zetten!'},
- pl:{games:{mini:['🏰','Figura kontra pionki'],seen:['👀','Co jest atakowane?'],defend:['🤝','Uratuj figurę'],rmate:['🏁','Mat hetmanem i wieżą']},
+ pl:{daily:['📅','Zadanie dnia'],dailyDone:'Rozwiązane dzisiejsze zadanie! Wróć jutro po nowe.',dailySolved:'Rozwiązane dziś ✓',belt:'Twój pas',beltNew:'Brawo! Nowy pas:',beltLeft:n=>'Jeszcze {n} kroków do następnego pasa.'.replace('{n}',n),games:{mini:['🏰','Figura kontra pionki'],seen:['👀','Co jest atakowane?'],defend:['🤝','Uratuj figurę'],rmate:['🏁','Mat hetmanem i wieżą']},
   miniTask:n=>`Zbij wszystkie czarne pionki, grając figurą: ${n}! Nie pozwól im dojść do ostatniego rzędu.`, miniWin:'Zbite wszystkie pionki! Brawo!', miniLose:'Pionek doszedł do ostatniego rzędu. Spróbujemy jeszcze raz?', miniLost:n=>`Pionek zbił figurę: ${n}. Uważaj: pionki biją na ukos!`,
   seenTask:'Dotknij swoich białych figur, które czarne mogą zbić!', seenOk:'Tak! Ta figura jest atakowana.', seenNo:'Nie, ta figura jest bezpieczna.', seenBlack:'Szukaj wśród białych figur.', seenDone:'Znalezione wszystkie!',
   defendTask:n=>`Biała figura jest w niebezpieczeństwie: ${n}! Przesuń ją, obroń albo zbij atakującego.`, defendOk:'Brawo! Teraz wszystkie twoje figury są bezpieczne.', defendBad:'Białą figurę wciąż można zbić za darmo. Spróbuj jeszcze raz!',
   rmateTask:n=>`Daj mata czarnemu królowi, grając figurą: ${n} i swoim królem!`, rmateStale:'Pat! Czarny król nie może się ruszyć, ale nie jest szachowany. Remis. Jeszcze raz!', rmateLost:n=>`Czarny król zbił figurę: ${n}. Broń jej swoim królem!`, rmateLong:'Było za dużo ruchów. Spróbujmy jeszcze raz!', rmateTip:'Wskazówka: migająca figura może teraz dać mata!'},
- uk:{games:{mini:['🏰','Фігура проти пішаків'],seen:['👀','Що під ударом?'],defend:['🤝','Врятуй фігуру'],rmate:['🏁','Мат ферзем і турою']},
+ uk:{daily:['📅','Задача дня'],dailyDone:'Сьогоднішню задачу розв’язано! Повертайся завтра по нову.',dailySolved:'Розв’язано сьогодні ✓',belt:'Твій пояс',beltNew:'Молодець! Новий пояс:',beltLeft:n=>'Ще {n} кроків до наступного пояса.'.replace('{n}',n),games:{mini:['🏰','Фігура проти пішаків'],seen:['👀','Що під ударом?'],defend:['🤝','Врятуй фігуру'],rmate:['🏁','Мат ферзем і турою']},
   miniTask:n=>`Побий усіх чорних пішаків фігурою: ${n}! Не дай їм дійти до останнього ряду.`, miniWin:'Усіх пішаків побито! Молодець!', miniLose:'Пішак дійшов до останнього ряду. Спробуємо ще раз?', miniLost:n=>`Пішак побив фігуру: ${n}. Обережно: пішаки б’ють навскіс!`,
   seenTask:'Торкнися своїх білих фігур, які чорні можуть побити!', seenOk:'Так! Ця фігура під ударом.', seenNo:'Ні, ця фігура в безпеці.', seenBlack:'Шукай серед білих фігур.', seenDone:'Ти знайшов усі!',
   defendTask:n=>`Біла фігура в небезпеці: ${n}! Відведи її, захисти або побий нападника.`, defendOk:'Молодець! Тепер усі твої фігури в безпеці.', defendBad:'Білу фігуру ще можна побити задарма. Спробуй ще раз!',
   rmateTask:n=>`Постав мат чорному королю фігурою: ${n} і своїм королем!`, rmateStale:'Пат! Чорний король не може ходити, але він не під шахом. Нічия. Ще раз!', rmateLost:n=>`Чорний король побив фігуру: ${n}. Захищай її своїм королем!`, rmateLong:'Було забагато ходів. Спробуймо ще раз!', rmateTip:'Підказка: фігура, що блимає, може поставити мат!'},
- ru:{games:{mini:['🏰','Фигура против пешек'],seen:['👀','Что под ударом?'],defend:['🤝','Спаси фигуру'],rmate:['🏁','Мат ферзём и ладьёй']},
+ ru:{daily:['📅','Задача дня'],dailyDone:'Сегодняшняя задача решена! Возвращайся завтра за новой.',dailySolved:'Решено сегодня ✓',belt:'Твой пояс',beltNew:'Молодец! Новый пояс:',beltLeft:n=>'Ещё {n} шагов до следующего пояса.'.replace('{n}',n),games:{mini:['🏰','Фигура против пешек'],seen:['👀','Что под ударом?'],defend:['🤝','Спаси фигуру'],rmate:['🏁','Мат ферзём и ладьёй']},
   miniTask:n=>`Возьми всех чёрных пешек фигурой: ${n}! Не дай им дойти до последнего ряда.`, miniWin:'Все пешки взяты! Молодец!', miniLose:'Пешка дошла до последнего ряда. Попробуем ещё раз?', miniLost:n=>`Пешка взяла фигуру: ${n}. Осторожно: пешки бьют наискосок!`,
   seenTask:'Коснись своих белых фигур, которые чёрные могут взять!', seenOk:'Да! Эта фигура под ударом.', seenNo:'Нет, эта фигура в безопасности.', seenBlack:'Ищи среди белых фигур.', seenDone:'Ты нашёл все!',
   defendTask:n=>`Белая фигура в опасности: ${n}! Уведи её, защити или возьми нападающего.`, defendOk:'Молодец! Теперь все твои фигуры в безопасности.', defendBad:'Белую фигуру ещё можно взять даром. Попробуй ещё раз!',
   rmateTask:n=>`Поставь мат чёрному королю фигурой: ${n} и своим королём!`, rmateStale:'Пат! Чёрный король не может ходить, но он не под шахом. Ничья. Ещё раз!', rmateLost:n=>`Чёрный король взял фигуру: ${n}. Защищай её своим королём!`, rmateLong:'Было слишком много ходов. Попробуем ещё раз!', rmateTip:'Подсказка: мигающая фигура может поставить мат!'},
- hu:{games:{mini:['🏰','Figura a gyalogok ellen'],seen:['👀','Mi van támadás alatt?'],defend:['🤝','Mentsd meg a figurát'],rmate:['🏁','Matt vezérrel és bástyával']},
+ hu:{daily:['📅','A nap feladványa'],dailyDone:'Megoldottad a mai feladványt! Gyere vissza holnap egy újért.',dailySolved:'Ma megoldva ✓',belt:'Az öved',beltNew:'Ügyes! Új övet szereztél:',beltLeft:n=>'Még {n} lépés a következő övig.'.replace('{n}',n),games:{mini:['🏰','Figura a gyalogok ellen'],seen:['👀','Mi van támadás alatt?'],defend:['🤝','Mentsd meg a figurát'],rmate:['🏁','Matt vezérrel és bástyával']},
   miniTask:n=>`Üsd le az összes fekete gyalogot ezzel: ${n}! Ne engedd őket az utolsó sorig.`, miniWin:'Leütötted az összes gyalogot! Ügyes!', miniLose:'Egy gyalog elérte az utolsó sort. Próbáljuk újra?', miniLost:n=>`Egy gyalog leütötte ezt: ${n}. Vigyázz: a gyalogok átlósan ütnek!`,
   seenTask:'Érintsd meg azokat a fehér figuráidat, amelyeket a sötét leüthet!', seenOk:'Igen! Ezt a figurát támadják.', seenNo:'Nem, ez a figura biztonságban van.', seenBlack:'A fehér figurák között keresd.', seenDone:'Mindet megtaláltad!',
   defendTask:n=>`Egy fehér figura veszélyben van: ${n}! Lépj el vele, védd meg, vagy üsd le a támadót.`, defendOk:'Ügyes! Most minden figurád biztonságban van.', defendBad:'Egy fehér figurát még ingyen le lehet ütni. Próbáld újra!',
   rmateTask:n=>`Adj mattot a fekete királynak ezzel: ${n}, és a királyoddal!`, rmateStale:'Patt! A fekete király nem tud lépni, de nincs sakkban. Döntetlen. Újra!', rmateLost:n=>`A fekete király leütötte ezt: ${n}. Védd a királyoddal!`, rmateLong:'Túl sok lépés volt. Próbáljuk újra!', rmateTip:'Tipp: a villogó figura most mattot adhat!'},
 };
 const C2=()=>CH2[lang]||CH2.en;
-const GN=g=>(C().games||{})[g]||C2().games[g]||['♟️',g];
+const dayNo=()=>{ const d=new Date(); return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); };
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+/* centura de șah: puncte din nivelurile lecțiilor + partidele câștigate cu robotul */
+const BELTS=[['P',0,'#F4F1E8'],['N',8,'#FFD43B'],['B',20,'#FF9F45'],['R',36,'#3BC48A'],['Q',56,'#3A9BFF'],['K',80,'#7C3AED']];
+function beltPts(){ let n=0; GAMES.forEach(g=>{ n+=Math.max(0,L(g)-1); }); try{ const w=(JSON.parse(load('cg_data')||'{}').wins)||{}; n+=(w.easy||0)*2+(w.mid||0)*3+(w.hard||0)*5; }catch(e){} return n; }
+function beltOf(n){ let i=0; BELTS.forEach((b,k)=>{ if(n>=b[1]) i=k; }); return i; }
+function beltCard(m){ const n=beltPts(), i=beltOf(n), b=BELTS[i], nx=BELTS[i+1], nm=C().short[b[0]];
+  const el=document.createElement('div'); el.className='ch-belt'; el.id='ch-belt';
+  const pr=nx?Math.round((n-b[1])/(nx[1]-b[1])*100):100;
+  el.innerHTML=`<span class="bg" style="background:${b[2]}">${GL[b[0]]}</span><span class="tx"><b>${C2().belt}: ${nm}</b><span class="bar"><i style="width:${pr}%;background:${nx?nx[2]:b[2]}"></i></span><small>${nx?C2().beltLeft(nx[1]-n)+' '+GL[nx[0]]:'👑'}</small></span>`;
+  el.onclick=()=>speak(`${C2().belt}: ${nm}. `+(nx?C2().beltLeft(nx[1]-n):''));
+  m.appendChild(el);
+  const was=+(load('ch_belt')||0); if(i>was){ store('ch_belt',String(i)); setTimeout(()=>{ try{ window.pufiWin&&window.pufiWin(3,C2().beltNew+' '+nm+'!'); }catch(e){} speak(C2().beltNew+' '+nm+'!'); },400); } else if(i<was) store('ch_belt',String(i)); }
+const GN=g=>g==='daily'?C2().daily:((C().games||{})[g]||C2().games[g]||['♟️',g]);
 const VAL={P:1,N:3,B:3,R:5,Q:9,K:100};
 function attackersOf(b,s,by){ const o=[]; for(let i=0;i<64;i++){ const p=b[i]; if(p&&p.c===by&&p.t!=='X'&&pseudo(b,i,true).includes(s)) o.push(i); } return o; }
 /* o piesă albă e „atârnată” dacă negrul o poate lua gratis sau cu o piesă mai ieftină */
@@ -2228,6 +2254,7 @@ function newTask(){
   else if(mode==='capture'){ const g=genCapture(lvl); Bd=g.b; task.target=g.target; task.tt=g.tt; setTask(C().captureTask(C().blackAcc[g.tt])); }
   else if(mode==='escape'){ const g=genEscape(lvl); Bd=g.b; setTask(C().escapeTask); }
   else if(mode==='mate'){ Bd=parse(MATES[(lvl-1)%MATES.length]); setTask(C().mateTask); }
+  else if(mode==='daily'){ const d=dayNo(); Bd=parse(MATES[(d*7+3)%MATES.length]); task.daily=d; setTask(C().mateTask); }
   else if(mode==='pawns'){ Bd=pawnsStart(); setTask(C().pawnsTask); msg(C().yourTurn); }
   else if(mode==='mini'){ const g=genMini(lvl); Bd=g.b; task.piece=g.t; setTask(C2().miniTask(C().dat[g.t])); msg(C().yourTurn); }
   else if(mode==='seen'){ const g=genSeen(lvl); Bd=g.b; task.target=g.target; task.found=new Set(); task.errs=0; setTask(C2().seenTask); }
@@ -2254,8 +2281,9 @@ function showMenu(){
   if(window.openChessGame){ const b=document.createElement('button'); b.className='ch-card'; b.id='ch-g-game'; b.style.background='#FFE9A8'; b.style.boxShadow='0 8px 0 #E8C66A';
     b.innerHTML=`<span class="ic">🤖♟️</span><span class="nm">${(({ro:'Joacă o partidă',de:'Partie spielen',en:'Play a game'})[lang]||((L10N.misc||{})[lang]||{}).playGame||'Play a game')}</span><span class="lv">${(({ro:'cu robotul sau cu un prieten',de:'gegen Roboter oder Freund',en:'vs robot or a friend'})[lang]||((L10N.misc||{})[lang]||{}).vsRobot||'vs robot or a friend')}</span>`;
     b.onclick=()=>{ root.hidden=true; try{ speechSynthesis.cancel(); }catch(e){} window.openChessGame(); }; m.appendChild(b); }
-  GAMES.forEach(g=>{ const b=document.createElement('button'); b.className='ch-card'; b.id='ch-g-'+g; b.dataset.lk='ch:'+g;
-    b.innerHTML=`<span class="ic">${GN(g)[0]}</span><span class="nm">${GN(g)[1]}</span><span class="lv">${C().lvl(L(g))}</span>`;
+  beltCard(m);
+  GAMES.forEach(g=>{ const b=document.createElement('button'); b.className='ch-card'+(g==='daily'?' ch-daily':''); b.id='ch-g-'+g; b.dataset.lk='ch:'+g;
+    b.innerHTML=`<span class="ic">${GN(g)[0]}</span><span class="nm">${GN(g)[1]}</span><span class="lv">${g==='daily'?(load('ch_daily')===String(dayNo())?C2().dailySolved:'⭐⭐'):C().lvl(L(g))}</span>`;
     b.onclick=()=>openGame(g); m.appendChild(b); });
 }
 function openGame(g){ mode=g; view='play'; $('menu').hidden=true; $('play').hidden=false; updTop(); requestAnimationFrame(()=>{ sizeBoard(); newTask(); }); }

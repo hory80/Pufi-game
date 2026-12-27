@@ -23,7 +23,7 @@
 .cg-cap .adv{font-family:var(--display);font-size:.7em;font-weight:800;margin-left:6px;opacity:.8}
 .cg-cap .who{font-family:var(--display);font-size:.75em;font-weight:800;margin-right:8px}
 .cg-wrap{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;position:relative}
-#cg-board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:6px solid #6B4A2E;border-radius:10px;box-shadow:0 8px 0 rgba(36,50,95,.2);overflow:hidden;--pc:40px}
+#cg-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:6px solid #6B4A2E;border-radius:10px;box-shadow:0 8px 0 rgba(36,50,95,.2);overflow:hidden;--pc:40px}
 .ch-sq.cg-danger::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 calc(var(--pc)*.07) rgba(255,93,122,.85);animation:cgPulse 1.2s ease-in-out infinite;pointer-events:none}
 .ch-sq.cg-check{background:radial-gradient(circle,rgba(255,60,90,.85) 0%,rgba(255,60,90,.35) 55%,transparent 75%)!important}
 .ch-sq.cg-tip{box-shadow:inset 0 0 0 calc(var(--pc)*.1) #7C5CFF;animation:chBlink 1s infinite}
@@ -36,6 +36,7 @@
 .cg-promo button{font-family:"Apple Symbols","Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif;font-size:clamp(2.6rem,9vw,4rem);line-height:1;width:1.5em;height:1.5em;border-radius:18px;border:3px solid var(--ink);background:#FFF1D0;cursor:pointer;color:#fff;-webkit-text-stroke:2px #24325F;paint-order:stroke fill}
 .cg-promo button.b{color:#24325F;-webkit-text-stroke:0}
 @media (prefers-reduced-motion:reduce){.ch-sq.cg-danger::after,.ch-sq.cg-tip{animation:none}}
+.cg-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 </style>
 <div id="cg-root" hidden>
   <div class="ch-top">
@@ -74,7 +75,7 @@ const TX={
   NA:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   NY:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   ND:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
-  youMoved:p=>`Ai mutat ${p}.`, botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
+  youMoved:p=>`Ai mutat ${p}.`, freeWhy:'Piesa ta nu era apărată. Săgeata roșie arată de unde a venit atacul. Data viitoare uită-te la cercurile roșii înainte să muți. Poți da și mutarea înapoi.', botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
   castle:'Rocadă! Regele s-a ascuns după turn.',
   check:'Șah!', checkYou:'Șah! Regele tău este atacat. Salvează-l!',
   mateWin:'Șah mat! Ai câștigat! Bravo, campionule!', mateLose:n=>`Șah mat. ${n} a câștigat de data asta. Mai jucăm o partidă?`,
@@ -96,7 +97,7 @@ const TX={
   NA:{1:'den Bauern',2:'den Springer',3:'den Läufer',4:'den Turm',5:'die Dame',6:'den König'},
   NY:{1:'deinen Bauern',2:'deinen Springer',3:'deinen Läufer',4:'deinen Turm',5:'deine Dame',6:'deinen König'},
   ND:{1:'dem Bauern',2:'dem Springer',3:'dem Läufer',4:'dem Turm',5:'der Dame',6:'dem König'},
-  youMoved:p=>`Du ziehst ${p}.`, botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
+  youMoved:p=>`Du ziehst ${p}.`, freeWhy:'Deine Figur war nicht geschützt. Der rote Pfeil zeigt, woher der Angriff kam. Schau beim nächsten Mal auf die roten Kreise, bevor du ziehst. Du kannst den Zug auch zurücknehmen.', botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
   castle:'Rochade! Der König versteckt sich hinter dem Turm.',
   check:'Schach!', checkYou:'Schach! Dein König wird angegriffen. Rette ihn!',
   mateWin:'Schachmatt! Du hast gewonnen! Super, Champion!', mateLose:n=>`Schachmatt. ${n} hat diesmal gewonnen. Noch eine Partie?`,
@@ -118,7 +119,7 @@ const TX={
   NA:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
   NY:{1:'your pawn',2:'your knight',3:'your bishop',4:'your rook',5:'your queen',6:'your king'},
   ND:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
-  youMoved:p=>`You moved ${p}.`, botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
+  youMoved:p=>`You moved ${p}.`, freeWhy:'Your piece was not protected. The red arrow shows where the attack came from. Next time, look at the red circles before you move. You can also undo the move.', botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
   castle:'Castling! The king hides behind the rook.',
   check:'Check!', checkYou:'Check! Your king is attacked. Save him!',
   mateWin:'Checkmate! You won! Well done, champion!', mateLose:n=>`Checkmate. ${n} won this time. Another game?`,
@@ -210,6 +211,9 @@ function rootScores(st,d){ nodes=0; const ms=legal(st);
   return ms.map(m=>({m,v:-neg(make(st,m),d-1,-MATE*2,MATE*2,1)})); }
 function pick(st,lvl){
   const ms=legal(st); if(!ms.length) return null;
+  if(lvl==='easy'&&(D.lossEasy||0)>=2){ /* după două înfrângeri la rând, Robo-Pui devine și mai blând: nu ia piese și nu dă mat dacă are altă mutare */
+    const soft=ms.filter(m=>!(m.fl&1)&&(()=>{ const n=make(st,m); return !(inCheck(n)&&!legal(n).length); })());
+    const pool=soft.length?soft:ms; return pool[Math.floor(Math.random()*pool.length)]; }
   if(lvl==='easy'){ /* jucător începător: mai ales întâmplător, uneori ia piese gratuite */
     const free=ms.filter(m=>(m.fl&1)&&!attacked(make(st,m).b,m.t,-st.side));
     if(free.length&&Math.random()<.45) return free[Math.floor(Math.random()*free.length)];
@@ -226,7 +230,7 @@ function insufficient(b){ const o=b.filter(p=>p&&Math.abs(p)!==6); if(!o.length)
   if(o.length===1&&(Math.abs(o[0])===2||Math.abs(o[0])===3)) return true; return false; }
 
 /* ================= stare UI ================= */
-let G=null, H=[], K=[], opp='easy', me=1, colPick=1, sel=-1, lm=[], last=null, over=false, busy=false, tip=null, hints=true, gen_=0, view='setup', D={wins:{},save:null};
+let G=null, H=[], K=[], opp='easy', me=1, colPick=1, sel=-1, lm=[], last=null, over=false, busy=false, tip=null, hints=true, gen_=0, view='setup', D={wins:{},save:null}, anim=null, warn=null;
 try{ D=Object.assign(D,JSON.parse(localStorage.getItem('cg_data')||'{}')); hints=localStorage.getItem('cg_hints')!=='0'; colPick=+(localStorage.getItem('cg_col')||1); }catch(e){}
 const save=()=>{ try{ localStorage.setItem('cg_data',JSON.stringify(D)); }catch(e){} };
 const human=()=>opp==='two'||G.side===me;
@@ -256,6 +260,17 @@ function render(){
     if(vc===0){ const m=document.createElement('span'); m.className='ch-co r'; m.textContent=8-r; d.appendChild(m); }
     if(vr===7){ const m=document.createElement('span'); m.className='ch-co f'; m.textContent='abcdefgh'[c]; d.appendChild(m); }
     d.onclick=()=>tap(s); bd.appendChild(d); }
+  /* săgeți: sfatul (verde) și atacul care a luat o piesă gratis (roșu) */
+  const arrows=[]; if(tip) arrows.push([tip.f,tip.t,'#2FA86B']); if(warn) arrows.push([warn.f,warn.t,'#E5484D']);
+  if(arrows.length){ const NSV='http://www.w3.org/2000/svg', sv=document.createElementNS(NSV,'svg'); sv.setAttribute('viewBox','0 0 8 8'); sv.setAttribute('class','cg-arrows');
+    const cen=q=>{ const v=F?63-q:q; return [(v&7)+.5,(v>>3)+.5]; };
+    sv.innerHTML=arrows.map(([a,b2,c],i)=>{ const [x1,y1]=cen(a),[x2,y2]=cen(b2), L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, ex=x2-ux*.32, ey=y2-uy*.32;
+      return `<defs><marker id="cgah${i}" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0 L4 2 L0 4 Z" fill="${c}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${c}" stroke-width=".17" stroke-linecap="round" opacity=".85" marker-end="url(#cgah${i})"/>`; }).join('');
+    bd.appendChild(sv); }
+  /* piesa mutată alunecă de pe pătratul vechi pe cel nou */
+  if(anim){ const [af,at]=anim; anim=null; const el=$('sq'+at), pc=el&&el.querySelector('.ch-pc'); if(pc&&pc.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const vf=F?63-af:af, vt=F?63-at:at, sz=bd.clientWidth/8, dx=((vf&7)-(vt&7))*sz, dy=((vf>>3)-(vt>>3))*sz;
+      pc.classList.remove('pop'); el.style.zIndex=5; pc.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>{ el.style.zIndex=''; }; } }
   renderCaps();
 }
 function renderCaps(){
@@ -287,7 +302,7 @@ function askPromo(mv){
 }
 function play(m,byHuman){
   const prev=G, mover=prev.side, pt=Math.abs(prev.b[m.f]);
-  H.push(prev); K.push(key(prev)); G=make(prev,m); last=[m.f,m.t]; sel=-1; tip=null;
+  H.push(prev); K.push(key(prev)); G=make(prev,m); last=[m.f,m.t]; sel=-1; tip=null; anim=[m.f,m.t]; warn=null;
   const capT=G.cap?Math.abs(G.cap):0;
   try{ tick(); }catch(e){}
   lm=legal(G); render(); persist();
@@ -303,6 +318,8 @@ function play(m,byHuman){
     status(X().thinks(botName())); busy=true; const g=gen_; spWait(say_).then(()=>setTimeout(()=>botTurn(g),250));
   } else {
     if(capT) say_=X().botTook(botName(),X().NY[capT]); else if(m.fl&4) say_=X().castle; else say_=X().botMoved(botName(),X().NA[pt]);
+    /* piesa copilului era „gratis” (neapărată sau luată de o piesă mai ieftină): săgeata roșie arată atacul și vocea explică */
+    if(capT&&hints&&capT<6&&(!attacked(prev.b,m.t,-mover)||pt<capT)){ warn={f:m.f,t:m.t}; say_+=' '+X().freeWhy; render(); }
     if(chk) say_+=' '+X().checkYou;
     const dz=danger(); if(dz.size&&!chk&&hints) say_+=' '+X().danger;
     status(chk?X().checkYou:X().yourTurn); busy=true; const g=gen_; spWait(say_).then(()=>{ if(g===gen_&&!over) busy=false; });
@@ -320,6 +337,7 @@ function checkEnd(){
   else { const k=key(G); if(K.filter(x=>x===k).length>=2){ txt=X().rep; res='draw'; } }
   if(!txt) return false;
   over=true; busy=false; status(txt,true); render(); try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} 
+  if(opp==='easy'){ if(res==='lose') D.lossEasy=(D.lossEasy||0)+1; else if(res==='win') D.lossEasy=0; save(); }
   if(res==='win'){ const n={easy:1,mid:2,hard:3}[opp]; D.wins[opp]=(D.wins[opp]||0)+1; stars+=n; try{ renderBar(); window.pufiWin&&window.pufiWin(n,txt); confetti(40); beep(true); }catch(e){} }
   else if(res==='w'||res==='draw'){ stars+=1; try{ renderBar(); confetti(14); }catch(e){} }
   else { try{ beep(false); }catch(e){} }
