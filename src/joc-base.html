@@ -2936,7 +2936,7 @@ function success(){
 function levelDone(){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} 
   const s=errs===0?3:errs<=2?2:1; best[li]=Math.max(best[li]||0,s); saveBest();
   $('ovStars').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovTxt').textContent=X().done(s);
-  $('ovNext').hidden=li>=LV.length-1; $('ov').hidden=false; try{ confetti(40); }catch(e){}
+  $('ovNext').hidden=li>=LV.length-1; $('ov').hidden=false; try{ window.pufiWin&&window.pufiWin(s,X().done(s),$('ovStars')); }catch(e){} try{ confetti(40); }catch(e){}
   sp(X().done(s));
 }
 function setEye(v){ eye=v; $('eye').textContent=eye?X().eyeOn:X().eyeOff; draw(); }

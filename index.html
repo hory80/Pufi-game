@@ -2947,7 +2947,7 @@ function success(){
 function levelDone(){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} 
   const s=errs===0?3:errs<=2?2:1; best[li]=Math.max(best[li]||0,s); saveBest();
   $('ovStars').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovTxt').textContent=X().done(s);
-  $('ovNext').hidden=li>=LV.length-1; $('ov').hidden=false; try{ confetti(40); }catch(e){}
+  $('ovNext').hidden=li>=LV.length-1; $('ov').hidden=false; try{ window.pufiWin&&window.pufiWin(s,X().done(s),$('ovStars')); }catch(e){} try{ confetti(40); }catch(e){}
   sp(X().done(s));
 }
 function setEye(v){ eye=v; $('eye').textContent=eye?X().eyeOn:X().eyeOff; draw(); }
@@ -8662,7 +8662,7 @@ window.__gmTX=TX;
 const XN=()=>X().gx||{};
 let nextFn=null;
 function finish(key,s,next){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} data.prog[key]=Math.max(data.prog[key]||0,s); save(); nextFn=next||null; $('ovS').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovT').textContent=X().done(s);
-  $('ovNext').textContent=next?(XN().nextLv||X().next):X().toMenu; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toMenu; $('ovBack').hidden=!next; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){} sp(X().done(s)); }
+  $('ovNext').textContent=next?(XN().nextLv||X().next):X().toMenu; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toMenu; $('ovBack').hidden=!next; $('ov').hidden=false; try{ window.pufiWin&&window.pufiWin(s,X().done(s),$('ovS')); }catch(e){} try{ confetti(36); beep(true); }catch(e){} sp(X().done(s)); }
 $('ovNext').onclick=()=>{ $('ov').hidden=true; if(nextFn) nextFn(); else (lastGrid||menu)(); };
 $('ovAgain').onclick=()=>{ $('ov').hidden=true; curRestart&&curRestart(); };
 $('ovBack').onclick=()=>{ $('ov').hidden=true; (lastGrid||menu)(); };
@@ -9448,7 +9448,7 @@ function frame(task,n){ main.innerHTML=''; const head=el('div','rb-head'); const
   const stage=el('div','mw-stage'); const ctrl=el('div','rb-ctrl'); ctrl.style.flexDirection='column'; main.append(head,stage,ctrl); bub.onclick=face.onclick=()=>sp(bub.textContent.replace(/^[^\p{L}\d]+/u,''));
   return {bub,stage,ctrl,set:t=>bub.textContent=t,dot:k=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<k))}; }
 function finish(key,s,onNext){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} data.prog[key]=Math.max(data.prog[key]||0,s); save(); $('ovS').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovT').textContent=X().done(s);
-  $('ovNext').textContent=X().next; $('ovNext').hidden=!onNext; curNext=onNext; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toMenu; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){} sp(X().done(s)); }
+  $('ovNext').textContent=X().next; $('ovNext').hidden=!onNext; curNext=onNext; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toMenu; $('ov').hidden=false; try{ window.pufiWin&&window.pufiWin(s,X().done(s),$('ovS')); }catch(e){} try{ confetti(36); beep(true); }catch(e){} sp(X().done(s)); }
 $('ovNext').onclick=()=>{ $('ov').hidden=true; curNext&&curNext(); };
 $('ovAgain').onclick=()=>{ $('ov').hidden=true; curRestart&&curRestart(); };
 $('ovBack').onclick=()=>{ $('ov').hidden=true; back&&back(); };
@@ -10612,7 +10612,7 @@ function frame(task,n,face){ main.innerHTML=''; const head=el('div','rb-head'); 
   const stage=el('div','tm-stage'); const ctrl=el('div','rb-ctrl'); ctrl.style.flexDirection='column'; main.append(head,stage,ctrl); bub.onclick=fc.onclick=()=>sp(bub.textContent.replace(/^[^\p{L}\d]+/u,''));
   return {bub,stage,ctrl,set:t=>bub.textContent=t,say:t=>{ bub.textContent=t; return sp(t); },dot:k=>[...dots.children].forEach((d,i)=>d.classList.toggle('on',i<k))}; }
 function finish(key,s,onNext){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} data.prog[key]=Math.max(data.prog[key]||0,s); save(); $('ovS').textContent='★'.repeat(s)+'☆'.repeat(3-s); $('ovT').textContent=X().done(s);
-  $('ovNext').textContent=X().next; $('ovNext').hidden=!onNext; curNext=onNext; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toMenu; $('ov').hidden=false; try{ confetti(36); beep(true); }catch(e){} sp(X().done(s)); }
+  $('ovNext').textContent=X().next; $('ovNext').hidden=!onNext; curNext=onNext; $('ovAgain').textContent=X().again; $('ovBack').textContent=X().toMenu; $('ov').hidden=false; try{ window.pufiWin&&window.pufiWin(s,X().done(s),$('ovS')); }catch(e){} try{ confetti(36); beep(true); }catch(e){} sp(X().done(s)); }
 $('ovNext').onclick=()=>{ $('ov').hidden=true; curNext&&curNext(); };
 $('ovAgain').onclick=()=>{ $('ov').hidden=true; curRestart&&curRestart(); };
 $('ovBack').onclick=()=>{ $('ov').hidden=true; back&&back(); };
@@ -12918,7 +12918,7 @@ function finish(){ const L=G.L, li=G.li; let s=3; const extra=[]; G.lock=true; G
   const r=el('div','gr-res',`<div class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div>`); const row=el('div','row');
   if(li<LV.length-1){ const n=el('button','rb-b go',X().next); n.onclick=()=>play(li+1); row.append(n); }
   const a=el('button','rb-b',X().again); a.onclick=()=>play(li); const b=el('button','rb-b',X().levels); b.onclick=()=>levels(); row.append(a,b); r.append(row); main.append(r);
-  sp(t); }
+  try{ window.pufiWin&&window.pufiWin(s,X().done[s],r.querySelector('.st')); }catch(e){} sp(t); }
 
 addEventListener('resize',()=>{ if(G&&G.svg&&(innerWidth<innerHeight*.9)!==G.por) scene(); });
 
@@ -13327,7 +13327,7 @@ function lesson(i){ L=i; ti=0; errs=0; enter(); newBoard(NR[i]); sv.on=onBeads; 
   if(scriptedL){ phase='script'; $('phase').textContent=X().you; scripted(); } else nextTask(); }
 function finish(){ try{ window.__lvDone&&window.__lvDone(1); }catch(_e){} token++; busy=true; const s=errs===0?3:errs<=2?2:1; const b=best(); b[L]=Math.max(b[L]||0,s); LS.set('sg_best',b); markDay(); try{ stars+=2; renderBar(); }catch(e){} pill(); try{ confetti(40); }catch(e){}
   const ov=document.createElement('div'); ov.className='sg-ov'; ov.innerHTML=`<div><div class="big">${'★'.repeat(s)}${'☆'.repeat(3-s)}</div><h3>${X().done}</h3><div class="row">${L<8?`<button class="go" data-a="n">${X().next}</button>`:''}<button data-a="a">${X().again}</button><button data-a="m">${X().menu}</button></div></div>`;
-  $('play').appendChild(ov); sp(X().done); const go=f=>()=>{ ov.remove(); f(); };
+  $('play').appendChild(ov); try{ window.pufiWin&&window.pufiWin(s,X().done,ov.querySelector('.big')); }catch(e){} sp(X().done); const go=f=>()=>{ ov.remove(); f(); };
   const n=ov.querySelector('[data-a=n]'); if(n) n.onclick=go(()=>{ if(window.__gate&&window.__gate('sa','g'+(L+1))) return menu(); lesson(L+1); });
   ov.querySelector('[data-a=a]').onclick=go(()=>lesson(L)); ov.querySelector('[data-a=m]').onclick=go(menu); }
 /* butoane */
@@ -15880,6 +15880,77 @@ for(const l in M){ const o=T[l]||R[l]; if(!o||!o.sx) continue; const x=o.sx, m=M
   const NM={caras:['карась','Карась','Карась — золотиста спокійна рибка. Він любить рослини й черв’ячків.'],crap:['короп','Короп','У коропа є вусики, щоб шукати їжу в мулі.'],pastrav:['форель','Форель','Форель живе в холодних гірських струмках. У неї чорні цяточки й рожева смужка.'],biban:['окунь','Окунь','В окуня смужки на спині й червоні плавці. Він полює на рибок.'],somn:['сом','Сом','У сома довгі вуса, і він їсть майже все. Полює вночі.'],stiuca:['щука','Щука','Щука — великий мисливець річок. Вона ховається й нападає блискавично!'],rac:['рак','Рак','У рака є клешні, і він ходить задки. Він прибирає дно.'],testoasa:['черепаха','Черепаха','Водяна черепаха носить свій будиночок на спині.'],plev:['рибка','Рибка','']};
   for(const k in A.SP){ const s=A.SP[k], v=NM[k]; if(!v) continue; if(s.n) s.n[i]=v[0]; if(s.N) s.N[i]=v[1]; if(s.fact) s.fact[i]=v[2]; }
   const FD={alg:'водорості',worm:'черв’ячки',ins:'комахи',plev:'рибки'}; for(const k in A.FOOD) A.FOOD[k].n[i]=FD[k];
+})();
+</script>
+<!-- Ecranul mare de victorie la final de nivel (toate lumile): raze care se rotesc, Pufi bucuros, stelele care cad una câte una cu sunet, confetti.
+     Ține ~3 secunde (sau până atinge copilul ecranul), apoi rămâne cardul mic cu butoanele (Următorul / Din nou / Meniu). -->
+<style>
+#pw{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;animation:pwIn .25s ease-out;-webkit-tap-highlight-color:transparent}
+#pw.out{opacity:0;transition:opacity .45s ease;pointer-events:none}
+#pw .pw-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(255,250,226,.99) 0,rgba(255,238,172,.96) 34%,rgba(255,212,120,.9) 62%,rgba(150,95,190,.82) 100%)}
+#pw .pw-rays{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.7) 0 6deg,rgba(255,255,255,0) 6deg 15deg);animation:pwSpin 16s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,#000 10%,transparent 32%);mask:radial-gradient(circle,#000 0,#000 10%,transparent 32%)}
+#pw .pw-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:min(1.6vh,12px);padding:10px}
+#pw .pw-stars{display:flex;align-items:flex-end;gap:min(2vw,14px);margin-bottom:-2vh;position:relative;z-index:2}
+#pw .pw-st{position:relative;width:min(21vw,15vh,124px);aspect-ratio:1;transform:scale(0) rotate(-40deg);animation:pwStar .55s cubic-bezier(.3,1.7,.5,1) forwards}
+#pw .pw-st:nth-child(2){width:min(27vw,19vh,160px);margin-bottom:3vh}
+#pw .pw-st svg{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 0 rgba(170,100,0,.35)) drop-shadow(0 0 14px rgba(255,210,60,.8))}
+#pw .st.pw-off svg{filter:drop-shadow(0 4px 0 rgba(90,80,140,.25))}
+#pw .pw-sp{position:absolute;left:50%;top:50%;font-size:min(5vw,3.4vh,26px);color:#FFC400;pointer-events:none;opacity:0;animation:pwSp .7s ease-out forwards}
+#pw .pw-pufi{height:min(34vh,300px);width:auto;animation:pwPufi .6s cubic-bezier(.3,1.5,.5,1) both,pwBob .9s ease-in-out .8s infinite alternate;filter:drop-shadow(0 10px 14px rgba(80,40,0,.25));position:relative;z-index:1}
+#pw .pw-txt{font-weight:800;font-size:clamp(1.5rem,min(6.4vw,4.6vh),2.8rem);line-height:1.15;color:#3A2A7A;text-shadow:0 3px 0 #fff,0 0 18px #fff;text-align:center;max-width:92vw;background:rgba(255,255,255,.75);border-radius:22px;padding:6px 20px;opacity:0;animation:pwTxt .5s cubic-bezier(.3,1.5,.5,1) forwards;text-wrap:balance}
+#pw .pw-cf{position:absolute;top:-6vh;width:12px;height:18px;border-radius:3px;opacity:.95;animation:pwFall linear forwards}
+#pw .pw-tap{position:absolute;bottom:max(16px,env(safe-area-inset-bottom,0px));font-size:min(9vw,6vh,46px);opacity:0;animation:pwTxt .4s ease 2s forwards,pwBob .7s ease-in-out 2.4s infinite alternate}
+@keyframes pwIn{from{opacity:0}}
+@keyframes pwSpin{to{transform:rotate(360deg)}}
+@keyframes pwStar{to{transform:none}}
+@keyframes pwSp{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(90deg)}}
+@keyframes pwPufi{from{transform:translateY(60%) scale(.4);opacity:0}}
+@keyframes pwBob{to{transform:translateY(-4%)}}
+@keyframes pwTxt{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes pwFall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
+.pw-cs{display:inline-block;color:#F2A900;text-shadow:0 2px 0 #B97800}
+.pw-cs.pw-off{color:#D8D2EA;text-shadow:none}
+.pw-cs.go{animation:pwCs .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes pwCs{from{transform:scale(0) rotate(-60deg)}}
+@media (prefers-reduced-motion:reduce){#pw .pw-rays,#pw .pw-pufi,#pw .pw-tap{animation:none}#pw .pw-cf{display:none}#pw .pw-st,#pw .pw-txt{animation-duration:.01s}}
+</style>
+<script>
+(()=>{
+  const STAR=(on,id)=>`<svg viewBox="0 0 100 100"><defs><linearGradient id="pwg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on?'#FFF07A':'#F4F1FA'}"/><stop offset=".55" stop-color="${on?'#FFC81E':'#E2DDF0'}"/><stop offset="1" stop-color="${on?'#FF9A00':'#CFC8E4'}"/></linearGradient></defs>
+    <path d="M50 5 L62.5 35.5 L95 38 L70 59.5 L78 92 L50 74.5 L22 92 L30 59.5 L5 38 L37.5 35.5 Z" fill="url(#pwg${id})" stroke="${on?'#E07800':'#B9B0D6'}" stroke-width="5" stroke-linejoin="round"/>
+    ${on?'<ellipse cx="38" cy="36" rx="9" ry="5" fill="#fff" opacity=".75" transform="rotate(-30 38 36)"/><circle cx="41" cy="54" r="4.5" fill="#7A4A00"/><circle cx="59" cy="54" r="4.5" fill="#7A4A00"/><path d="M42 64 Q50 71 58 64" fill="none" stroke="#7A4A00" stroke-width="4" stroke-linecap="round"/>':''}</svg>`;
+  let ac=null;
+  const tone=(f,t,d,type,v)=>{ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+t;
+    o.type=type||'triangle'; o.frequency.value=f; g.gain.setValueAtTime(v||.16,t0); g.gain.exponentialRampToValueAtTime(.001,t0+d); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0+d+.05); }catch(e){} };
+  let gen=0;
+  /* s = stele (1–3), pw-txt = textul de laudă, starEl = elementul cu stelele din cardul mic (opțional) */
+  window.pufiWin=(s,txt,starEl)=>{ s=Math.max(0,Math.min(3,s|0)); const my=++gen; const old=document.getElementById('pw'); if(old) old.remove();
+    if(starEl) window.pufiStars(starEl,s,false);
+    const d=document.createElement('div'); d.id='pw'; const pose=s>=3?'cheer':s===2?'clap':'thumbs'; const img=window.charImg&&window.charImg('pufi/'+pose);
+    const T0=.35, DT=.38;
+    d.innerHTML=`<div class="pw-bg"></div><div class="pw-rays"></div><div class="pw-in"><div class="pw-stars">${[0,1,2].map(i=>`<div class="pw-st${i<s?'':' pw-off'}" style="animation-delay:${T0+i*DT}s">${STAR(i<s,i)}</div>`).join('')}</div>
+      ${img?`<img class="pw-pufi" src="${img}" alt="" draggable="false">`:'<div style="font-size:min(26vh,180px);line-height:1">🦊</div>'}<div class="pw-txt" style="animation-delay:${T0+3*DT}s"></div></div><div class="pw-tap">👆</div>`;
+    d.querySelector('.pw-txt').textContent=txt||'';
+    const COL=['#FF5D7A','#FFC83D','#5BD08A','#5AA8FF','#B58CFF','#FF9F5A'];
+    for(let i=0;i<(s>=3?46:28);i++){ const c=document.createElement('i'); c.className='pw-cf'; c.style.left=(Math.random()*100)+'vw'; c.style.background=COL[i%COL.length];
+      c.style.setProperty('--dx',(Math.random()*30-15)+'vw'); c.style.setProperty('--r',(Math.random()*900-450)+'deg'); c.style.animationDuration=(1.8+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.9)+'s'; if(i%3===0){ c.style.width='10px'; c.style.height='10px'; c.style.borderRadius='50%'; } d.appendChild(c); }
+    document.body.appendChild(d);
+    /* scântei + sunet când aterizează fiecare stea */
+    const sts=d.querySelectorAll('.pw-st');
+    for(let i=0;i<3;i++) setTimeout(()=>{ if(my!==gen||!d.isConnected) return; if(i<s){ const st=sts[i]; for(let k=0;k<7;k++){ const p=document.createElement('span'); p.className='pw-sp'; p.textContent='✦'; const a=k/7*Math.PI*2; p.style.setProperty('--dx',Math.cos(a)*70+'px'); p.style.setProperty('--dy',Math.sin(a)*70+'px'); st.appendChild(p); } } },(T0+i*DT+.25)*1000);
+    for(let i=0;i<3;i++) if(i<s) tone([784,988,1319][i],T0+i*DT+.22,.35,'triangle',.15); else tone(330,T0+i*DT+.22,.18,'sine',.06);
+    if(s>=3) [1047,1319,1568,2093].forEach((f,k)=>tone(f,T0+3*DT+.15+k*.09,.3,'triangle',.11));
+    try{ if(navigator.vibrate) navigator.vibrate(s>=3?[30,60,30]:20); }catch(e){}
+    let closed=false; const close=()=>{ if(closed) return; closed=true; d.classList.add('out'); setTimeout(()=>d.remove(),460); if(starEl) window.pufiStars(starEl,s,true); };
+    const t0=Date.now(); d.addEventListener('pointerdown',()=>{ if(Date.now()-t0>650) close(); });
+    setTimeout(close,s>=3?3600:3200);
+    /* dacă jocul a închis deja cardul de final (alt nivel, meniu), ecranul mare dispare și el */
+    if(starEl){ const gone=()=>!starEl.isConnected||!starEl.getClientRects().length; const mo=new MutationObserver(()=>{ if(closed){ mo.disconnect(); return; } if(gone()){ mo.disconnect(); close(); } }); mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']}); setTimeout(()=>mo.disconnect(),5000); }
+    return close; };
+  /* stelele din cardul mic: aurii pline / goale, cu „pop” când se închide ecranul mare */
+  window.pufiStars=(el,s,anim)=>{ if(!el) return; el.innerHTML=[0,1,2].map(i=>`<span class="pw-cs${i<s?'':' pw-off'}${anim?' go':''}" style="animation-delay:${i*.14}s">★</span>`).join(''); };
+  /* cât timp e ecranul mare, Pufi cel mic nu mai apare peste */
+  const _p=window.pufiPop; if(typeof _p==='function') window.pufiPop=function(){ if(document.getElementById('pw')) return; return _p.apply(this,arguments); };
 })();
 </script>
 <style>.langs{display:none!important}</style>
