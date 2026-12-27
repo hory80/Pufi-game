@@ -3444,7 +3444,7 @@ S('cg',{ title:'Partida de ajedrez', back:'⬅ Atrás', menu:'⬅ Menú', hintsO
   NA:{1:'el peón',2:'el caballo',3:'el alfil',4:'la torre',5:'la reina',6:'el rey'},
   NY:{1:'tu peón',2:'tu caballo',3:'tu alfil',4:'tu torre',5:'tu reina',6:'tu rey'},
   ND:{1:'el peón',2:'el caballo',3:'el alfil',4:'la torre',5:'la reina',6:'el rey'},
-  botMoved:(n,p)=>`${n} ha movido ${p}.`, botTook:(n,p)=>`${n} te ha comido ${p}.`, youTook:p=>`¡Muy bien! Has comido ${p}.`,
+  youMoved:p=>`Has movido ${p}.`, botMoved:(n,p)=>`${n} ha movido ${p}.`, botTook:(n,p)=>`${n} te ha comido ${p}.`, youTook:p=>`¡Muy bien! Has comido ${p}.`,
   castle:'¡Enroque! El rey se esconde detrás de la torre.', check:'¡Jaque!', checkYou:'¡Jaque! Atacan a tu rey. ¡Sálvalo!',
   mateWin:'¡Jaque mate! ¡Has ganado! ¡Bravo, campeón!', mateLose:n=>`Jaque mate. Esta vez ha ganado ${n}. ¿Jugamos otra partida?`,
   mateW:'¡Jaque mate! ¡Ganan las blancas!', mateB:'¡Jaque mate! ¡Ganan las negras!',
@@ -3830,7 +3830,7 @@ S('cg',{ title:'Partie d’échecs', back:'⬅ Retour', menu:'⬅ Menu', hintsOn
   NA:{1:'le pion',2:'le cavalier',3:'le fou',4:'la tour',5:'la dame',6:'le roi'},
   NY:{1:'ton pion',2:'ton cavalier',3:'ton fou',4:'ta tour',5:'ta dame',6:'ton roi'},
   ND:{1:'le pion',2:'le cavalier',3:'le fou',4:'la tour',5:'la dame',6:'le roi'},
-  botMoved:(n,p)=>`${n} a joué ${p}.`, botTook:(n,p)=>`${n} a pris ${p}.`, youTook:p=>`Bravo ! Tu as pris ${p}.`,
+  youMoved:p=>`Tu as joué ${p}.`, botMoved:(n,p)=>`${n} a joué ${p}.`, botTook:(n,p)=>`${n} a pris ${p}.`, youTook:p=>`Bravo ! Tu as pris ${p}.`,
   castle:'Roque ! Le roi se cache derrière la tour.', check:'Échec !', checkYou:'Échec ! Ton roi est attaqué. Sauve-le !',
   mateWin:'Échec et mat ! Tu as gagné ! Bravo, champion !', mateLose:n=>`Échec et mat. ${n} a gagné cette fois. On rejoue ?`,
   mateW:'Échec et mat ! Les blancs ont gagné !', mateB:'Échec et mat ! Les noirs ont gagné !',
@@ -4213,7 +4213,7 @@ S('cg',{ title:'Sakkparti', back:'⬅ Vissza', menu:'⬅ Menü', hintsOn:'💡 S
   NA:{1:'a gyalogot',2:'a huszárt',3:'a futót',4:'a bástyát',5:'a vezért',6:'a királyt'},
   NY:{1:'a gyalogodat',2:'a huszárodat',3:'a futódat',4:'a bástyádat',5:'a vezéredet',6:'a királyodat'},
   ND:{1:'a gyaloggal',2:'a huszárral',3:'a futóval',4:'a bástyával',5:'a vezérrel',6:'a királlyal'},
-  botMoved:(n,p)=>`${n} mozgatta ${p}.`, botTook:(n,p)=>`${n} leütötte ${p}.`, youTook:p=>`Ügyes! Leütötted ${p}.`,
+  youMoved:p=>`Elmozdítottad ${p}.`, botMoved:(n,p)=>`${n} mozgatta ${p}.`, botTook:(n,p)=>`${n} leütötte ${p}.`, youTook:p=>`Ügyes! Leütötted ${p}.`,
   castle:'Sáncolás! A király elbújik a bástya mögé.', check:'Sakk!', checkYou:'Sakk! Támadják a királyodat. Mentsd meg!',
   mateWin:'Sakk-matt! Nyertél! Bravó, bajnok!', mateLose:n=>`Sakk-matt. Most ${n} nyert. Játsszunk még egyet?`,
   mateW:'Sakk-matt! A világos nyert!', mateB:'Sakk-matt! A sötét nyert!',
@@ -4598,7 +4598,7 @@ S('cg',{ title:'Partita a scacchi', back:'⬅ Indietro', menu:'⬅ Menu', hintsO
   NA:{1:'il pedone',2:'il cavallo',3:'l’alfiere',4:'la torre',5:'la regina',6:'il re'},
   NY:{1:'il tuo pedone',2:'il tuo cavallo',3:'il tuo alfiere',4:'la tua torre',5:'la tua regina',6:'il tuo re'},
   ND:{1:'il pedone',2:'il cavallo',3:'l’alfiere',4:'la torre',5:'la regina',6:'il re'},
-  botMoved:(n,p)=>`${n} ha mosso ${p}.`, botTook:(n,p)=>`${n} ti ha preso ${p.replace(/^il tuo |^la tua /,'')}.`, youTook:p=>`Bravo! Hai preso ${p}.`,
+  youMoved:p=>`Hai mosso ${p}.`, botMoved:(n,p)=>`${n} ha mosso ${p}.`, botTook:(n,p)=>`${n} ti ha preso ${p.replace(/^il tuo |^la tua /,'')}.`, youTook:p=>`Bravo! Hai preso ${p}.`,
   castle:'Arrocco! Il re si nasconde dietro la torre.', check:'Scacco!', checkYou:'Scacco! Il tuo re è attaccato. Salvalo!',
   mateWin:'Scacco matto! Hai vinto! Bravo, campione!', mateLose:n=>`Scacco matto. Questa volta ha vinto ${n}. Facciamo un’altra partita?`,
   mateW:'Scacco matto! Ha vinto il bianco!', mateB:'Scacco matto! Ha vinto il nero!',
@@ -4981,7 +4981,7 @@ S('cg',{ title:'Een partij schaak', back:'⬅ Terug', menu:'⬅ Menu', hintsOn:'
   NA:{1:'de pion',2:'het paard',3:'de loper',4:'de toren',5:'de dame',6:'de koning'},
   NY:{1:'je pion',2:'je paard',3:'je loper',4:'je toren',5:'je dame',6:'je koning'},
   ND:{1:'de pion',2:'het paard',3:'de loper',4:'de toren',5:'de dame',6:'de koning'},
-  botMoved:(n,p)=>`${n} heeft ${p} verzet.`, botTook:(n,p)=>`${n} heeft ${p} geslagen.`, youTook:p=>`Goed zo! Je hebt ${p} geslagen.`,
+  youMoved:p=>`Je hebt ${p} verzet.`, botMoved:(n,p)=>`${n} heeft ${p} verzet.`, botTook:(n,p)=>`${n} heeft ${p} geslagen.`, youTook:p=>`Goed zo! Je hebt ${p} geslagen.`,
   castle:'Rokade! De koning verstopt zich achter de toren.', check:'Schaak!', checkYou:'Schaak! Je koning wordt aangevallen. Red hem!',
   mateWin:'Schaakmat! Je hebt gewonnen! Goed zo, kampioen!', mateLose:n=>`Schaakmat. Deze keer heeft ${n} gewonnen. Nog een partij?`,
   mateW:'Schaakmat! Wit wint!', mateB:'Schaakmat! Zwart wint!',
@@ -5367,7 +5367,7 @@ S('cg',{ title:'Partia szachów', back:'⬅ Wstecz', menu:'⬅ Menu', hintsOn:'�
   NA:{1:'pionka',2:'skoczka',3:'gońca',4:'wieżę',5:'hetmana',6:'króla'},
   NY:{1:'twojego pionka',2:'twojego skoczka',3:'twojego gońca',4:'twoją wieżę',5:'twojego hetmana',6:'twojego króla'},
   ND:{1:'pionkiem',2:'skoczkiem',3:'gońcem',4:'wieżą',5:'hetmanem',6:'królem'},
-  botMoved:(n,p)=>`${n} przesunął ${p}.`, botTook:(n,p)=>`${n} zbija ${p}.`, youTook:p=>`Brawo! Zbiłeś ${p}.`,
+  youMoved:p=>`Przesuwasz ${p}.`, botMoved:(n,p)=>`${n} przesunął ${p}.`, botTook:(n,p)=>`${n} zbija ${p}.`, youTook:p=>`Brawo! Zbiłeś ${p}.`,
   castle:'Roszada! Król chowa się za wieżą.', check:'Szach!', checkYou:'Szach! Twój król jest atakowany. Ratuj go!',
   mateWin:'Szach mat! Wygrałeś! Brawo, mistrzu!', mateLose:n=>`Szach mat. Tym razem wygrał ${n}. Zagramy jeszcze raz?`,
   mateW:'Szach mat! Wygrywają białe!', mateB:'Szach mat! Wygrywają czarne!',
@@ -5754,7 +5754,7 @@ S('cg',{ title:'Partida de xadrez', back:'⬅ Voltar', menu:'⬅ Menu', hintsOn:
   NA:{1:'o peão',2:'o cavalo',3:'o bispo',4:'a torre',5:'a rainha',6:'o rei'},
   NY:{1:'seu peão',2:'seu cavalo',3:'seu bispo',4:'sua torre',5:'sua rainha',6:'seu rei'},
   ND:{1:'o peão',2:'o cavalo',3:'o bispo',4:'a torre',5:'a rainha',6:'o rei'},
-  botMoved:(n,p)=>`${n} mexeu ${p}.`, botTook:(n,p)=>`${n} pegou ${p}.`, youTook:p=>`Muito bem! Você pegou ${p}.`,
+  youMoved:p=>`Você mexeu ${p}.`, botMoved:(n,p)=>`${n} mexeu ${p}.`, botTook:(n,p)=>`${n} pegou ${p}.`, youTook:p=>`Muito bem! Você pegou ${p}.`,
   castle:'Roque! O rei se esconde atrás da torre.', check:'Xeque!', checkYou:'Xeque! Seu rei está sendo atacado. Salve ele!',
   mateWin:'Xeque-mate! Você ganhou! Parabéns, campeão!', mateLose:n=>`Xeque-mate. Desta vez ${n} ganhou. Vamos jogar outra?`,
   mateW:'Xeque-mate! As brancas ganharam!', mateB:'Xeque-mate! As pretas ganharam!',
@@ -6140,7 +6140,7 @@ S('cg',{ title:'Шахматная партия', back:'⬅ Назад', menu:'�
   NA:{1:'пешку',2:'коня',3:'слона',4:'ладью',5:'ферзя',6:'короля'},
   NY:{1:'твою пешку',2:'твоего коня',3:'твоего слона',4:'твою ладью',5:'твоего ферзя',6:'твоего короля'},
   ND:{1:'пешкой',2:'конём',3:'слоном',4:'ладьёй',5:'ферзём',6:'королём'},
-  botMoved:(n,p)=>`${n} передвинул ${p}.`, botTook:(n,p)=>`${n} взял ${p}.`, youTook:p=>`Молодец! Ты взял ${p}.`,
+  youMoved:p=>`Ты передвигаешь ${p}.`, botMoved:(n,p)=>`${n} передвинул ${p}.`, botTook:(n,p)=>`${n} взял ${p}.`, youTook:p=>`Молодец! Ты взял ${p}.`,
   castle:'Рокировка! Король прячется за ладью.', check:'Шах!', checkYou:'Шах! Твоего короля атакуют. Спаси его!',
   mateWin:'Мат! Ты победил! Браво, чемпион!', mateLose:n=>`Мат. В этот раз победил ${n}. Сыграем ещё?`,
   mateW:'Мат! Победили белые!', mateB:'Мат! Победили чёрные!',
@@ -6529,7 +6529,7 @@ S('cg',{ title:'Шахова партія', back:'⬅ Назад', menu:'⬅ М�
   NA:{1:'пішака',2:'коня',3:'слона',4:'туру',5:'ферзя',6:'короля'},
   NY:{1:'твого пішака',2:'твого коня',3:'твого слона',4:'твою туру',5:'твого ферзя',6:'твого короля'},
   ND:{1:'пішаком',2:'конем',3:'слоном',4:'турою',5:'ферзем',6:'королем'},
-  botMoved:(n,p)=>`${n} пересунув ${p}.`, botTook:(n,p)=>`${n} побив ${p}.`, youTook:p=>`Молодець! Ти побив ${p}.`,
+  youMoved:p=>`Ти пересуваєш ${p}.`, botMoved:(n,p)=>`${n} пересунув ${p}.`, botTook:(n,p)=>`${n} побив ${p}.`, youTook:p=>`Молодець! Ти побив ${p}.`,
   castle:'Рокіровка! Король ховається за туру.', check:'Шах!', checkYou:'Шах! Твого короля атакують. Порятуй його!',
   mateWin:'Мат! Ти переміг! Браво, чемпіоне!', mateLose:n=>`Мат. Цього разу переміг ${n}. Зіграємо ще?`,
   mateW:'Мат! Перемогли білі!', mateB:'Мат! Перемогли чорні!',
@@ -10091,7 +10091,7 @@ const TX={
   NA:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   NY:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   ND:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
-  botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
+  youMoved:p=>`Ai mutat ${p}.`, botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
   castle:'Rocadă! Regele s-a ascuns după turn.',
   check:'Șah!', checkYou:'Șah! Regele tău este atacat. Salvează-l!',
   mateWin:'Șah mat! Ai câștigat! Bravo, campionule!', mateLose:n=>`Șah mat. ${n} a câștigat de data asta. Mai jucăm o partidă?`,
@@ -10113,7 +10113,7 @@ const TX={
   NA:{1:'den Bauern',2:'den Springer',3:'den Läufer',4:'den Turm',5:'die Dame',6:'den König'},
   NY:{1:'deinen Bauern',2:'deinen Springer',3:'deinen Läufer',4:'deinen Turm',5:'deine Dame',6:'deinen König'},
   ND:{1:'dem Bauern',2:'dem Springer',3:'dem Läufer',4:'dem Turm',5:'der Dame',6:'dem König'},
-  botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
+  youMoved:p=>`Du ziehst ${p}.`, botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
   castle:'Rochade! Der König versteckt sich hinter dem Turm.',
   check:'Schach!', checkYou:'Schach! Dein König wird angegriffen. Rette ihn!',
   mateWin:'Schachmatt! Du hast gewonnen! Super, Champion!', mateLose:n=>`Schachmatt. ${n} hat diesmal gewonnen. Noch eine Partie?`,
@@ -10135,7 +10135,7 @@ const TX={
   NA:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
   NY:{1:'your pawn',2:'your knight',3:'your bishop',4:'your rook',5:'your queen',6:'your king'},
   ND:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
-  botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
+  youMoved:p=>`You moved ${p}.`, botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
   castle:'Castling! The king hides behind the rook.',
   check:'Check!', checkYou:'Check! Your king is attacked. Save him!',
   mateWin:'Checkmate! You won! Well done, champion!', mateLose:n=>`Checkmate. ${n} won this time. Another game?`,
@@ -10150,6 +10150,8 @@ const TX={
 const X=()=>TR('cg',TX);
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const sp=t=>{ try{ return (typeof say==='function')?say(t):null; }catch(e){} };
+/* vorbește și așteaptă să termine (cu o limită, ca jocul să nu rămână blocat dacă vocea nu răspunde) */
+const spWait=t=>new Promise(res=>{ let done=false; const fin=()=>{ if(!done){ done=true; res(); } }; try{ Promise.resolve(sp(t)).then(fin,fin); }catch(e){ fin(); } setTimeout(fin,1200+String(t||'').length*85); });
 
 /* ================= motor ================= */
 const PV=[0,100,320,330,500,900,0];
@@ -10308,17 +10310,19 @@ function play(m,byHuman){
   lm=legal(G); render(); persist();
   if(checkEnd()) return;
   const chk=inCheck(G); let say_='';
-  if(opp==='two'){ say_=(chk?X().check+' ':'')+(m.pr?X().promo+' ':'')+(G.side===1?X().turnW:X().turnB).replace(/ [⚪⚫]/,''); status(G.side===1?X().turnW:X().turnB); if(chk||m.pr) sp(say_); else if(capT) try{beep(true)}catch(e){} }
+  /* tabla e blocată cât vorbește vocea: copilul aude ce s-a mutat înainte de mutarea următoare */
+  if(opp==='two'){ if(capT) try{beep(true)}catch(e){}
+    say_=(capT?X().youTook(X().NA[capT]):X().youMoved(X().NA[pt]))+' '+(chk?X().check+' ':'')+(m.pr?X().promo+' ':'')+(G.side===1?X().turnW:X().turnB).replace(/ [⚪⚫]/,'');
+    status(G.side===1?X().turnW:X().turnB); busy=true; const g=gen_; spWait(say_).then(()=>{ if(g===gen_&&!over) busy=false; }); }
   else if(byHuman){
-    if(capT){ try{beep(true); confetti(6);}catch(e){} if(capT>=2) say_=X().youTook(X().NA[capT])+' '; }
-    if(m.fl&4) say_+=X().castle+' '; if(m.pr) say_+=X().promo+' '; if(chk) say_+=X().check;
-    status(X().thinks(botName())); if(say_) sp(say_);
-    busy=true; const g=gen_; setTimeout(()=>botTurn(g),say_?1100:550);
+    if(capT){ try{beep(true); confetti(6);}catch(e){} say_=X().youTook(X().NA[capT])+' '; } else if(m.fl&4) say_=X().castle+' '; else say_=X().youMoved(X().NA[pt])+' ';
+    if(m.pr) say_+=X().promo+' '; if(chk) say_+=X().check;
+    status(X().thinks(botName())); busy=true; const g=gen_; spWait(say_).then(()=>setTimeout(()=>botTurn(g),250));
   } else {
     if(capT) say_=X().botTook(botName(),X().NY[capT]); else if(m.fl&4) say_=X().castle; else say_=X().botMoved(botName(),X().NA[pt]);
     if(chk) say_+=' '+X().checkYou;
     const dz=danger(); if(dz.size&&!chk&&hints) say_+=' '+X().danger;
-    status(chk?X().checkYou:X().yourTurn); sp(say_); busy=false;
+    status(chk?X().checkYou:X().yourTurn); busy=true; const g=gen_; spWait(say_).then(()=>{ if(g===gen_&&!over) busy=false; });
   }
 }
 function botTurn(g){ if(g!==gen_||over||view!=='play') return; const t0=Date.now(); const m=pick(G,opp);

@@ -74,7 +74,7 @@ const TX={
   NA:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   NY:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   ND:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
-  botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
+  youMoved:p=>`Ai mutat ${p}.`, botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
   castle:'Rocadă! Regele s-a ascuns după turn.',
   check:'Șah!', checkYou:'Șah! Regele tău este atacat. Salvează-l!',
   mateWin:'Șah mat! Ai câștigat! Bravo, campionule!', mateLose:n=>`Șah mat. ${n} a câștigat de data asta. Mai jucăm o partidă?`,
@@ -96,7 +96,7 @@ const TX={
   NA:{1:'den Bauern',2:'den Springer',3:'den Läufer',4:'den Turm',5:'die Dame',6:'den König'},
   NY:{1:'deinen Bauern',2:'deinen Springer',3:'deinen Läufer',4:'deinen Turm',5:'deine Dame',6:'deinen König'},
   ND:{1:'dem Bauern',2:'dem Springer',3:'dem Läufer',4:'dem Turm',5:'der Dame',6:'dem König'},
-  botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
+  youMoved:p=>`Du ziehst ${p}.`, botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
   castle:'Rochade! Der König versteckt sich hinter dem Turm.',
   check:'Schach!', checkYou:'Schach! Dein König wird angegriffen. Rette ihn!',
   mateWin:'Schachmatt! Du hast gewonnen! Super, Champion!', mateLose:n=>`Schachmatt. ${n} hat diesmal gewonnen. Noch eine Partie?`,
@@ -118,7 +118,7 @@ const TX={
   NA:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
   NY:{1:'your pawn',2:'your knight',3:'your bishop',4:'your rook',5:'your queen',6:'your king'},
   ND:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
-  botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
+  youMoved:p=>`You moved ${p}.`, botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
   castle:'Castling! The king hides behind the rook.',
   check:'Check!', checkYou:'Check! Your king is attacked. Save him!',
   mateWin:'Checkmate! You won! Well done, champion!', mateLose:n=>`Checkmate. ${n} won this time. Another game?`,
@@ -133,6 +133,8 @@ const TX={
 const X=()=>TR('cg',TX);
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const sp=t=>{ try{ return (typeof say==='function')?say(t):null; }catch(e){} };
+/* vorbește și așteaptă să termine (cu o limită, ca jocul să nu rămână blocat dacă vocea nu răspunde) */
+const spWait=t=>new Promise(res=>{ let done=false; const fin=()=>{ if(!done){ done=true; res(); } }; try{ Promise.resolve(sp(t)).then(fin,fin); }catch(e){ fin(); } setTimeout(fin,1200+String(t||'').length*85); });
 
 /* ================= motor ================= */
 const PV=[0,100,320,330,500,900,0];
@@ -291,17 +293,19 @@ function play(m,byHuman){
   lm=legal(G); render(); persist();
   if(checkEnd()) return;
   const chk=inCheck(G); let say_='';
-  if(opp==='two'){ say_=(chk?X().check+' ':'')+(m.pr?X().promo+' ':'')+(G.side===1?X().turnW:X().turnB).replace(/ [⚪⚫]/,''); status(G.side===1?X().turnW:X().turnB); if(chk||m.pr) sp(say_); else if(capT) try{beep(true)}catch(e){} }
+  /* tabla e blocată cât vorbește vocea: copilul aude ce s-a mutat înainte de mutarea următoare */
+  if(opp==='two'){ if(capT) try{beep(true)}catch(e){}
+    say_=(capT?X().youTook(X().NA[capT]):X().youMoved(X().NA[pt]))+' '+(chk?X().check+' ':'')+(m.pr?X().promo+' ':'')+(G.side===1?X().turnW:X().turnB).replace(/ [⚪⚫]/,'');
+    status(G.side===1?X().turnW:X().turnB); busy=true; const g=gen_; spWait(say_).then(()=>{ if(g===gen_&&!over) busy=false; }); }
   else if(byHuman){
-    if(capT){ try{beep(true); confetti(6);}catch(e){} if(capT>=2) say_=X().youTook(X().NA[capT])+' '; }
-    if(m.fl&4) say_+=X().castle+' '; if(m.pr) say_+=X().promo+' '; if(chk) say_+=X().check;
-    status(X().thinks(botName())); if(say_) sp(say_);
-    busy=true; const g=gen_; setTimeout(()=>botTurn(g),say_?1100:550);
+    if(capT){ try{beep(true); confetti(6);}catch(e){} say_=X().youTook(X().NA[capT])+' '; } else if(m.fl&4) say_=X().castle+' '; else say_=X().youMoved(X().NA[pt])+' ';
+    if(m.pr) say_+=X().promo+' '; if(chk) say_+=X().check;
+    status(X().thinks(botName())); busy=true; const g=gen_; spWait(say_).then(()=>setTimeout(()=>botTurn(g),250));
   } else {
     if(capT) say_=X().botTook(botName(),X().NY[capT]); else if(m.fl&4) say_=X().castle; else say_=X().botMoved(botName(),X().NA[pt]);
     if(chk) say_+=' '+X().checkYou;
     const dz=danger(); if(dz.size&&!chk&&hints) say_+=' '+X().danger;
-    status(chk?X().checkYou:X().yourTurn); sp(say_); busy=false;
+    status(chk?X().checkYou:X().yourTurn); busy=true; const g=gen_; spWait(say_).then(()=>{ if(g===gen_&&!over) busy=false; });
   }
 }
 function botTurn(g){ if(g!==gen_||over||view!=='play') return; const t0=Date.now(); const m=pick(G,opp);
