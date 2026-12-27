@@ -114,7 +114,7 @@ const pick=a=>a[R(a.length)];
 function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
 function btn(txt,cls,fn){ const b=el('button','rb-b'+(cls?' '+cls:''),txt); b.onclick=fn; return b; }
 function snd(f,d,type,vol){ try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime; o.type=type||'triangle'; o.frequency.value=f; g.gain.setValueAtTime(vol||.12,t); g.gain.exponentialRampToValueAtTime(.001,t+(d||.12)); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+(d||.12)+.03);}catch(e){} }
-const blip=()=>snd(880,.07), boing=()=>{ snd(320,.15,'sine',.2); setTimeout(()=>snd(170,.25,'sine',.2),100); }, chime=()=>[784,988,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'sine',.12),i*90)), tickS=()=>snd(1400,.03,'square',.04);
+const blip=()=>snd(880,.07), boing=()=>{ snd(320,.15,'sine',.2); setTimeout(()=>snd(170,.25,'sine',.2),100); if(window.pufiOops) window.pufiOops(); }, chime=()=>[784,988,1319].forEach((f,i)=>setTimeout(()=>snd(f,.2,'sine',.12),i*90)), tickS=()=>snd(1400,.03,'square',.04);
 const cucu=()=>{ snd(784,.22,'sine',.18); setTimeout(()=>snd(622,.32,'sine',.18),260); };
 const ding=()=>{ snd(1568,.6,'sine',.15); setTimeout(()=>snd(2093,.5,'sine',.1),120); };
 const toot=()=>{ snd(392,.35,'sawtooth',.06); setTimeout(()=>snd(523,.45,'sawtooth',.06),380); };

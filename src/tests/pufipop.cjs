@@ -11,4 +11,7 @@ await p.evaluate(()=>{ document.querySelector('#mw-main .rb-card[data-lk="mw:dot
 await p.evaluate(()=>[...document.querySelectorAll('#mw-main button')].find(b=>b.textContent.trim()==='❓').click()); await p.waitForTimeout(600);
 console.log('pop on help',await p.evaluate(()=>document.getElementById('pufi-pop').classList.contains('on')&&/webp/.test(document.getElementById('pufi-pop').src)));
 await p.screenshot({path:SC+'/pp2'+(ph?'p':'')+'.png'});
+await p.waitForTimeout(2500); await p.evaluate(()=>{ const c=[...document.querySelectorAll('#mw-main .mw-dt:not(.trap) .c')][3].getBoundingClientRect(); document.querySelector('#mw-main .mw-dots').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,clientX:c.x+c.width/2,clientY:c.y+c.height/2})); }); await p.waitForTimeout(500);
+console.log('oops on mistake',await p.evaluate(()=>document.getElementById('pufi-pop').classList.contains('on')&&window.charImg('pufi/oops')===document.getElementById('pufi-pop').src));
+await p.evaluate(()=>{ window.closeMath&&window.closeMath(); beep(false); }); await p.waitForTimeout(300);
 console.log('ERR',errs.join(' / ')); await b.close(); })();
