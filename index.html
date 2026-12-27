@@ -7096,8 +7096,9 @@ function mission(F,kind,li,then){ const S=ST(), m=S&&S[kind]&&S[kind][li]; curWh
 function storyCard(pic,text,after){ const S=ST(); const ov=el('div','rb-box rb-story'); ov.innerHTML=`<div class="rb-boxIn"><div class="rb-spic">${pic}</div><div class="rb-bubble" style="flex:0 0 auto">${text}</div><div class="rb-ctrl"></div></div>`;
   root.appendChild(ov); sp(text,'narr'); ov.querySelector('.rb-bubble').onclick=()=>sp(text,'narr');
   ov.querySelector('.rb-ctrl').append(btn('▶ '+((S&&S.go)||'OK'),'go',()=>{ stopAll(); ov.remove(); after&&after(); })); }
-const CHMAP={'🐱':'cat','🐻':'bear','🐷':'piglet','🐶':'puppy','🐭':'mouse','🐰':'bunny','🦒':'giraffe','🦝':'raccoon','🐢':'turtle','🦉':'owl','🐸':'frog','🐣':'duck','🦆':'duck','🦔':'hedgehog','🐿️':'squirrel','🐌':'snail'};
-const chImg=(emo,pose)=>{ const k=CHMAP[emo]; return k&&window.charImg?window.charImg(k+'/'+pose):null; };
+const CHMAP={'🐱':'cat','🐻':'bear','🐷':'piglet','🐶':'puppy','🐭':'mouse','🐰':'bunny','🦒':'giraffe','🦝':'raccoon','🐢':'turtle','🦉':'owl','🐸':'frog','🐣':'duck','🦆':'duck','🦔':'hedgehog','🐿️':'squirrel','🐌':'snail','🧙':'wizard','🐍':'snake'};
+const PUFIPOSE={happy:'cheer',worried:'think',idle:'point'};
+const chImg=(emo,pose)=>{ if(!window.charImg) return null; if(emo==='🦊') return window.charImg('pufi/'+(PUFIPOSE[pose]||'point')); const k=CHMAP[emo]; return k?(window.charImg(k+'/'+pose)||(pose==='idle'?window.charImg(k+'/happy'):null)):null; };
 const chHTML=(emo,pose,cls)=>{ const u=chImg(emo,pose); return u?`<img class="${cls||''}" src="${u}" alt="" draggable="false">`:`<span class="${cls||''}">${emo}</span>`; };
 let chHappy=false;
 const chSVG=(emo,pose,x,y,h,cls)=>{ if(chHappy&&pose==='worried'){ pose='happy'; cls+=' happy'; } const u=chImg(emo,pose); if(!u) return `<text class="${cls}" x="${x}" y="${y}" font-size="${Math.round(h*.6)}" text-anchor="middle">${emo}</text>`; const w=h*.917; return `<image class="${cls}" href="${u}" data-emo="${emo}" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}"/>`; };
