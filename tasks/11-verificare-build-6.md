@@ -29,4 +29,13 @@ Tu (Codex) **verifici** că totul se construiește și funcționează. Nu adăug
 
 ## Raport
 
-_(Codex completează aici.)_
+27 decembrie 2026 · `ios/verificare-build-6` · bază `main` la `484d0f9`
+
+- Pufi 1.0 (6) compilat în Debug pe iPhone 18 Pro Max și iPad Pro 13″ (M5), iOS 27.0. Pe fiecare simulator au trecut 20 de teste unitare și 6 teste UI. Un test UI a rămas parțial, cu statutul „skipped”, deoarece Mac-ul nu are intrare audio.
+- Au trecut instalarea nouă blocată, eligibilitatea deja salvată, cumpărarea, restaurarea, anularea, Ask to Buy și rambursarea. Nu am readus deblocarea prin nouă apăsări.
+- Am verificat arhipelagul, tranziția, fundalurile, drumul aurit, poarta la Șah și vocile pe ambele simulatoare. S-au auzit tonurile distincte și pauzele. Kyoko a rostit numele japoneze. Nicio voce standard verificată nu a lipsit.
+- Am corectat oprirea aplicației când microfonul nu oferă un format valid și salvarea eronată a laudelor fără audio. Testul pentru data nașterii a expirat inițial pe iPhone și a trecut pe ambele după corectarea sincronizării.
+- **De probat pe un dispozitiv cu microfon** rămân înregistrarea, redarea și ștergerea unei laude reale și recunoașterea cuvintelor citite.
+- Arhiva Release `Pufi 1.0 (6) - task 11.xcarchive` a trecut verificările de semnătură, conținut web și configurare a exportului. Fără încărcare în App Store Connect și fără merge.
+
+[Raport complet](../ios/BUILD_REPORT.md#27-decembrie-2026--pufi-10-6) · [Capturi iPhone](../ios/verification/build-6/iphone.jpg) · [Capturi iPad](../ios/verification/build-6/ipad.jpg)

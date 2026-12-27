@@ -333,3 +333,47 @@ Notele în engleză de mai sus sunt propunere pentru dosarul nou, încă nesalva
   deschis în Xcode și va efectua arhivarea și încărcarea.
 - Proiectul rămâne la `ios/PufiStars.xcodeproj`, în folderul IOS Apps.
   Fișierele generate nu se comit. PR fără merge.
+
+## 27 decembrie 2026 — Pufi 1.0 (6)
+
+### Configurație și rezultate
+
+Baza este `main` la `484d0f9`, cu PR #14 și PR #17. Am rulat `ios/sync_web.sh` și am regenerat proiectul local din `ios/project.yml`. Versiunea a rămas 1.0 (6). Am folosit Xcode 27.0 (27A266a) și două simulatoare iOS 27.0 (24A434).
+
+| Verificare | iPhone 18 Pro Max | iPad Pro 13″ (M5) |
+| --- | --- | --- |
+| Build Debug | Reușit | Reușit |
+| Bridge, acces, meniul Părinți | 16/16 | 16/16 |
+| StoreKit local | 4/4 | 4/4 |
+| Interfață | 6 reușite, 1 omis | 6 reușite, 1 omis |
+
+**Limita probei audio.** Mac mini nu avea nicio intrare audio. Core Audio a raportat că nu găsește dispozitivul de intrare. Am verificat permisiunile, mesajele de indisponibilitate și revenirea în joc. XCTest a marcat `testParentRecording` ca omis după proba de revenire. Înainte de încărcare, pe un dispozitiv cu microfon, se recomandă să se înregistreze într-un slot liber, să se redea și să se șteargă lauda de test, apoi să se citească o poveste cu voce tare și să se verifice avansarea cuvintelor.
+
+### Ce am verificat și ce am corectat
+
+- **Acces și plată.** Instalarea nouă rămâne blocată inclusiv în scenariul anterior vechii date-limită. Accesul cumpărat și eligibilitatea salvată deblochează jocul. În Matematică, „Strada vecinilor” cere intervenția părintelui. Am verificat prețul local de 3,00 USD, cumpărarea `unlock_all`, restaurarea într-un serviciu nou, anularea, Ask to Buy până la aprobare și retragerea accesului după rambursare. Primele încercări de sincronizare StoreKit au afișat autentificarea Apple. Am reluat separat testele cu magazinul local, fără autentificare sau tranzacții reale.
+- **Citire.** Pe ambele simulatoare, după acordarea permisiunilor, un format audio invalid a provocat oprirea aplicației în `installTap`. Acum verificăm intrarea, canalele și frecvența înainte de a conecta microfonul. În lipsa lui, jocul afișează mesajul existent, care se poate închide. Testul deschide și explicația din joc despre permisiuni.
+- **Laude.** Când pornirea eșua, un fișier de 28 de octeți apărea ca înregistrare. Acum se scrie temporar și se înlocuiește slotul doar pentru un fișier cu cadre audio. Lista ignoră fișierele invalide. Un test nou folosește AAC cu cadre de liniște și fișiere invalide pentru a verifica salvarea, păstrarea unei laude existente și ștergerea.
+- **Meniuri.** Am actualizat identificarea insulelor SVG, a butonului Părinți și a comenzilor pentru laude. Am verificat rotația, relansarea și cele 12 limbi. Secțiunea de sunet se deschide automat atunci când jocul recomandă o voce mai bună.
+- **Timeout cunoscut.** `testBirthdayIsRemovedAndLegacyValueIsDeleted` a expirat la prima încercare pe iPhone. Testul așteaptă acum noul document după reîncărcare. A trecut pe ambele simulatoare. La prima pornire pe iPad, `testBundledGameLanguageVoiceAndDebugPurchases` a depășit limita de 120 s aplicată acelei rulări. A trecut la repetare cu setările proiectului.
+
+### Verificarea jocului
+
+[Planșa iPhone](verification/build-6/iphone.jpg) · [Planșa iPad](verification/build-6/ipad.jpg)
+
+Am inspectat vizual și auditiv jocul în WKWebView. Pentru navigare și măsurători am folosit un test XCTest temporar, separat de arhiva Release. Capturile de joc documentează verificările din timpul lucrului, înainte de ultima corecție a salvării laudelor. Am repetat testele automate și capturile UI cu ambele corecții. Am păstrat local câte 12 imagini în `ios/DerivedData/Verificare-build-6/capturi/{iphone,ipad}`. Rezumatele Xcode și imaginile testelor de interfață sunt în subfolderele `rezultate/` și `interfata/` din `ios/DerivedData/Verificare-build-6/`. Imaginile 02 și 03 sunt cadre din filmarea simulatorului. Restul sunt capturi de ecran. Planșele se citesc de la stânga la dreapta, pe rânduri.
+
+1. Ecranul de start are nouă insule, opt portaluri, bărcuță și cadoul zilnic. Bărcuța se deplasează spre Matematică, se deschide vârtejul și apare fundalul lumii.
+2. Drumul devine auriu după progres. Pentru comparație am folosit în simulator scoruri temporare la primele două jocuri de matematică, apoi le-am eliminat. La Șah se vede fundalul cu turnul. „Ce e atacat?” afișează poarta pentru părinți pe profilul fără achiziție.
+3. Pentru reproducere am selectat Japonia în generatorul întrebării din sesiunea de test și am apăsat steagul corect. Am auzit „Fuji-san” și „Nakata Hidetoshi” cu Kyoko (`ja-JP`), apoi explicațiile în română cu Ioana. RoboPufi sună mai grav (0,86), puiul mai înalt (1,20). La „Pufi și mingea” am auzit pauzele dintre propoziții și am măsurat aproximativ 200 ms între apelurile de citire. Vocea obișnuită folosește 220 ms între propozițiile separate în iOS.
+4. Toate cele 12 limbi și japoneza au avut voci standard. Nu s-au selectat voci Enhanced sau Premium. Pe iPhone, în timpul testelor audio simultane, finalul poveștii a sunat întrerupt, cu mesaje `AudioQueue underflow`. La repetarea izolată a fost clar până la capăt. În jurnale au apărut și avertismente WebP și AVAudioSession. Nu am observat imagini lipsă în scenele verificate.
+
+**Pentru Claude.** La prima utilizare pe iPhone, explicația în engleză din joc pentru permisiunile de citire spune „The iPad will ask you now”. Recomand o formulare neutră în toate limbile. Mesajul despre înregistrare trimite la permisiuni chiar și când acestea sunt acordate și lipsește intrarea audio. Nu am modificat `index.html` sau `src/`.
+
+### Reproducere și arhivă
+
+Am folosit schema `PufiStars`, `-parallel-testing-enabled NO` și câte o destinație la fiecare rulare. Pentru testele unitare am rulat separat `-only-testing:PufiStarsTests/PurchaseServiceTests` și `-only-testing:PufiStarsTests -skip-testing:PufiStarsTests/PurchaseServiceTests`. Pentru interfață am folosit `-only-testing:PufiStarsUITests`. Numai pe un Mac fără intrare audio se setează `TEST_RUNNER_PUFI_NO_AUDIO_INPUT=1` înaintea comenzii UI pentru a verifica recuperarea. În absența variabilei se verifică înregistrarea, redarea, ștergerea și modul de ascultare.
+
+- Arhiva Release locală pentru dispozitiv iOS este `~/Library/Developer/Xcode/Archives/2026-12-27/Pufi 1.0 (6) - task 11.xcarchive`. Am refăcut-o după corecțiile audio.
+- `codesign --verify --deep --strict` și comparația binară a fișierului `WebContent/index.html` cu cel din rădăcină au trecut. Am comparat și cele 255 de fișiere de conținut extern urmărite de Git și incluse prin sincronizare, fără diferențe. Am confirmat `com.horace.pufistars`, versiunea 1.0, buildul 6 și valoarea booleană `ITSAppUsesNonExemptEncryption = false`.
+- Executabilul include `unlock_all`. Nu am găsit identificatorii de deblocare prin nouă apăsări sau opțiunile Debug de simulare a achiziției. PR #15 nu a fost integrat. Nu am încărcat arhiva în App Store Connect.

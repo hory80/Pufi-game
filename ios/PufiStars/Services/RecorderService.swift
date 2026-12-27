@@ -3,7 +3,7 @@ import AVFoundation
 /// Înregistrările părintelui („Bravo!”, „Super, campionule!”…). Rămân doar pe acest aparat.
 @MainActor
 final class RecorderService: NSObject, AVAudioPlayerDelegate {
-    private var recorder: AVAudioRecorder?
+    private var recording: (recorder: AVAudioRecorder, key: String)?
     private var player: AVAudioPlayer?
     private var playDone: (() -> Void)?
 
@@ -26,6 +26,11 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
 
     func start(key: String) -> Bool {
         stop()
+        // AVAudioRecorder can truncate its destination even when record() fails.
+        let draft = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
+        defer {
+            if recording == nil { try? FileManager.default.removeItem(at: draft) }
+        }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
@@ -36,12 +41,12 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
                 AVNumberOfChannelsKey: 1,
                 AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
             ]
-            let r = try AVAudioRecorder(url: url(key), settings: settings)
+            let r = try AVAudioRecorder(url: draft, settings: settings)
             guard r.record(forDuration: 12) else {
                 SpeechService.usePlaybackSession()
                 return false
             }
-            recorder = r
+            recording = (r, key)
             return true
         } catch {
             SpeechService.usePlaybackSession()
@@ -50,9 +55,23 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
     }
 
     func stop() {
-        if recorder?.isRecording == true { recorder?.stop() }
-        recorder = nil
+        if let current = recording {
+            recording = nil
+            current.recorder.stop()
+            saveRecording(at: current.recorder.url, key: current.key)
+        }
         SpeechService.usePlaybackSession()
+    }
+
+    private func hasAudio(_ file: URL) -> Bool {
+        ((try? AVAudioFile(forReading: file).length) ?? 0) > 0
+    }
+
+    func saveRecording(at draft: URL, key: String) {
+        defer { try? FileManager.default.removeItem(at: draft) }
+        guard hasAudio(draft) else { return }
+        // Recordings are limited to 12 seconds. A failed write keeps the previous slot intact.
+        try? Data(contentsOf: draft).write(to: url(key), options: .atomic)
     }
 
     func play(key: String, done: @escaping () -> Void) { play(url: url(key), done: done) }
@@ -86,7 +105,8 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
 
     func list() -> [String] {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        return files.filter { $0.pathExtension == "m4a" }.map { $0.deletingPathExtension().lastPathComponent }.sorted()
+        return files.filter { $0.pathExtension == "m4a" && hasAudio($0) }
+            .map { $0.deletingPathExtension().lastPathComponent }.sorted()
     }
 
     func delete(key: String) {
