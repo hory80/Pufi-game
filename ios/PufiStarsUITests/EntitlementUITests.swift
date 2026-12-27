@@ -64,7 +64,8 @@ final class EntitlementUITests: XCTestCase {
 
     @MainActor
     private func openNumberWorld(in app: XCUIApplication) -> XCUIElement {
-        let math = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Matematică")).firstMatch
+        // The island's SVG exposes its title as static text in the web view.
+        let math = app.staticTexts["Matematică"]
         XCTAssertTrue(math.waitForExistence(timeout: 10))
         math.tap()
         let neighbors = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Strada vecinilor")).firstMatch

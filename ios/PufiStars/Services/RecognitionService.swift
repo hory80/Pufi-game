@@ -55,6 +55,13 @@ final class RecognitionService {
 
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
+        // Permission can be granted with no usable input route. installTap raises
+        // an Objective-C exception for a zero-rate or zero-channel format.
+        guard session.isInputAvailable, format.channelCount > 0,
+              format.sampleRate.isFinite, format.sampleRate > 0 else {
+            stop()
+            throw NSError(domain: "asr", code: 2)
+        }
         try? FileManager.default.removeItem(at: lastURL)
         let file = try? AVAudioFile(forWriting: lastURL, settings: format.settings)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in

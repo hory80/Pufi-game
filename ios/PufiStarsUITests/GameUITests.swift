@@ -1,6 +1,24 @@
 import XCTest
 
+extension XCUIApplication {
+    @MainActor var parentsButton: XCUIElement {
+        buttons.matching(NSPredicate(format: "label IN %@", ["Părinți", "Parents", "Eltern"])).firstMatch
+    }
+}
+
 final class GameUITests: XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure = false }
+
+    // Set TEST_RUNNER_PUFI_NO_AUDIO_INPUT=1 only on a simulator host with no input device.
+    // Simulator can report isInputAvailable even when Core Audio has no input.
+    private var expectsMissingInput: Bool {
+        #if targetEnvironment(simulator)
+        ProcessInfo.processInfo.environment["PUFI_NO_AUDIO_INPUT"] == "1"
+        #else
+        false
+        #endif
+    }
+
     @MainActor
     func testLayoutsGateAndRelaunch() throws {
         let app = XCUIApplication()
@@ -16,7 +34,7 @@ final class GameUITests: XCTestCase {
             XCTAssertEqual(XCTWaiter.wait(for: [rotated], timeout: 10), .completed)
             // Wait for the simulator display compositor after the app has rotated.
             Thread.sleep(forTimeInterval: 1)
-            let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "⚙️")).firstMatch
+            let card = app.parentsButton
             XCTAssertTrue(card.waitForExistence(timeout: 10))
             let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             shot.name = orientation == .portrait ? "Portrait" : "Landscape"
@@ -28,7 +46,7 @@ final class GameUITests: XCTestCase {
             }
             XCTAssertTrue(card.isHittable)
         }
-        let parents = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "⚙️")).firstMatch
+        let parents = app.parentsButton
         parents.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label IN %@", ["Anulează", "Abbrechen", "Cancel"])).firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["🎙️ Parent’s voice"].exists)
@@ -36,14 +54,15 @@ final class GameUITests: XCTestCase {
         app.terminate()
         app.launch()
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["📖 Reading"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Reading"].waitForExistence(timeout: 20))
     }
     @MainActor
     func testParentRecording() throws {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launch()
-        let parents = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "⚙️")).firstMatch
+        chooseEnglish(in: app)
+        let parents = app.parentsButton
         XCTAssertTrue(parents.waitForExistence(timeout: 20))
         for _ in 0..<5 {
             if parents.isHittable { break }
@@ -59,30 +78,45 @@ final class GameUITests: XCTestCase {
         let numbers = question.replacingOccurrences(of: "?", with: "").split(separator: " ").compactMap { values[String($0)] }
         guard numbers.count == 2 else { return XCTFail("Could not read gate question") }
         app.buttons[String(numbers[0] * numbers[1])].tap()
-        let record = app.buttons.matching(NSPredicate(format: "label IN %@", ["⏺ Înregistrează", "⏺ Aufnehmen", "⏺ Record"])).firstMatch
+        let voice = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Parent’s voice")).firstMatch
+        XCTAssertTrue(voice.waitForExistence(timeout: 10))
+        // The voice recommendation can push recording controls below the fold.
+        let expandedSound = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Voice and sound", "⌃")).firstMatch
+        if expandedSound.exists { expandedSound.tap() }
+        voice.tap()
+        let record = app.buttons["⏺ Record"]
         XCTAssertTrue(record.waitForExistence(timeout: 10))
-        // A taller home page can leave the first recording row beneath the status bar.
-        for _ in 0..<5 {
-            if record.frame.minY > app.frame.minY + 100 { break }
-            app.webViews.firstMatch.swipeDown()
-        }
-        XCTAssertTrue(record.isHittable)
+        XCTAssertTrue(record.wait(for: \.isHittable, toEqual: true, timeout: 5))
         record.tap()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         if springboard.alerts.firstMatch.waitForExistence(timeout: 3) {
             XCTAssertTrue(springboard.staticTexts.matching(NSPredicate(format: "label == %@", "The microphone is used so your child can read stories out loud and so parents can record words of praise. Recordings stay on this device.")).firstMatch.exists)
             springboard.alerts.buttons["Allow"].tap()
         }
-        let stop = app.buttons.matching(NSPredicate(format: "label IN %@", ["⏹ Gata", "⏹ Fertig", "⏹ Done"])).firstMatch
+        if expectsMissingInput {
+            let failed = app.staticTexts["Recording did not start. Check microphone permission."]
+            XCTAssertTrue(failed.waitForExistence(timeout: 5))
+            XCTAssertTrue(record.isEnabled)
+            XCTAssertTrue(app.buttons["✖ Close"].isHittable)
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "No input — recording failed safely"
+            shot.lifetime = .keepAlways
+            add(shot)
+            app.buttons["✖ Close"].tap()
+            XCTAssertTrue(parents.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            throw XCTSkip("No simulator input. Verified recovery only, not recording, playback or deletion.")
+        }
+        let stop = app.buttons["⏹ Done"]
         XCTAssertTrue(stop.waitForExistence(timeout: 10))
         stop.tap()
-        let recorded = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "1 ✅")).firstMatch
-        XCTAssertTrue(recorded.waitForExistence(timeout: 5))
-        app.buttons["▶"].firstMatch.tap()
-        app.buttons["🗑"].firstMatch.tap()
-        let gone = NSPredicate(format: "exists == false")
-        expectation(for: gone, evaluatedWith: recorded)
-        waitForExpectations(timeout: 5)
+        let play = app.buttons["▶ Play"]
+        let delete = app.buttons["🗑 Delete"]
+        XCTAssertTrue(play.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+        XCTAssertTrue(delete.isEnabled)
+        play.tap()
+        delete.tap()
+        XCTAssertTrue(play.wait(for: \.isEnabled, toEqual: false, timeout: 5))
+        XCTAssertFalse(delete.isEnabled)
     }
 
     @MainActor
@@ -91,10 +125,10 @@ final class GameUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         chooseEnglish(in: app)
-        let reading = app.buttons["📖 Reading"]
+        let reading = app.staticTexts["Reading"]
         XCTAssertTrue(reading.waitForExistence(timeout: 20))
         reading.tap()
-        let stories = app.buttons["📚 Stories"]
+        let stories = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Stories")).firstMatch
         XCTAssertTrue(stories.waitForExistence(timeout: 10))
         stories.tap()
         let story = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "🚂")).firstMatch
@@ -103,11 +137,28 @@ final class GameUITests: XCTestCase {
         let mic = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "🎤 I read aloud")).firstMatch
         XCTAssertTrue(mic.waitForExistence(timeout: 10))
         mic.tap()
+        // On first use the game explains both permissions before iOS asks.
+        let consent = app.buttons["✔ Yes, allow"]
+        if consent.waitForExistence(timeout: 3) { consent.tap() }
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        if springboard.alerts.firstMatch.waitForExistence(timeout: 5) {
-            let explanation = springboard.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Speech recognition follows")).firstMatch
-            XCTAssertTrue(explanation.label.replacingOccurrences(of: "’", with: "'").contains("Speech recognition follows your child's reading and colours each word that was read correctly."))
-            springboard.alerts.buttons["Allow"].tap()
+        for _ in 0..<2 {
+            let alert = springboard.alerts.firstMatch
+            guard alert.waitForExistence(timeout: 5) else { break }
+            let labels = alert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ").replacingOccurrences(of: "’", with: "'")
+            XCTAssertTrue(labels.contains("Speech recognition follows your child's reading and colours each word that was read correctly.") ||
+                          labels.contains("The microphone is used so your child can read stories out loud"), labels)
+            alert.buttons["Allow"].tap()
+        }
+        if expectsMissingInput {
+            XCTAssertTrue(app.staticTexts["The microphone does not work for Pufi yet."].waitForExistence(timeout: 5))
+            let failure = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            failure.name = "No input — read aloud remains responsive"
+            failure.lifetime = .keepAlways
+            add(failure)
+            app.buttons["Got it"].tap()
+            XCTAssertTrue(mic.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        } else {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Listening…")).firstMatch.waitForExistence(timeout: 10))
         }
         // A simulator cannot supply a child's live reading or prove recognition accuracy.
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -119,7 +170,7 @@ final class GameUITests: XCTestCase {
     @MainActor
     private func chooseEnglish(in app: XCUIApplication) {
         let language = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "▾")).firstMatch
-        XCTAssertTrue(language.waitForExistence(timeout: 10))
+        XCTAssertTrue(language.waitForExistence(timeout: 30))
         if !language.label.contains("English") {
             language.tap()
             app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "English")).firstMatch.tap()

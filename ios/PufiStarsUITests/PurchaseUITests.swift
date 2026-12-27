@@ -38,7 +38,7 @@ final class PurchaseUITests: XCTestCase {
             XCTAssertTrue(english.exists)
             english.tap()
         }
-        let parents = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Parents")).firstMatch
+        let parents = app.parentsButton
         XCTAssertTrue(parents.waitForExistence(timeout: 10))
         for _ in 0..<8 {
             if parents.isHittable { break }

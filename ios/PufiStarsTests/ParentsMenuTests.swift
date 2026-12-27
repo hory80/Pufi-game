@@ -1,4 +1,5 @@
 import XCTest
+import AVFoundation
 import SwiftUI
 import WebKit
 @testable import PufiStars
@@ -50,13 +51,17 @@ final class ParentsMenuTests: XCTestCase {
     func testTwelveLanguagesHaveCompactAccessibleCardsAndRestoreVoiceOnClose() async throws {
         for language in ["ro", "en", "de", "fr", "it", "es", "pt", "nl", "pl", "hu", "uk", "ru"] {
             try await open(language)
+            // The sound section opens when iOS recommends a higher-quality voice.
+            try await waitFor("!!document.querySelector('.pa-voice-info')?.textContent")
             let geometry = try await js("""
             (()=>{const p=document.querySelector('.pa-panel'), b=document.querySelector('.pa-body'), c=document.querySelector('.pa-close');
             const r=p.getBoundingClientRect(), cr=c.getBoundingClientRect(); return {
               horizontal:p.scrollWidth<=p.clientWidth+1 && b.scrollWidth<=b.clientWidth+1,
               viewport:r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1,
               closeVisible:cr.top>=0 && cr.bottom<=innerHeight && cr.width>=44 && cr.height>=44,
-              sections:p.querySelectorAll('details').length, expanded:p.querySelectorAll('details[open]').length,
+              sections:p.querySelectorAll('details').length,
+              soundExpanded:p.querySelector('.pa-sound').open, hasVoiceTip:!!p.querySelector('.pa-voice-tip'),
+              recordingsCollapsed:!p.querySelector('.pa-recordings').open,
               firstCard:b.firstElementChild.classList.contains('pa-purchase'),
               slots:p.querySelector('.pa-recordings select').options.length,
               voices:document.querySelectorAll('#voice').length,
@@ -69,7 +74,8 @@ final class ParentsMenuTests: XCTestCase {
                 XCTAssertEqual(result[key] as? Bool, true, "\(language): \(key)")
             }
             XCTAssertEqual(result["sections"] as? Int, 2, language)
-            XCTAssertEqual(result["expanded"] as? Int, 0, language)
+            XCTAssertEqual(result["soundExpanded"] as? Bool, result["hasVoiceTip"] as? Bool, language)
+            XCTAssertEqual(result["recordingsCollapsed"] as? Bool, true, language)
             XCTAssertEqual(result["slots"] as? Int, 5, language)
             XCTAssertEqual(result["voices"] as? Int, 1, language)
             XCTAssertFalse((result["language"] as? String ?? "").isEmpty)
@@ -109,10 +115,44 @@ final class ParentsMenuTests: XCTestCase {
         XCTAssertEqual(fixed, true)
     }
 
+    func testInvalidRecordingCannotCreateOrOverwritePraise() throws {
+        let service = RecorderService()
+        let key = UUID().uuidString
+        let draft = FileManager.default.temporaryDirectory.appendingPathComponent(key + ".m4a")
+        defer {
+            service.delete(key: key)
+            try? FileManager.default.removeItem(at: draft)
+        }
+
+        try Data(count: 28).write(to: draft)
+        service.saveRecording(at: draft, key: key)
+        XCTAssertFalse(service.list().contains(key))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: draft.path))
+
+        // Encode actual PCM frames to exercise the same AAC container without a microphone.
+        do {
+            let file = try AVAudioFile(forWriting: draft, settings: [
+                AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 44100, AVNumberOfChannelsKey: 1
+            ])
+            let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 8192))
+            buffer.frameLength = buffer.frameCapacity
+            try XCTUnwrap(buffer.floatChannelData)[0].update(repeating: 0, count: Int(buffer.frameLength))
+            try file.write(from: buffer)
+        }
+        service.saveRecording(at: draft, key: key)
+        XCTAssertTrue(service.list().contains(key))
+        try Data().write(to: draft)
+        service.saveRecording(at: draft, key: key)
+        XCTAssertTrue(service.list().contains(key))
+        service.delete(key: key)
+        XCTAssertFalse(service.list().contains(key))
+    }
+
     func testBirthdayIsRemovedAndLegacyValueIsDeleted() async throws {
-        _ = try await js("localStorage.setItem('tm_bday','2019-07-14'); true")
+        // readyState can still be "complete" on the old page immediately after reload().
+        _ = try await js("localStorage.setItem('tm_bday','2019-07-14'); window.__beforeBirthdayReload=true; true")
         web.reload()
-        try await waitFor("document.readyState === 'complete' && !!window.__parentsText")
+        try await waitFor("!window.__beforeBirthdayReload && document.readyState === 'complete' && !!window.__parentsText")
         try await open("ro")
         let removed = try await js("localStorage.getItem('tm_bday')===null && !document.querySelector('.pa-personal,.pa-birthday,.pa-birthday-day,.pa-birthday-month') && !('personal' in window.__parentsText())") as? Bool
         XCTAssertEqual(removed, true)
