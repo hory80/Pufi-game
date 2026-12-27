@@ -353,6 +353,8 @@ function openIsland(){ try{ if(typeof ensureStart==='function') ensureStart(); }
 function close(){ placing=null; $('shop').hidden=true; root.hidden=true; clearInterval(tick); walkers=[]; try{ speechSynthesis.cancel(); }catch(e){} banner(); }
 $('back').onclick=close; $('shopb').onclick=shop; $('q').onclick=questPop;
 window.openIsland=openIsland; window.__islBanner=banner;
+/* pentru arhipelagul de pe ecranul de start: numele insulei, insigna și nivelul clădirii fiecărei lumi */
+window.__islInfo=()=>{ reload(); const es=eggState(), pd=pending(); return {title:T().title,hot:!!(es==='ready'||pd||giftReady()),badge:pd?'🏗️ !':es==='ready'?'🥚 !':giftReady()?'🎁 !':es==='wait'?'🥚 '+day().n+'/3':'🐾 '+animals().length,lv:Object.fromEntries(KEYS.map(k=>[k,lvOf(k)])),night:phase(hour())==='night'}; };
 (window.__LR=window.__LR||[]).push(()=>{ banner(); if(!root.hidden){ texts(); } });
 setTimeout(banner,0);
 })();
