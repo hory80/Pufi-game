@@ -8,7 +8,7 @@ await p.evaluate(L=>{ started=true; window.__switchLang(L); window.openRobo(); }
 await p.click('.rb-play',{force:true}); await p.waitForTimeout(600); console.log('zone story',!!await p.$('.rb-story')); await S('s1'); await goBtn(); await p.waitForTimeout(400); await S('s2');
 console.log('chip',await p.evaluate(()=>(document.querySelector('.rb-who')||{}).textContent),'| bub',await p.evaluate(()=>document.querySelector('#rb-main .rb-bubble').textContent));
 for(let i=0;i<3;i++){ await p.evaluate(()=>[...document.querySelectorAll('#rb-main button')].find(b=>b.textContent.trim()==='➡').click()); await p.waitForTimeout(120); }
-await p.evaluate(()=>[...document.querySelectorAll('#rb-main button')].find(b=>/Start|▶/.test(b.textContent)).click()); await p.waitForTimeout(2600); await S('s3');
+await p.evaluate(()=>[...document.querySelectorAll('#rb-main button')].find(b=>/Start|▶/.test(b.textContent)).click()); await p.waitForTimeout(2600); await S("s3"); await p.waitForFunction(()=>!document.getElementById("rb-ov").hidden,null,{timeout:8000}).catch(()=>{});
 console.log('ov',await p.evaluate(()=>!document.getElementById('rb-ov').hidden));
 await p.click('#rb-ovBack'); await p.waitForTimeout(600);
 // circuite: deschide stația, povestea zonei, primul nivel
