@@ -1279,7 +1279,8 @@ function nextFlag(){
   target=pool[__fresh('flag'+pool.length,()=>rnd(pool.length),Math.min(8,pool.length-2))];
   lastTarget=target; showingMap=false; $('mons').hidden=true; $('monPop').hidden=true; stopAnthem(); $('anthemBtn').hidden=true; $('fbBtn').hidden=true; $('fbPop').hidden=true;
   $('mapbox').hidden=true; $('flags').hidden=false; $('flagq').hidden=false; $('flagHelp').hidden=false;
-  const others=shuffle(pool.filter(c=>c!==target)).slice(0,3);
+  /* la „Toate țările” variantele greșite seamănă cu steagul căutat (aceleași culori, același continent), ca să conteze atenția */
+  const others=flevel==='easy'?shuffle(pool.filter(c=>c!==target)).slice(0,3):lookAlikes(target,pool);
   const box=$('flags'); box.innerHTML='';
   shuffle([target,...others]).forEach((c,i)=>{
     const bt=document.createElement('button'); bt.id='flag'+i; bt.setAttribute('aria-label',c[T().i]);
@@ -1289,6 +1290,12 @@ function nextFlag(){
   showFlagQ(); $('fmsg').textContent='';
   speakLocked(question());
 }
+/* culorile principale ale fiecărui steag: r roșu, w alb, b albastru, y galben, g verde, k negru, o portocaliu */
+const FLAG_COL={CH:'rw',RO:'byr',DE:'kry',FR:'bwr',IT:'gwr',AT:'rw',ES:'ry',GB:'bwr',US:'bwr',JP:'wr',BR:'gyb',CA:'rw',GR:'bw',PT:'gry',NL:'rwb',SE:'by',NO:'rwb',TR:'rw',IN:'owgb',AU:'bwr',MX:'gwr',AR:'bwy',PL:'wr',UA:'by',BE:'kyr',DK:'rw',KR:'wrbk',EG:'rwk',IE:'gwo',HR:'rwb',FI:'wb',HU:'rwg',MD:'byr',CN:'ry',ZA:'rbgykw',IS:'bwr'};
+function lookAlikes(t,pool){ const tc=FLAG_COL[t[3]]||'';
+  const sc=c=>{ const cc=FLAG_COL[c[3]]||''; let n=0; for(const ch of tc) if(cc.includes(ch)) n+=2; if(cc.length===tc.length) n+=1; if(c[4]===t[4]) n+=1; return n+Math.random()*1.5; };
+  const ranked=pool.filter(c=>c!==t).map(c=>[sc(c),c]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  return shuffle(ranked.slice(0,6)).slice(0,3); }
 function showFlagQ(){ if(target) $('flagq').innerHTML=T().findShow(target[T().i]); }
 function pickFlag(bt,c){
   if(locked||bt.classList.contains('wrong')) return;
