@@ -87,6 +87,9 @@ body.waiting #sb .bead{pointer-events:none}
 .tf span.cnt{background:#FFD23F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(.8rem,2.4vh,1.2rem);color:#24325F;animation:none}
 #sb .bead.sb-glow{filter:drop-shadow(0 0 7px #FFD23F) drop-shadow(0 0 3px #fff) brightness(1.25);stroke:#FFD23F;stroke-width:5}
 .abHelp{min-width:64px}
+.fhRow{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}.fhRow .msg{flex:1}.fhRow .abHelp[hidden]{display:none}
+#flagHelp{padding:4px 22px;font-size:clamp(1.3rem,min(4.5vw,3.6vh),2.2rem)}
+.flags button.flagGlow{border-color:var(--sun);box-shadow:0 0 0 6px var(--sun),0 8px 0 #B9D9F2;animation:flagGl .5s ease-in-out infinite alternate}@keyframes flagGl{to{transform:scale(1.05)}}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.tf span.need{animation:none}#sb .bead{transition:none}}
 .mapbox{position:fixed;inset:0;z-index:3;background:var(--sky);box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -517,7 +520,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
         <div class="monBtns"><button class="nextBtn alt" id="monSay"></button><button class="nextBtn" id="monClose"></button></div></div></div>
       <div class="mapBtns"><button class="nextBtn alt" id="anthemBtn" hidden></button><button class="nextBtn fb" id="fbBtn" hidden></button><button class="nextBtn" id="nextBtn"></button></div>
     </div>
-    <div class="msg" id="fmsg" aria-live="polite" style="min-height:0"></div>
+    <div class="fhRow"><div class="msg" id="fmsg" aria-live="polite" style="min-height:0"></div><button class="nextBtn abHelp" id="flagHelp" type="button">💡</button></div>
   </div>
 
   <div class="talk">
@@ -1202,13 +1205,13 @@ function nextFlag(){
   const pool=flevel==='easy'?COUNTRIES.slice(0,12):COUNTRIES;
   target=pool[__fresh('flag'+pool.length,()=>rnd(pool.length),Math.min(8,pool.length-2))];
   lastTarget=target; showingMap=false; $('mons').hidden=true; $('monPop').hidden=true; stopAnthem(); $('anthemBtn').hidden=true; $('fbBtn').hidden=true; $('fbPop').hidden=true;
-  $('mapbox').hidden=true; $('flags').hidden=false; $('flagq').hidden=false;
+  $('mapbox').hidden=true; $('flags').hidden=false; $('flagq').hidden=false; $('flagHelp').hidden=false;
   const others=shuffle(pool.filter(c=>c!==target)).slice(0,3);
   const box=$('flags'); box.innerHTML='';
   shuffle([target,...others]).forEach((c,i)=>{
     const bt=document.createElement('button'); bt.id='flag'+i; bt.setAttribute('aria-label',c[T().i]);
     bt.innerHTML=`<span class="fl">${c[0]}</span><span class="nm">${c[T().i]}</span>`;
-    bt.onclick=()=>pickFlag(bt,c); box.appendChild(bt);
+    bt.onclick=()=>pickFlag(bt,c); bt._c=c; box.appendChild(bt);
   });
   showFlagQ(); $('fmsg').textContent='';
   speakLocked(question());
@@ -1221,6 +1224,12 @@ function pickFlag(bt,c){
     $('flags').classList.remove('shake');void $('flags').offsetWidth;$('flags').classList.add('shake');
     speakLocked(T().flagWrong(c[T().i], target[T().i])); }
 }
+
+/* 💡 doar la cerere: întâi scoate câte un steag greșit (și îi spune numele), apoi arată steagul căutat */
+$('flagHelp').onclick=()=>{ if(locked||!target||showingMap) return; if(window.pufiPop) window.pufiPop('think',2400);
+  const bs=[...$('flags').children], left=bs.filter(b=>b._c!==target&&!b.classList.contains('wrong'));
+  if(left.length>1){ const b=left[rnd(left.length)]; b.classList.add('wrong'); speakLocked(T().flagWrong(b._c[T().i],target[T().i])); return; }
+  const r=bs.find(b=>b._c===target); if(r){ glowHint(r,'flagGlow',2600); speakLocked(T().findSay(target[T().i])); } };
 
 /* ---------- harta ---------- */
 let vbAnim=null;
@@ -1248,7 +1257,7 @@ function showMap(c){
   $('land').setAttribute('d',MAP_BG); $('tgt').setAttribute('d',m.d);
   $('ring').setAttribute('cx',m.c[0]); $('ring').setAttribute('cy',m.c[1]);
   setVB(0,0,960,500);
-  $('flags').hidden=true; $('flagq').hidden=true; $('mapbox').hidden=false;
+  $('flags').hidden=true; $('flagq').hidden=true; $('mapbox').hidden=false; $('flagHelp').hidden=true;
   $('mapcap').innerHTML=capHTML(c); showPostcard(c);
   setTimeout(()=>zoomTo(targetBox(m),1600),900);
   return true;
