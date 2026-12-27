@@ -40,7 +40,9 @@
 .tm-tile .e{font-size:clamp(2.6rem,7.5vh,4.2rem);line-height:1.1}
 .tm-tile.used{visibility:hidden}
 .tm-tile.hl{outline:5px solid var(--sun);transform:scale(1.06)}
-.tm-tile.tm-hint{animation:tmHint .6s ease-in-out infinite alternate;outline:5px solid var(--plum)}
+.tm-tile.tm-ghostH{animation:tmGh 1s ease-in-out infinite}@keyframes tmGh{50%{opacity:.25}}
+#tm-wm0.tm-hint,[id^=tm-wm].tm-hint{outline:none;filter:drop-shadow(0 0 8px #FFD23F) brightness(1.15)}
+.tm-hint{animation:tmHint .6s ease-in-out infinite alternate;outline:5px solid var(--plum)}
 @keyframes tmHint{to{transform:scale(1.1)}}
 .tm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%;max-width:760px;margin:0 auto}
 .tm-cal .hd{font-weight:800;text-align:center;font-size:clamp(.8rem,2vw,1.05rem);padding:2px;border-radius:10px;background:#fff}
@@ -364,7 +366,7 @@ function staticClock(t,id,r,o){ const s=clockSVG(id,r*1.2,r*1.2,r,o||{}); const 
   return s.replace(`<g id="${id}-h">`,`<g id="${id}-h" transform="rotate(${ha} ${r*1.2} ${r*1.2})">`).replace(`<g id="${id}-m">`,`<g id="${id}-m" transform="rotate(${ma} ${r*1.2} ${r*1.2})">`); }
 /* butoane de răspuns: cele cu text au 🔊 ca să le poată auzi și un copil care încă nu citește */
 function opts(ctrl,list,fn,cls,after){ const box=el('div','tm-ans'+(cls?' '+cls:'')); const items=[];
-  list.forEach(o=>{ const b=el('button',null,o.html||o.t); b.onclick=()=>{ box.dataset.stop=1; fn(o,b); };
+  list.forEach(o=>{ const b=el('button',null,o.html||o.t); const k=o.v!=null?o.v:o.i; if(k!=null) b.dataset.k=k; b.onclick=()=>{ box.dataset.stop=1; fn(o,b); };
     const say_=o.say||(o.t&&!/^\d+$/.test(o.t)?o.t:null);
     if(say_){ const w=el('div','tm-opt'); const s=el('button','tm-say','🔊'); s.onclick=e=>{ e.stopPropagation(); box.dataset.stop=1; sp(say_); }; w.append(b,s); box.appendChild(w); items.push([b,say_]); }
     else box.appendChild(b); });
@@ -372,8 +374,15 @@ function opts(ctrl,list,fn,cls,after){ const box=el('div','tm-ans'+(cls?' '+cls:
 /* carduri cu 🔊 (pentru copiii care încă nu citesc) */
 function sayTile(tl,b,text,items){ const w=el('div','tm-opt'); const s=el('button','tm-say','🔊'); s.onclick=e=>{ e.stopPropagation(); tl.dataset.stop=1; sp(text); }; w.append(b,s); tl.appendChild(w); items.push([b,text]); b._w=w; }
 function hideTile(b){ b.classList.add('used'); if(b._w) b._w.style.visibility='hidden'; }
-function helpBtn(F,fn){ const h=btn(X().help,'',fn); F.ctrl.appendChild(h); return h; }
-function blinkHint(b){ document.querySelectorAll('.tm-hint').forEach(x=>x.classList.remove('tm-hint')); b.classList.add('tm-hint'); }
+function helpBtn(F,fn){ const h=btn(X().help,'',()=>{ if(window.pufiPop) window.pufiPop('point',2400); fn(); }); F.ctrl.appendChild(h); return h; }
+/* ace-fantomă: arată unde trebuie să stea acele (clipesc), copilul le mută singur peste ele */
+function tmGhost(svg,id,cx,cy,r,t){ const old=svg.querySelector('#'+id+'-gh'); if(old) old.remove(); t=((t%720)+720)%720; const ha=t/2, ma=(t%60)*6;
+  const g=document.createElementNS(NS,'g'); g.id=id+'-gh'; g.setAttribute('pointer-events','none'); g.setAttribute('class','tm-ghostH');
+  g.innerHTML=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r*.5}" stroke="#2E6BD6" stroke-width="${r*.11}" stroke-linecap="round" stroke-dasharray="${r*.06} ${r*.05}" transform="rotate(${ha} ${cx} ${cy})"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r*.84}" stroke="#FF5D7A" stroke-width="${r*.07}" stroke-linecap="round" stroke-dasharray="${r*.06} ${r*.05}" transform="rotate(${ma} ${cx} ${cy})"/>`;
+  const hit=svg.querySelector('#'+id+'-hit'); (hit?hit.parentNode:svg).insertBefore(g,hit||null); setTimeout(()=>g.remove(),7000); }
+/* ajutorul fiecărui joc: HF e setat în show() și știe răspunsul curent */
+function addHelp(F,get){ if(F.ctrl.querySelector('.tm-help')) return; const h=helpBtn(F,()=>{ const f=get(); if(f) f(); }); h.classList.add('tm-help'); }
+function blinkHint(b){ if(!b) return; document.querySelectorAll('.tm-hint').forEach(x=>x.classList.remove('tm-hint')); b.classList.add('tm-hint'); }
 async function readAll(items,box,after){ const my=gen; await after; await wait(250); for(const [b,t] of items){ if(my!==gen||box.dataset.stop||!document.body.contains(b)) return; b.classList.add('hl'); await sp(t); b.classList.remove('hl'); await wait(150); } }
 const hmOf=t=>[Math.floor(t/60)%24,t%60];
 
@@ -415,6 +424,7 @@ function gCuckoo(li){ let ti=0, errs=0, busy=false, h=0; const F=frame('',PER,'�
   async function answer(o,b){ if(busy) return; if(o.v!==h){ errs++; if(b) b.classList.add('no'); boing(); if(li===2) F.say(X().cuSet(h)); return; }
     busy=true; if(b) b.classList.add('ok'); c.locked=true; if(li>0) await sing(svg,h,true,myGen); else svg.querySelector('#tm-cnt').textContent=h; if(myGen!==gen) return;
     chime(); award(); F.dot(ti+1); await spW(X().itIs(X().hourOnly(h)),900); if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('cuckoo',li,errs); show(); }
+  { const _sh=show; show=async()=>{ await _sh(); if(myGen===gen) addHelp(F,()=>()=>{ if(busy) return; errs++; if(li<2){ blinkHint(F.ctrl.querySelector(`[data-k="${h}"]`)); if(li===0) sing(svg,h,false,myGen); else F.say(X().cuRead); } else { tmGhost(svg,'tc',450,282,118,h*60); F.say(X().cuSet(h)); } }); }; }
   show(); }
 
 /* ---------- 3. ceasul-pizza ---------- */
@@ -432,6 +442,7 @@ function gPizza(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,'�
     else { c.locked=false; await c.set(h*60); F.say(X().pzSet(tSay(H,M))); F.ctrl.appendChild(btn(X().ok,'go',()=>answer({v:m12(c.total)},null))); } }
   async function answer(o,b){ if(busy) return; if(o.v!==tg%720){ errs++; if(b) b.classList.add('no'); boing(); F.say(tip()); return; }
     busy=true; c.locked=true; if(b) b.classList.add('ok'); chime(); award(); F.dot(ti+1); pzParty(svg); const [h,m]=hmOf(tg); await spW(X().itIs(tSay(h,m)),1000); if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('pizza',li,errs); show(); }
+  { const _sh=show; show=async()=>{ await _sh(); if(myGen===gen) addHelp(F,()=>()=>{ if(busy) return; errs++; if(read) blinkHint(F.ctrl.querySelector(`[data-k="${tg%720}"]`)); else tmGhost(svg,'tc',450,235,205,tg); F.say(tip()); }); }; }
   show(); }
 
 /* ---------- 4. gara ---------- */
@@ -453,6 +464,7 @@ function gStation(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,
   async function answer(){ if(busy) return; if(m12(c.total)!==m12(tg)){ errs++; boing(); F.say(X().stWrong); return; }
     busy=true; c.locked=true; toot(); tr.style.transform='translateX(1000px)'; puffs(svg,90,330,6); chime(); award(); F.dot(ti+1); const [h,m]=hmOf(tg);
     const msg=h24?X().st24(digi(tg,true),tSay(h,m),X().parts[partOf(tg)]):X().itIs(tSay(h,m)); await spW(msg,2300); if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('station',li,errs); show(); }
+  { const _sh=show; show=async()=>{ await _sh(); if(myGen===gen) addHelp(F,()=>()=>{ if(busy) return; errs++; tmGhost(svg,'tc',660,200,150,tg); const [h,m]=hmOf(tg); sp(tSay(h,m)); }); }; }
   show(); }
 
 /* ---------- 5. perechi ---------- */
@@ -467,6 +479,9 @@ function gMemo(li){ const F=frame(X().memoTask,0,'🧩'); const myGen=gen; const
       if(c1.i===c2.i){ setTimeout(()=>{ b1.classList.add('done'); b2.classList.add('done'); chime(); },300); found++; if(found===n){ setTimeout(()=>{ if(myGen!==gen) return; award(); finish('memo'+li,wrong<=n?3:wrong<=2*n?2:1,li<2?()=>play('memo',li+1):null); },900); } }
       else { wrong++; lockB=true; setTimeout(()=>{ [b1,b2].forEach(x=>{ x.classList.remove('up'); x.textContent='❓'; }); lockB=false; },1100); } };
     g.appendChild(b); });
+  const faceOf=q=>{ const cd=cards[q], [h,m]=hmOf(cd.t); return cd.k==='a'?`<svg viewBox="0 0 120 120">${staticClock(cd.t,'mh'+q,50)}</svg>`:(li===1?tLbl(h,m):digi(cd.t)); };
+  addHelp(F,()=>()=>{ if(lockB) return; const bs=[...g.children]; const j=bs.findIndex(x=>!x.classList.contains('done')&&!x.classList.contains('up')); if(j<0) return; const pj=cards.findIndex((cd,q)=>q!==j&&cd.i===cards[j].i&&!bs[q].classList.contains('up')); if(pj<0) return;
+    wrong++; lockB=true; blinkHint(bs[j]); [j,pj].forEach(q=>{ bs[q].innerHTML=faceOf(q); bs[q].classList.add('tm-hint'); }); { const [h,m]=hmOf(cards[j].t); sp(tSay(h,m)); } setTimeout(()=>{ [j,pj].forEach(q=>{ if(!bs[q].classList.contains('done')&&!bs[q].classList.contains('up')){ bs[q].textContent='❓'; } bs[q].classList.remove('tm-hint'); }); lockB=false; },1800); });
   sp(X().memoTask); }
 
 /* ---------- 6. cât durează (cuptorul) ---------- */
@@ -488,6 +503,7 @@ function gOven(li){ let ti=0, errs=0, busy=false; const F=frame('',PER,'👩‍�
     if(el_<dur){ errs++; boing(); F.say(X().ovEarly); return; }
     if(el_>dur){ errs++; boing(); F.say(X().ovBurn); await wait(1200); if(myGen!==gen) return; await c.set(st,true); grow(st); return; }
     busy=true; c.locked=true; ding(); chime(); award(); F.dot(ti+1); try{ confetti(14); }catch(e){} puffs(svg,640,190,3); food.style.animation='tmJump .7s ease 2'; const [h,m]=hmOf(c.total); await spW(X().ovDone(tSay(h,m)),1500); if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('oven',li,errs); show(); }
+  { const _sh=show; show=async()=>{ await _sh(); if(myGen===gen) addHelp(F,()=>()=>{ if(busy) return; errs++; tmGhost(svg,'tc',260,235,200,st+dur); const [h,m]=hmOf(st+dur); sp(X().dur(dur)+'. '+tSay(h,m)); }); }; }
   show(); }
 
 /* ---------- 7. ordonează ziua ---------- */
@@ -523,6 +539,7 @@ function gDayClk(li){ const A=X().acts; const SEQ=fresh('dc'+li,()=>daySeq(li),3
   async function answer(){ if(busy) return; const [ai,t]=SEQ[ti]; if(m12(c.total)!==m12(t)){ errs++; boing(); const [h,m]=hmOf(t); F.say(X().dcTask(A[ai][1],tSay(h,m))); return; }
     busy=true; c.locked=true; c.total=t+Math.floor(c.total/1440)*1440; c.draw(); updScene(svg,c.total,W,gy,540,960); svg.querySelector('#tm-act').textContent=A[ai][0]; chime(); award(); F.dot(ti+1);
     const [h,m]=hmOf(t); await spW(`${X().itIs(tSay(h,m))} ${A[ai][1]}!`,1400); if(myGen!==gen) return; ti++; busy=false; if(ti>=SEQ.length) return levelDone('dayclk',li,errs); show(); }
+  { const _sh=show; show=()=>{ _sh(); addHelp(F,()=>()=>{ if(busy) return; errs++; const t=SEQ[ti][1]; tmGhost(svg,'tc',300,232,182,t); const [h,m]=hmOf(t); sp(tSay(h,m)); }); }; }
   show(); }
 
 /* ---------- 9. momentele zilei ---------- */
@@ -538,17 +555,18 @@ function gMoments(){ let ti=0, errs=0, busy=false, last=-1; const F=frame('',PER
   show(); }
 
 /* ---------- 10. ieri, azi, mâine ---------- */
-function gYtm(li){ let ti=0, errs=0, busy=false; const F=frame('',PER,'📆'); const myGen=gen;
+function gYtm(li){ let ti=0, errs=0, busy=false, HF=null; const F=frame('',PER,'📆'); const myGen=gen;
   async function show(){ F.stage.innerHTML=''; F.ctrl.innerHTML='';
     if(li===0){ const pl=shuf(X().places).slice(0,3); const pn=el('div','tm-panels'); const ps=pl.map((p,i)=>{ const d=el('div','tm-panel'+(i===1?' now':''),`<span class="l">${X().ytmL[i]}</span><span class="e">${p[0]}</span><span class="s">${p[1]}</span>`); pn.appendChild(d); return d; }); F.stage.appendChild(pn);
       await F.say(X().ytmStory(pl[0][1],pl[1][1],pl[2][1])); await wait(700); if(myGen!==gen) return; ps.forEach(d=>{ d.querySelector('.e').textContent='❔'; d.querySelector('.s').textContent=''; });
-      const q=R(3); F.say(X().ytmQ[q]);
+      const q=R(3); HF=()=>blinkHint(F.ctrl.querySelector(`[data-k="${q}"]`)); F.say(X().ytmQ[q]);
       opts(F.ctrl,shuf(pl.map((p,i)=>({html:`<span style="font-size:1.6em">${p[0]}</span>`,i}))),async(o,b)=>{ if(busy) return; if(o.i!==q){ errs++; b.classList.add('no'); boing(); ps.forEach((d,i)=>{ d.querySelector('.e').textContent=pl[i][0]; }); return; }
         busy=true; b.classList.add('ok'); ps.forEach((d,i)=>{ d.querySelector('.e').textContent=pl[i][0]; d.querySelector('.s').textContent=pl[i][1]; }); chime(); award(); F.dot(ti+1); await spW(pl[q][1],900); next(); }); }
-    else { const D=X().days, [d,k]=fresh('yt'+li,()=>[R(7),R(2)],6), ans=(d+(k?1:6))%7; const strip=el('div','tm-tiles'); D.forEach((n,i)=>strip.appendChild(el('div','tm-tile',`<span class="e" style="font-size:1.6rem">${i===d?'⭐':i>=5?'🎈':'📘'}</span>${n}`))); F.stage.appendChild(strip);
+    else { const D=X().days, [d,k]=fresh('yt'+li,()=>[R(7),R(2)],6), ans=(d+(k?1:6))%7; HF=()=>blinkHint(F.ctrl.querySelector(`[data-k="${ans}"]`)); const strip=el('div','tm-tiles'); D.forEach((n,i)=>strip.appendChild(el('div','tm-tile',`<span class="e" style="font-size:1.6rem">${i===d?'⭐':i>=5?'🎈':'📘'}</span>${n}`))); F.stage.appendChild(strip);
       const qq=F.say(X().ytmD(k,D[d])); const set=new Set([ans,d,(d+(k?6:1))%7]); while(set.size<3) set.add(R(7));
       opts(F.ctrl,shuf([...set]).map(i=>({t:D[i],i})),async(o,b)=>{ if(busy) return; if(o.i!==ans){ errs++; b.classList.add('no'); boing(); return; } busy=true; b.classList.add('ok'); chime(); award(); F.dot(ti+1); await spW(D[ans],800); next(); },null,qq); } }
   async function next(){ if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('ytm',li,errs); show(); }
+  { const _sh=show; show=async()=>{ await _sh(); if(myGen===gen) addHelp(F,()=>()=>{ if(busy||!HF) return; errs++; HF(); }); }; }
   show(); }
 
 /* ---------- 11. trenul săptămânii ---------- */
@@ -572,7 +590,7 @@ function gWeek(li){ let ti=0, errs=0, busy=false; const N=li===0?2:PER; const F=
 function calGrid(y,mo,today,onTap){ const D=X().days, first=(new Date(y,mo,1).getDay()+6)%7, last=new Date(y,mo+1,0).getDate(), g=el('div','tm-cal');
   D.forEach((n,i)=>g.appendChild(el('div','hd'+(i>=5?' we':''),n.slice(0,lang==='de'?2:3).toUpperCase()))); for(let i=0;i<first;i++) g.appendChild(el('div'));
   const bt={}; for(let d=1;d<=last;d++){ const wd=(first+d-1)%7, b=el('button',(wd>=5?'we':'')+(d===today?' today':''),String(d)); b.onclick=()=>onTap(d,b); g.appendChild(b); bt[d]=b; } return {g,bt,last,first}; }
-function gCal(li){ let ti=0, errs=0, busy=false; const F=frame('',PER,'📅'); const myGen=gen; const now=new Date(), y=now.getFullYear(), mo=now.getMonth();
+function gCal(li){ let ti=0, errs=0, busy=false, HF=null; const F=frame('',PER,'📅'); const myGen=gen; const now=new Date(), y=now.getFullYear(), mo=now.getMonth();
   function show(){ F.stage.innerHTML=''; F.ctrl.innerHTML=''; const wrap=el('div',null); wrap.style.cssText='display:flex;flex-direction:column;gap:8px;width:100%;max-width:760px;margin:auto';
     wrap.appendChild(el('div','tm-calTop',`${['⛄','❄️','🌷','🐣','🌸','🍓','☀️','🏖️','🎒','🎃','🍂','🎄'][mo]} ${X().months[mo]} ${y}`));
     let today=now.getDate(); const last=new Date(y,mo+1,0).getDate();
@@ -584,11 +602,13 @@ function gCal(li){ let ti=0, errs=0, busy=false; const F=frame('',PER,'📅'); c
         if(d===target){ busy=true; await wait(500); F.say(X().calHow); const set=new Set([tgCount]); while(set.size<3){ const v=tgCount+RR(-2,2); if(v>0) set.add(v); }
           opts(F.ctrl,shuf([...set]).map(v=>({t:String(v),v})),async(o,bb)=>{ if(o.v!==tgCount){ errs++; bb.classList.add('no'); boing(); return; } bb.classList.add('ok'); chime(); award(); F.dot(ti+1); await spW(String(tgCount),800); nx(); },'big'); } } });
     wrap.appendChild(cg.g); F.stage.appendChild(wrap);
+    if(li===0) HF=()=>blinkHint(cg.bt[target]); else if(li===2) HF=()=>{ const o=F.ctrl.querySelector(`[data-k="${tgCount}"]`); blinkHint(o||cg.bt[nextD]); };
     if(li===0){ const ks=[0,1,2].filter(k=>k===0||(k===1&&today<last)||(k===2&&today>1)); kind=pick(ks); target=today+[0,1,-1][kind]; F.say([X().calToday,X().calTom,X().calYes][kind]); }
-    else if(li===1){ const d=fresh('cw',()=>RR(1,last),8), wd=(cg.first+d-1)%7; const qq=F.say(X().calWd(d)); cg.bt[d].classList.add('mark'); const set=new Set([wd]); while(set.size<3) set.add(R(7));
+    else if(li===1){ const d=fresh('cw',()=>RR(1,last),8), wd=(cg.first+d-1)%7; const qq=F.say(X().calWd(d)); HF=()=>blinkHint(F.ctrl.querySelector(`[data-k="${wd}"]`)); cg.bt[d].classList.add('mark'); const set=new Set([wd]); while(set.size<3) set.add(R(7));
       opts(F.ctrl,shuf([...set]).map(i=>({t:X().days[i],i})),async(o,b)=>{ if(busy) return; if(o.i!==wd){ errs++; b.classList.add('no'); boing(); return; } busy=true; b.classList.add('ok'); chime(); award(); F.dot(ti+1); await spW(X().days[wd],800); nx(); },null,qq); }
     else { target=Math.min(last,today+RR(3,9)); tgCount=target-today; cg.bt[target].style.outline='4px dashed var(--berry)'; F.say(X().calCount(target)); } }
   async function nx(){ if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('calm',li,errs); show(); }
+  { const _sh=show; show=()=>{ _sh(); addHelp(F,()=>()=>{ if(busy&&!F.ctrl.querySelector('[data-k]')) return; if(!HF) return; errs++; HF(); }); }; }
   show(); }
 
 /* ---------- 13. roata lunilor ---------- */
@@ -600,18 +620,19 @@ function wheelSVG(){ let s=`<svg viewBox="0 0 620 620"><circle cx="310" cy="310"
     if(i===cm) s+=`<text x="${310+Math.sin(am)*210}" y="${310-Math.cos(am)*210-18}" font-size="26" text-anchor="middle" pointer-events="none">⭐</text>`;
     }
   return s+`<circle cx="310" cy="310" r="78" fill="#fff" stroke="#24325F" stroke-width="5"/><text id="tm-wc" x="310" y="335" font-size="70" text-anchor="middle">🎡</text></svg>`; }
-function gMonths(li){ let ti=0, errs=0, busy=false, k=0; const N=li===0?1:PER; const F=frame('',N,'🎡'); const myGen=gen; const M=X().months;
+function gMonths(li){ let ti=0, errs=0, busy=false, k=0, HF=null; const N=li===0?1:PER; const F=frame('',N,'🎡'); const myGen=gen; const M=X().months;
   F.stage.innerHTML=wheelSVG(); const svg=F.stage.firstChild, wc=svg.querySelector('#tm-wc'); let tg=0;
   for(let i=0;i<12;i++) svg.querySelector('#tm-wm'+i).addEventListener('click',()=>tap(i));
   async function tap(i){ if(busy) return; const p=svg.querySelector('#tm-wm'+i); wc.textContent=SEM[seasonOf(i)];
     if(li===0){ if(i!==k){ errs++; boing(); return; } p.setAttribute('opacity','.55'); blip(); sp(M[i]); k++; if(k===12){ busy=true; chime(); award(); F.dot(1); await spW(X().ladder[3].replace(/^\S+\s/,''),1200); if(myGen!==gen) return; levelDone('months',0,errs); } return; }
     if(li===1){ if(i!==tg){ errs++; boing(); return; } busy=true; p.setAttribute('opacity','.55'); svg.style.transition='transform 1.2s cubic-bezier(.3,1.3,.6,1)'; svg.style.transform=`rotate(${(svg._r=(svg._r||0)+360)}deg)`; chime(); award(); F.dot(ti+1); await spW(M[i],800); nx(); } else sp(M[i]); }
   function show(){ F.ctrl.innerHTML=''; for(let i=0;i<12;i++) svg.querySelector('#tm-wm'+i).setAttribute('opacity','1');
-    if(li===0){ F.say(X().moOrder); return; }
-    const m=fresh('mo'+li,()=>R(12),6); if(li===1){ tg=(m+1)%12; F.say(X().moAfter(M[m])); svg.querySelector('#tm-wm'+m).setAttribute('opacity','.7'); }
-    else { const s=seasonOf(m); const qq=F.say(X().moSeas(M[m])); svg.querySelector('#tm-wm'+m).setAttribute('opacity','.6');
+    if(li===0){ HF=()=>blinkHint(svg.querySelector('#tm-wm'+k)); F.say(X().moOrder); return; }
+    const m=fresh('mo'+li,()=>R(12),6); if(li===1){ tg=(m+1)%12; HF=()=>blinkHint(svg.querySelector('#tm-wm'+tg)); F.say(X().moAfter(M[m])); svg.querySelector('#tm-wm'+m).setAttribute('opacity','.7'); }
+    else { const s=seasonOf(m); HF=()=>blinkHint(F.ctrl.querySelector(`[data-k="${s}"]`)); const qq=F.say(X().moSeas(M[m])); svg.querySelector('#tm-wm'+m).setAttribute('opacity','.6');
       opts(F.ctrl,[0,1,2,3].map(i=>({html:`${SEM[i]} ${X().seasT[i]}`,say:X().seasT[i],i})),async(o,b)=>{ if(busy) return; if(o.i!==s){ errs++; b.classList.add('no'); boing(); return; } busy=true; b.classList.add('ok'); chime(); award(); F.dot(ti+1); await spW(`${M[m]}: ${X().seas[s]}`,900); nx(); },null,qq); } }
   async function nx(){ if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('months',li,errs); show(); }
+  { const _sh=show; show=()=>{ _sh(); addHelp(F,()=>()=>{ if(busy||!HF) return; errs++; HF(); }); }; }
   show(); }
 
 /* ---------- 14. copacul anotimpurilor ---------- */
@@ -652,6 +673,7 @@ function gDress(){ let ti=0, errs=0, busy=false; const order=shuf([0,1,2,3]); co
       if(!good.includes(e)){ errs++; b.classList.add('no'); boing(); sp(X().dressNo[s]); return; } b.classList.add('ok'); b.style.visibility='hidden'; sc.querySelector('#tm-wear').insertAdjacentHTML('beforeend',`<span style="animation:rdPop .4s">${e}</span>`); blip(); got++;
       if(got===3){ busy=true; chime(); award(); F.dot(ti+1); try{ confetti(14); }catch(_){} await spW(X().seasT[s]+'!',1200); if(myGen!==gen) return; ti++; busy=false; if(ti>=4) return levelDone('dress',0,errs); show(); } }; box.appendChild(b); });
     F.ctrl.appendChild(box); }
+  { const _sh=show; show=()=>{ _sh(); addHelp(F,()=>()=>{ if(busy) return; errs++; const s=order[ti]; const b=[...F.ctrl.querySelectorAll('.tm-ans button')].find(x=>WEAR[s].includes(x.textContent)&&!x.classList.contains('ok')); blinkHint(b); }); }; }
   show(); }
 
 /* ---------- 16. sortează pe anotimpuri ---------- */
@@ -662,6 +684,7 @@ function gSort(){ let ti=0, errs=0, busy=false; const N=8; const F=frame(X().sor
   F.ctrl.appendChild(box);
   function show(){ bs.forEach(b=>b.classList.remove('no')); big.textContent=pool[ti][0]; sp(X().sortTask); }
   async function answer(i,b){ if(busy) return; if(i!==pool[ti][1]){ errs++; b.classList.add('no'); boing(); return; } busy=true; cnt[i]++; b.querySelector('.c').textContent='🧺 '+cnt[i]; chime(); award(); F.dot(ti+1); await spW(X().seasT[i],700); if(myGen!==gen) return; ti++; busy=false; if(ti>=N) return levelDone('sort',0,errs); show(); }
+  addHelp(F,()=>()=>{ if(busy) return; errs++; blinkHint(bs[pool[ti][1]]); sp(X().seasT[pool[ti][1]]); });
   show(); }
 
 
@@ -687,6 +710,7 @@ function gWake(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,'�
     await wait(1100); if(myGen!==gen) return; q('#tm-wk1').setAttribute('stop-color','#FFB27A'); q('#tm-wk2').setAttribute('stop-color','#BFE6FF'); q('#tm-wkSky').textContent='🌞'; q('#tm-wkSt').setAttribute('opacity',0);
     q('#tm-curL').style.transform='scaleX(.35)'; q('#tm-curR').style.transform='scaleX(.35)'; q('#tm-wkZ').setAttribute('opacity',0); q('#tm-wkF').textContent='🦊'; q('#tm-wkP').style.animation='tmJump .6s ease 3';
     chime(); award(); F.dot(ti+1); const [h,m]=hmOf(tg); await spW(X().wakeDone+' '+X().itIs(tSay(h,m)),1800); if(myGen!==gen) return; ti++; busy=false; if(ti>=PER) return levelDone('wake',li,errs); show(); }
+  { const _sh=show; show=async()=>{ await _sh(); if(myGen===gen) addHelp(F,()=>()=>{ if(busy) return; errs++; tmGhost(svg,'tc',195,230,150,tg); const [h,m]=hmOf(tg); F.say(X().wakeTask(tSay(h,m))); }); }; }
   show(); }
 
 /* ---------- 18. baloanele cu ore ---------- */
@@ -706,6 +730,7 @@ function gBalloon(li){ let ti=0, errs=0, busy=false, tg=0; const N=6; const F=fr
     busy=true; snd(220,.08,'square',.12); b.style.animationPlayState='paused'; b.firstChild.style.animation='tmPop .35s forwards'; chime(); award(); F.dot(ti+1); const [h,m]=hmOf(tg); await spW(X().itIs(tSay(h,m)),1000); if(myGen!==gen) return;
     ti++; busy=false; if(ti>=N) return levelDone('balloon',li,errs); round(false); }
   F.ctrl.appendChild(btn(X().listen,'',()=>{ const [h,m]=hmOf(tg); sp(X().balTask(tSay(h,m))); }));
+  addHelp(F,()=>()=>{ if(busy) return; const b=sky.querySelector(`[data-t="${tg}"]`); if(!b) return; errs++; b.style.animationPlayState='paused'; b.firstChild.style.boxShadow='0 0 0 8px #FFD23F, 0 0 30px #FFD23F'; setTimeout(()=>{ if(b.isConnected){ b.style.animationPlayState=''; b.firstChild.style.boxShadow=''; } },3500); });
   round(false); }
 
 /* ================= meniuri ================= */
