@@ -6,11 +6,15 @@ Rulează din rădăcina repo-ului: python3 tools/worlds/build_worlds.py"""
 import base64, io, json, os
 from PIL import Image
 RAW='worlds/raw'; OUT='src/late_worlds_img.html'
+# fundaluri încă nefolosite în joc (RoboPufi și Pufi au deja peisajul lor): rămân în repo, nu intră în aplicație
+SKIP={'bg-robo','bg-pufi'}
 data={}
 if os.path.isdir(RAW):
     for f in sorted(os.listdir(RAW)):
         if not f.endswith('.png') or f.startswith('_'): continue
-        name=f[:-4]; im=Image.open(os.path.join(RAW,f)).convert('RGBA')
+        name=f[:-4]
+        if name in SKIP: continue
+        im=Image.open(os.path.join(RAW,f)).convert('RGBA')
         if name.startswith('island-'):
             key='w-'+name[7:]; bb=im.getchannel('A').point(lambda a:255 if a>8 else 0).getbbox() or (0,0,*im.size)
             im=im.crop(bb); w=560; im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS); q=82

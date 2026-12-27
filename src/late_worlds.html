@@ -26,6 +26,17 @@
 #ar-portal .sw{position:absolute;left:var(--x);top:var(--y);width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;background:repeating-conic-gradient(from 0deg,var(--c) 0 14deg,#fff 14deg 22deg,var(--c2) 22deg 36deg);animation:arSpin 1.4s linear infinite}
 #ar-portal .ct{position:absolute;left:var(--x);top:var(--y);width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 18%,rgba(255,255,255,0) 70%)}
 @media (max-height:520px) and (orientation:landscape){#hm-root.arch-on{gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 6px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}#hm-root.arch-on #hm-title small{display:none}#hm-root.arch-on #hm-title{font-size:1.5rem;margin:0}#hm-root.arch-on .hm-head{flex-wrap:nowrap}}
+/* fundalul fiecărei lumi în meniuri (task 10, etapa 2): cardurile devin „stații” pe peisaj */
+.wbg-on{background-size:cover!important;background-position:center 62%!important;background-repeat:no-repeat!important}
+.wbg-on .rb-card,.wbg-on .rd-card,.wbg-on .ch-card,.wbg-on .sa-card,.wbg-on .tm-world{background-color:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 7px 0 rgba(36,50,95,.22),0 10px 22px rgba(36,50,95,.18)!important;border:3px solid rgba(255,255,255,.95)!important}
+.wbg-on .tm-world{background-image:none!important}
+.wbg-on .rb-card.lock{background-color:rgba(235,238,245,.85)!important}
+.wbg-on .rb-bubble,.wbg-on .rd-bubble{box-shadow:0 6px 16px rgba(36,50,95,.2)}
+.wbg-on .rb-top h2,.wbg-on>.rb-top h2,.wbg-on h1,.wbg-on .rd-top h2{text-shadow:0 2px 0 #fff,0 0 12px #fff}
+.wbg-on .tm-ladder,.wbg-on .rd-grp h3,.wbg-on .rd-grp>h3{background:rgba(255,255,255,.85);border-radius:999px;padding:2px 12px}
+body.wbg-flags{background-image:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0) 25%),var(--wbgw)!important;background-size:cover!important;background-position:center 60%!important;background-attachment:fixed}
+body.wbg-flags .flags button{background-color:rgba(255,255,255,.9);box-shadow:0 8px 0 rgba(36,50,95,.2),0 10px 22px rgba(36,50,95,.18)}
+body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;padding:4px 16px}
 @keyframes arBob{50%{transform:translateY(-6px)}}
 @keyframes arTap{40%{transform:scale(1.12,.9)}70%{transform:scale(.96,1.06)}}
 @keyframes arSpin{to{transform:rotate(360deg)}}
@@ -49,6 +60,13 @@ const W={math:['#FFB703','#FF7A00'],read:['#FF6B9A','#C2185B'],time:['#3BC48A','
 /* poziții: peisaj 1600×1000, portret 1000×1600 */
 const POS={land:{c:[800,560,1.25],math:[250,290],read:[620,185],time:[985,185],shapes:[1350,290],world:[1370,735],robo:[1010,880],chess:[590,880],pufi:[230,735]},
            por:{c:[500,820,1.2],math:[250,250],read:[750,250],time:[215,560],shapes:[785,560],world:[215,1090],robo:[785,1090],chess:[260,1420],pufi:[740,1420]}};
+/* cu imaginile finale (task 10): insule mai mari, altă așezare; VB = mărimea hărții */
+const POS2={land:{c:[800,660],math:[250,295],read:[620,295],time:[985,295],shapes:[1350,295],pufi:[230,705],world:[1370,705],chess:[470,950],robo:[1130,950]},
+            por:{c:[500,1080],math:[250,285],read:[750,285],time:[250,695],shapes:[750,695],world:[250,1470],robo:[750,1470],chess:[250,1865],pufi:[750,1865]}};
+const VB2={land:[1600,1085],por:[1000,1985]}, SZ2={land:[330,400],por:[380,400]};
+/* unde e portalul în fiecare imagine (fracții din lățime/înălțime) */
+const PF={math:[.67,.33],read:[.72,.26],time:[.70,.45],shapes:[.67,.40],world:[.74,.40],robo:[.63,.42],chess:[.68,.46],pufi:[.75,.48],home:[.5,.45]};
+const OWN=()=>!!((window.__WORLDIMG||{})['w-math']);
 const H=()=>{ try{ return window.__hmT?window.__hmT():{}; }catch(e){ return {}; } };
 const info=()=>{ try{ return window.__islInfo?window.__islInfo():{title:'',lv:{}}; }catch(e){ return {title:'',lv:{}}; } };
 let por=false, boat=[0,0], busy=false, cur=null;
@@ -67,9 +85,14 @@ function portal(k,x,y,s,lv){ const [c,c2]=W[k], id='ap'+k; let sp='';
     <g fill="#FFF3A6">${sp}</g></g>`; }
 
 /* insula provizorie (desen) sau imaginea insulei din task 10, dacă există */
-function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:1;
+function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:1; let labY=center?78:62;
   let g=`<g class="ar-isl" data-k="${k}" transform="translate(${x} ${y})"><g class="ar-bob" style="animation-delay:${(x%7)*.3}s">`;
-  if(own){ const [w,h]=dims('w-'+k), ww=330*sc, hh=ww*h/w; g+=`<image href="${own}" x="${-ww/2}" y="${-hh*.78}" width="${ww}" height="${hh}"/>`; }
+  if(own){ const [w,h]=dims('w-'+k), ww=SZ2[por?'por':'land'][center?1:0], hh=ww*h/w; labY=hh*.2+24;
+    g+=`<image href="${own}" x="${-ww/2}" y="${-hh*.78}" width="${ww}" height="${hh}"/>`;
+    if(!center){ const [fx,fy]=PF[k], px=-ww/2+fx*ww, py=-hh*.78+fy*hh, r=ww*.1, c=W[k][0];
+      g+=`<defs><radialGradient id="arpg${k}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${px}" cy="${py}" r="${r*1.6}" fill="url(#arpg${k})" class="ar-glow" style="mix-blend-mode:screen"/>`;
+      let sp=''; for(let i=0;i<2+lv*2;i++){ const a=Math.PI*2*i/(2+lv*2)-Math.PI/2, rr=r*(1.5+(i%2)*.4); sp+=`<text class="ar-tw" x="${(px+Math.cos(a)*rr).toFixed(1)}" y="${(py+Math.sin(a)*rr+6).toFixed(1)}" font-size="${16+(i%3)*5}" text-anchor="middle" style="animation-delay:${(i*.37).toFixed(2)}s">✦</text>`; }
+      g+=`<g fill="#FFF3A6" pointer-events="none">${sp}</g>`; } }
   else { g+=`<ellipse cx="0" cy="8" rx="${158*sc}" ry="${50*sc}" fill="#fff" opacity=".55" class="ar-glow"/>
       <ellipse cx="0" cy="0" rx="${148*sc}" ry="${46*sc}" fill="#F6D58A"/><ellipse cx="0" cy="-8" rx="${124*sc}" ry="${36*sc}" fill="#7BD35A"/><ellipse cx="-10" cy="-14" rx="${96*sc}" ry="${24*sc}" fill="#94E06F" opacity=".7"/>`;
     if(center){ const bu=imgURL('b-pufi'), pu=imgURL('pufi-idle'); if(bu){ const [w,h]=dims('b-pufi'), hh=190, ww=hh*w/h; g+=`<image href="${bu}" x="${-ww/2-40}" y="${-hh-6}" width="${ww}" height="${hh}"/>`; }
@@ -79,7 +102,7 @@ function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:
       g+=portal(k,62,-6,.95,lv); } }
   g+='</g>';
   const lab=name||'', fs=center?36:32, tw=Math.max(120,lab.length*fs*.62+(center?36:84));
-  g+=`<g transform="translate(0 ${center?78:62})"><rect x="${-tw/2}" y="-26" width="${tw}" height="50" rx="25" fill="#fff" stroke="${center?'#FF7A3D':W[k][0]}" stroke-width="4"/>
+  g+=`<g transform="translate(0 ${labY})"><rect x="${-tw/2}" y="-26" width="${tw}" height="50" rx="25" fill="#fff" stroke="${center?'#FF7A3D':W[k][0]}" stroke-width="4"/>
     <text x="${center?0:-20}" y="11" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#24325f" font-family="var(--display)">${lab.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
     ${center?'':`<g transform="translate(${tw/2-27} 0)"><circle r="17" fill="${W[k][0]}"/><text y="8" font-size="20" text-anchor="middle">${'⭐'}</text></g>`}</g>`;
   return g+'</g>'; }
@@ -97,14 +120,14 @@ function boatSVG(){ const pu=imgURL('pufi-idle'); let p=''; if(pu){ const [w,h]=
   return `<g class="ar-boat" id="ar-boat"><g class="ar-rock"><path d="M-12 -40 V-130 L46 -52 Z" fill="#fff" stroke="#E6E6F0" stroke-width="3"/><line x1="-14" y1="-20" x2="-14" y2="-136" stroke="#8A5A2B" stroke-width="5"/>${p}<path d="M-66 -12 H66 L48 22 H-48 Z" fill="#E86B3A" stroke="#9C3E16" stroke-width="4" stroke-linejoin="round"/><path d="M-58 -4 H58" stroke="#FFD166" stroke-width="5"/></g></g>`; }
 
 function draw(){ let a=document.getElementById('arch'); if(!a) return; const r=a.getBoundingClientRect(); if(!r.width||!r.height) return;
-  por=r.width/r.height<1; const asp=r.width/r.height, f=por?1:Math.max(1,Math.min(1.4,asp/1.6)); const B=POS[por?'por':'land'], P=Object.fromEntries(Object.entries(B).map(([k,v])=>[k,por?v:[(v[0]-800)*f+800*f,v[1],v[2]]])); cur=P; const Wd=por?1000:Math.round(1600*f), Hd=por?1600:1000, I=info(), h=H(), night=!!I.night;
+  por=r.width/r.height<1; const own=OWN(), asp=r.width/r.height, f=por?1:Math.max(1,Math.min(1.4,asp/(own?1.51:1.6))); const B=(own?POS2:POS)[por?'por':'land'], P=Object.fromEntries(Object.entries(B).map(([k,v])=>[k,por?v:[(v[0]-800)*f+800*f,v[1],v[2]]])); cur=P; const Wd=por?1000:Math.round(1600*f), Hd=own?VB2[por?'por':'land'][1]:(por?1600:1000), I=info(), h=H(), night=!!I.night;
   /* „cover”: harta umple tot cadrul; pozițiile se adaptează la proporția ecranului */
   const vbW=Wd, vbH=Hd; let svg=`<svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="xMidYMid meet">${sea(vbW,vbH,night)}`;
   const ks=['math','read','time','shapes','world','robo','chess','pufi'];
   ks.forEach(k=>{ const [x,y]=P[k]; svg+=island(k,x,y,(I.lv||{})[k]||0,h[k]||k,false); });
   const [cx,cy]=P.c; svg+=island('home',cx,cy,0,I.title||'🏝️',true);
-  if(I.badge) svg+=`<g transform="translate(${cx+150} ${cy-210})" class="${I.hot?'ar-hot':''}" pointer-events="none"><rect x="-58" y="-26" width="116" height="48" rx="24" fill="${I.hot?'#FFD43B':'#fff'}" stroke="#24325f" stroke-width="3"/><text y="10" font-size="28" font-weight="800" text-anchor="middle" fill="#24325f">${I.badge}</text></g>`;
-  boat=[cx+(por?330:-330),cy+(por?30:40)]; svg+=`<g transform="translate(${boat[0]} ${boat[1]})">${boatSVG()}</g></svg>`;
+  if(I.badge) svg+=`<g transform="translate(${cx+(OWN()?(por?215:-215):150)} ${cy-(OWN()?(por?70:225):210)})" pointer-events="none"><g class="${I.hot?'ar-hot':''}"><rect x="-58" y="-26" width="116" height="48" rx="24" fill="${I.hot?'#FFD43B':'#fff'}" stroke="#24325f" stroke-width="3"/><text y="10" font-size="28" font-weight="800" text-anchor="middle" fill="#24325f">${I.badge}</text></g></g>`;
+  boat=[cx+(por?330:-300),cy+(por?30:(OWN()?-5:40))]; svg+=`<g transform="translate(${boat[0]} ${boat[1]})">${boatSVG()}</g></svg>`;
   a.innerHTML=svg;
   a.querySelectorAll('.ar-isl').forEach(g=>g.addEventListener('click',()=>go(g.dataset.k,g))); }
 
@@ -116,7 +139,8 @@ function go(k,g){ if(busy) return; const open=()=>k==='home'?(window.openIsland&
   const svg=g.ownerSVGElement, P=cur, [tx,ty]=k==='home'?P.c:P[k], b=svg.querySelector('#ar-boat');
   if(b){ const dx=tx-boat[0]+(tx>boat[0]?-150:150), dy=ty-boat[1]+70; b.style.transform=`translate(${dx}px,${dy}px)`; }
   /* poziția portalului pe ecran */
-  const pt=svg.createSVGPoint(); pt.x=tx+(k==='home'?0:62); pt.y=ty-50; const sp=pt.matrixTransform(svg.getScreenCTM());
+  const pt=svg.createSVGPoint(); pt.x=tx+(k==='home'?0:62); pt.y=ty-50;
+  const im=g.querySelector('image'); if(OWN()&&im){ const ww=+im.getAttribute('width'), hh=+im.getAttribute('height'), [fx,fy]=PF[k]||[.5,.45]; pt.x=tx-ww/2+fx*ww; pt.y=ty-hh*.78+fy*hh; } const sp=pt.matrixTransform(svg.getScreenCTM());
   const c=k==='home'?['#FFB27A','#FF7A3D']:W[k];
   setTimeout(()=>{ const o=document.createElement('div'); o.id='ar-portal'; o.style.setProperty('--x',sp.x+'px'); o.style.setProperty('--y',sp.y+'px'); o.style.setProperty('--c',c[0]); o.style.setProperty('--c2',c[1]);
     o.innerHTML='<div class="sw"></div><div class="ct"></div>'; document.body.appendChild(o); void o.offsetWidth; o.classList.add('open'); whoosh(1);
@@ -138,5 +162,21 @@ let rt=null; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(ref
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
 setTimeout(refresh,60);
 window.__archRefresh=refresh;
+/* ---- interiorul lumilor: fundalul propriu în meniuri, nu și în timpul jocului ---- */
+const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card']];
+const bgURL={};
+function bgFor(w){ if(!(w in bgURL)) bgURL[w]=imgURL('wbg-'+w); return bgURL[w]; }
+function skin(){ ROOTW.forEach(([id,w,sel])=>{ const r=document.getElementById(id); if(!r) return; const u=bgFor(w); if(!u){ r.classList.remove('wbg-on'); return; }
+  const vis=!r.hidden&&[...r.querySelectorAll(sel)].some(c=>c.offsetParent!==null);
+  if(vis){ if(!r.classList.contains('wbg-on')){ r.style.backgroundImage=`linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 22%),url(${u})`; r.classList.add('wbg-on'); } }
+  else if(r.classList.contains('wbg-on')){ r.classList.remove('wbg-on'); r.style.backgroundImage=''; } });
+  /* Steagurile (Lumea) sunt în pagina principală: fundalul portului doar cât e vizibil jocul cu steaguri */
+  const fv=document.getElementById('flagView'), u=bgFor('world'), b=document.body, hmr=document.getElementById('hm-root');
+  const on=!!(u&&fv&&!fv.hidden&&fv.offsetParent!==null&&(!hmr||hmr.hidden));
+  if(on&&!b.classList.contains('wbg-flags')){ b.classList.add('wbg-flags'); b.style.setProperty('--wbgw',`url(${u})`); } else if(!on&&b.classList.contains('wbg-flags')) b.classList.remove('wbg-flags'); }
+let sk=0; const skinSoon=()=>{ if(sk) return; sk=requestAnimationFrame(()=>{ sk=0; skin(); }); };
+setTimeout(()=>{ ROOTW.forEach(([id])=>{ const r=document.getElementById(id); if(r) new MutationObserver(skinSoon).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']}); }); ['flagView','hm-root'].forEach(id=>{ const r=document.getElementById(id); if(r) new MutationObserver(skinSoon).observe(r,{attributes:true,attributeFilter:['hidden']}); }); skin(); },120);
+window.__worldSkin=skin;
+
 })();
 </script>
