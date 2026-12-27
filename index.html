@@ -12059,12 +12059,12 @@ async function next(){ const my=run; if(!run||run.dead) return; if(run.i>=run.c.
   const it=genItem(run.c); run.items[run.i]=it; it.given=null; run.ans=''; run.busy=true; setOut(); prog(); $('keys').classList.add('off');
   const st=$('stage'); st.className='sp-stage';
   const trackHTML=run.mode==='sprint'?`<div class="sp-track"><span id="sp-ghost" style="left:4%">👻</span><span id="sp-me" style="left:4%">🦊</span><span class="fin">🏁</span></div>`:'';
-  if(it.kind==='flash'){ st.innerHTML='<div class="sp-dot"></div>'; await wait(700); const ms=run.c.s*1000, show=Math.max(60,ms*.78), gap=Math.max(40,ms-show);
+  if(it.kind==='flash'){ st.innerHTML='<div class="sp-dot"></div>'; await wait(700); if(run!==my) return; const ms=my.c.s*1000, show=Math.max(60,ms*.78), gap=Math.max(40,ms-show);
     for(const v of it.seq){ if(run!==my||run.dead) return; st.innerHTML=`<div class="sp-num${v<0?' neg':''}">${v<0?'−':''}${Math.abs(v)}</div>`; if(ms>=300) tick(1046,.04); await hold(show); if(run!==my) return; st.innerHTML=''; await hold(gap); }
     if(run!==my) return; st.innerHTML='<div class="sp-num" style="opacity:.5">?</div>'; }
-  else if(it.kind==='listen'){ st.innerHTML='<div class="sp-ear">👂</div>'; await sp(X().listen); await wait(400);
+  else if(it.kind==='listen'){ st.innerHTML='<div class="sp-ear">👂</div>'; await sp(X().listen); await wait(400); if(run!==my) return;
     for(let i=0;i<it.seq.length;i++){ if(run!==my||run.dead) return; const v=it.seq[i]; const t=(i?(v<0?X().minus:X().plus)+' ':'')+Math.abs(v); const ok=await sp(t);
-      if(ok===false){ st.innerHTML=`<div class="sp-num${v<0?' neg':''}">${v<0?'−':''}${Math.abs(v)}</div>`; await wait(1200); st.innerHTML='<div class="sp-ear">👂</div>'; } await wait(run.c.p*1000); }
+      if(ok===false){ st.innerHTML=`<div class="sp-num${v<0?' neg':''}">${v<0?'−':''}${Math.abs(v)}</div>`; await wait(1200); st.innerHTML='<div class="sp-ear">👂</div>'; } if(run!==my) return; await wait(my.c.p*1000); }
     if(run!==my) return; st.innerHTML='<div class="sp-num" style="opacity:.5">?</div>'; }
   else if(it.kind==='cols'){ const n=it.seq.length, H=st.clientHeight-(run.mode==='sprint'?64:20), mx=Math.max(...it.seq.map(v=>String(Math.abs(v)).length))+1, fs=Math.max(16,Math.min(74,H/((n+1)*1.18+.6),(st.clientWidth-50)/(mx*.62)))+'px';
     st.innerHTML=trackHTML+`<div class="sp-col" style="font-size:${fs};${run.mode==='sprint'?'margin-top:50px':''}">${it.seq.map(v=>`<span>${v<0?'−':''}${Math.abs(v)}</span>`).join('')}<span class="ln2">?</span></div>`; }
