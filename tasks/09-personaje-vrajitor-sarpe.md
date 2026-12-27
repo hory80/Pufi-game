@@ -95,4 +95,7 @@ The small friendly snake, exactly the same character as the reference (same lime
 
 ## Raport
 
-_(Codex completează aici: ce s-a generat, ce a eșuat, instrumentul folosit, transparență reală sau magenta.)_
+- Am generat cu OpenAI Image Generation (`image_gen`) cele 6 imagini din [wizard](../chars/raw/wizard/) și [snake](../chars/raw/snake/), în ordinea `idle`, `worried`, `happy`. Am folosit integral prompturile de mai sus, fiecare urmat de „Stil comun”. Pentru ambele ipostaze de bază am folosit referințele cu pisica, veverița și Pufi. Celelalte expresii au ca referință propriul `idle.png`.
+- Cinci imagini au reușit din prima. Prima încercare pentru `snake/happy.png` avea un halou gălbui între corp și coadă. Am păstrat a doua variantă. Toate cele 6 fișiere sunt gata.
+- Am ajustat proporțional încadrarea cu `sips` și am verificat fiecare PNG la 1024 × 1024 px, cu `hasAlpha: yes` și fundal complet transparent, fără magenta. Personajele ocupă 81–84% din înălțime, cu baza la 90–91%. Pe [planșa D](../chars/raw/_sheet-D.png) am verificat expresiile, culorile și contururile. Personajele sunt întregi, fără umbre pe sol, text, simboluri sau obiecte suplimentare.
+- Am compilat și lansat jocul dintr-o copie temporară a surselor pe simulatoarele iPhone 18 Pro Max și iPad Pro 13″ (M5). Meniul principal s-a afișat pe ambele. Claude va integra imaginile în nivelurile 8 și 10 din „Grădina bunicii”. Afișarea lor în joc rămâne de verificat după integrare.
