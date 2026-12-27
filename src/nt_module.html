@@ -60,11 +60,11 @@ const VOICE_AS={narr:{pitch:1,rate:.9},robo:{pitch:.86,rate:.93},friend:{pitch:1
 window.__voiceAs=VOICE_AS;
 const speakable=t=>String(t).replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[→←↑↓•×✓✔✖]/g,' ').replace(/[ \t]{2,}/g,' ').trim();
 window.__nativeSay=async(text,opts)=>{ opts=opts||{}; if(typeof voiceOn!=='undefined'&&!voiceOn) return false;
-  let t=(typeof fixSpeech==='function')?fixSpeech(text):text; if(PUFI[lang]) t=t.replace(/Pufi(?=s?\b)/g,PUFI[lang]); if(!opts.words) t=speakable(t);
+  let t=opts.lang?String(text):(typeof fixSpeech==='function')?fixSpeech(text):text; if(PUFI[lang]&&!opts.lang) t=t.replace(/Pufi(?=s?\b)/g,PUFI[lang]); if(!opts.words) t=speakable(t);
   const vp=VOICE_AS[opts.as]||VOICE_AS.narr;
   const pr=recs.filter(k=>/^praise/.test(k)); /* doar lauda părintelui, nu înregistrările din benzi desenate */
   if(praiseNext&&pr.length){ praiseNext=false; lastPraise=Date.now(); await N.call('rec.play',{key:pr[Math.floor(Math.random()*pr.length)]}); }
-  return N.call('speak',{text:t,lang,rate:opts.rate||vp.rate,pitch:vp.pitch,words:!!opts.words,pause:!opts.words}); };
+  return N.call('speak',{text:t,lang:opts.lang||lang,rate:opts.rate||vp.rate,pitch:vp.pitch,words:!!opts.words,pause:!opts.words}); };
 /* după o reușită (confetti), următoarea frază începe uneori cu lauda înregistrată de părinte */
 const _conf=window.confetti; if(typeof _conf==='function') window.confetti=function(n){ if(recs.some(k=>/^praise/.test(k))&&Date.now()-lastPraise>15000&&Math.random()<.45) praiseNext=true; return _conf.apply(this,arguments); };
 

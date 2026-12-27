@@ -124,6 +124,7 @@ body.waiting #sb .bead{pointer-events:none}
 .monPop{position:absolute;inset:0;z-index:5;background:rgba(36,50,95,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .monCard{background:var(--card);border-radius:28px;padding:16px;max-width:640px;width:100%;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto;box-sizing:border-box;animation:monIn .35s}
 #monArt{display:flex;flex-direction:column}
+.monTr{display:block;font-size:.55em;font-weight:700;color:#6B6F8F;margin-top:4px}
 .monCard h3{margin:0;font-size:clamp(1.5rem,4vw,2.3rem);text-align:center;line-height:1.1;text-wrap:balance}
 .monCard p{margin:0;font-size:clamp(1.1rem,2.8vw,1.5rem);font-weight:600;line-height:1.35;text-align:center}
 .monBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -848,7 +849,7 @@ function showMons(c){
   list.forEach((m,i)=>{ const b=document.createElement('button'); b.className='mon'; b.id='mon'+i;
     b.style.animationDelay=(i*.18)+'s';
     const key=c[3]+'-'+(i+1);
-    b.innerHTML=monArt(m,false,key)+`<span class="mnm">${monName(m)}</span>`;
+    b.innerHTML=monArt(m,false,key)+`<span class="mnm">${monNatName(m,key)}</span>`;
     b.onclick=()=>openMon(m,key); box.appendChild(b); });
   box.hidden=false;
   const ab=$('anthemBtn'); ab.hidden=!ANTHEMS.has(c[3]); ab.dataset.code=c[3]; updAnthemBtn();
@@ -856,11 +857,11 @@ function showMons(c){
 }
 function openMon(m,key){
   stopAnthem(); $('monArt').innerHTML=monArt(m,true,key);
-  $('monCred').textContent=PHOTOS.has(key)?'📷 '+MONU().photo+': '+(PHOTO_CRED[key]||'')+(PHOTO_CRED[key]?' · ':'')+'Wikimedia Commons':''; $('monTitle').textContent=monName(m); $('monText').textContent=monStory(m);
+  $('monCred').textContent=PHOTOS.has(key)?'📷 '+MONU().photo+': '+(PHOTO_CRED[key]||'')+(PHOTO_CRED[key]?' · ':'')+'Wikimedia Commons':''; const nn=monNatName(m,key), tr=monName(m); $('monTitle').textContent=nn; if(tr&&tr!==nn&&!tr.includes(nn)&&!nn.includes(tr)){ const sm=document.createElement('small'); sm.className='monTr'; sm.textContent=tr; $('monTitle').appendChild(sm); } $('monText').textContent=monStory(m);
   $('monClose').textContent=MONU().close; $('monSay').textContent=MONU().listen;
   $('monPop').hidden=false; try{tick()}catch(e){}
-  say(monName(m)+'. '+monStory(m));
-  $('monSay').onclick=()=>say(monName(m)+'. '+monStory(m));
+  const MN=MON_NAT[key]||[], sayMon=()=>MON_NAT[key]?sayNative(MN[0],MN[1]||0,MN[2]||NAT_LOC[natCode(key)],monStory(m)):say(monName(m)+'. '+monStory(m));
+  sayMon(); $('monSay').onclick=sayMon;
 }
 const anthemAudio=new Audio(); anthemAudio.preload='none';
 anthemAudio.onended=()=>updAnthemBtn();
@@ -989,6 +990,66 @@ const FB={
 const FB_UI={ro:{btn:'⚽ Fotbaliști',title:n=>`⚽ Fotbaliști celebri: ${n}`,say:n=>`Iată cei mai faimoși fotbaliști din ${n}! Atinge un jucător ca să afli mai mult.`},
   de:{btn:'⚽ Fußballstars',title:n=>`⚽ Fußballstars: ${n}`,say:n=>`Das sind berühmte Fußballer aus ${n}! Tippe auf einen Spieler, um mehr zu erfahren.`},
   en:{btn:'⚽ Football stars',title:n=>`⚽ Football stars: ${n}`,say:n=>`Here are the most famous footballers from ${n}! Tap a player to learn more.`}};
+/* ---------- nume proprii în limba lor: fotbaliștii și monumentele se rostesc cu vocea țării lor ---------- */
+/* vocea fiecărei țări (iOS alege cea mai bună voce instalată pentru limba respectivă) */
+const NAT_LOC={CH:'de-CH',RO:'ro-RO',DE:'de-DE',FR:'fr-FR',IT:'it-IT',AT:'de-AT',ES:'es-ES',GB:'en-GB',US:'en-US',JP:'ja-JP',BR:'pt-BR',CA:'en-CA',GR:'el-GR',PT:'pt-PT',NL:'nl-NL',SE:'sv-SE',NO:'nb-NO',TR:'tr-TR',IN:'hi-IN',AU:'en-AU',MX:'es-MX',AR:'es-AR',PL:'pl-PL',UA:'uk-UA',BE:'fr-BE',DK:'da-DK',KR:'ko-KR',EG:'ar-001',IE:'en-IE',HR:'hr-HR',FI:'fi-FI',HU:'hu-HU',MD:'ro-RO',CN:'zh-CN',ZA:'en-ZA',IS:'is-IS'};
+/* fotbaliști: [ce rostește vocea țării (scrierea originală), altă limbă dacă diferă de țară] */
+const FB_NAT={'JP-1':['中田英寿'],'JP-2':['澤穂希'],'JP-3':['三笘薫'],'KR-1':['손흥민'],'KR-2':['박지성'],'KR-3':['차범근'],'CN-1':['武磊'],'CN-2':['孙继海'],'CN-3':['孙雯'],
+  'GR-1':['Θοδωρής Ζαγοράκης'],'GR-2':['Άγγελος Χαριστέας'],'GR-3':['Γιώργος Καραγκούνης'],'UA-1':['Андрій Шевченко'],'UA-2':['Олег Блохін'],'UA-3':['Олександр Зінченко'],
+  'EG-1':['محمد صلاح'],'EG-2':['محمد أبو تريكة'],'EG-3':['حسام حسن'],'IN-1':['सुनील छेत्री'],'IN-2':['बाइचुंग भूटिया'],'IN-3':['गुरप्रीत सिंह संधू'],
+  'BE-2':['Kevin De Bruyne','nl-BE']};
+/* monumente: [numele original afișat, ce rostește vocea (dacă e altă scriere), altă limbă dacă diferă de țară]; lipsesc doar cele care nu sunt nume (tigri, aurora, ciocolata…) */
+const MON_NAT={'CH-1':['Matterhorn'],'CH-2':['Glacier Express'],'CH-3':['Jet d’Eau',0,'fr-CH'],
+  'RO-1':['Castelul Bran'],'RO-2':['Mănăstirile pictate din Bucovina'],'RO-3':['Delta Dunării'],
+  'DE-1':['Schloss Neuschwanstein'],'DE-2':['Brandenburger Tor'],'DE-3':['Kölner Dom'],
+  'FR-1':['Tour Eiffel'],'FR-2':['Musée du Louvre'],'FR-3':['Mont-Saint-Michel'],
+  'IT-1':['Colosseo'],'IT-2':['Torre di Pisa'],'IT-3':['Venezia'],
+  'AT-1':['Schloss Schönbrunn'],'AT-2':['Mozarts Geburtshaus'],'AT-3':['Großglockner'],
+  'ES-1':['Sagrada Família',0,'ca-ES'],'ES-2':['Alhambra'],'ES-3':['Parc Güell',0,'ca-ES'],
+  'GB-1':['Big Ben'],'GB-2':['Stonehenge'],'GB-3':['Buckingham Palace'],
+  'US-1':['Statue of Liberty'],'US-2':['Grand Canyon'],'US-3':['Golden Gate Bridge'],
+  'JP-1':['Fuji-san','富士山'],'JP-2':['Fushimi Inari Taisha','伏見稲荷大社'],'JP-3':['Himeji-jo','姫路城'],
+  'BR-1':['Cristo Redentor'],'BR-2':['Floresta Amazônica'],'BR-3':['Cataratas do Iguaçu'],
+  'CA-1':['Niagara Falls'],'CA-2':['Rocky Mountains'],'CA-3':['CN Tower'],
+  'GR-1':['Akrópoli','Ακρόπολη'],'GR-2':['Santoríni','Σαντορίνη'],'GR-3':['Olympía','Ολυμπία'],
+  'PT-1':['Torre de Belém'],'PT-2':['Elétrico 28','Elétrico vinte e oito'],'PT-3':['Palácio da Pena'],
+  'NL-1':['Molens van Kinderdijk'],'NL-2':['Keukenhof'],'NL-3':['Grachten van Amsterdam'],
+  'SE-1':['Gamla stan'],'SE-2':['Ishotellet'],'SE-3':['Vasamuseet'],
+  'NO-3':['Borgund stavkyrkje'],
+  'TR-1':['Ayasofya'],'TR-2':['Kapadokya'],'TR-3':['Pamukkale'],
+  'IN-1':['Taj Mahal','ताज महल'],'IN-3':['Lal Qila','लाल क़िला'],
+  'AU-1':['Sydney Opera House'],'AU-2':['Uluru'],'AU-3':['Great Barrier Reef'],
+  'MX-1':['Chichén Itzá'],'MX-2':['Pirámide del Sol'],
+  'AR-1':['Glaciar Perito Moreno'],
+  'PL-1':['Zamek na Wawelu'],'PL-2':['Kopalnia Soli Wieliczka'],'PL-3':['Stare Miasto w Warszawie'],
+  'UA-1':['Kyievo-Pecherska Lavra','Києво-Печерська лавра'],'UA-2':['Tunel kokhannia','Тунель кохання'],
+  'BE-1':['Atomium'],'BE-2':['Grand-Place'],
+  'DK-1':['Den Lille Havfrue'],'DK-2':['Legoland'],'DK-3':['Nyhavn'],
+  'KR-1':['Gyeongbokgung','경복궁'],'KR-2':['Jeju-do','제주도'],'KR-3':['N Seoul Tower','엔서울타워'],
+  'EG-1':['Ahramat al-Giza','أهرامات الجيزة'],'EG-2':['Abu al-Hol','أبو الهول'],'EG-3':['Wadi al-Muluk','وادي الملوك'],
+  'IE-1':['Cliffs of Moher'],'IE-2':['Blarney Castle'],'IE-3':['St Patrick’s Day'],
+  'HR-1':['Dubrovnik'],'HR-2':['Plitvička jezera'],
+  'FI-1':['Joulupukin Pajakylä'],'FI-3':['Tuhansien järvien maa'],
+  'HU-1':['Országház'],'HU-2':['Széchenyi fürdő'],'HU-3':['Halászbástya'],
+  'MD-1':['Orheiul Vechi'],'MD-2':['Cetatea Soroca'],
+  'CN-1':['Changcheng','长城'],'CN-3':['Gugong','故宫'],
+  'ZA-1':['Table Mountain'],'ZA-2':['Kruger National Park'],'ZA-3':['Boulders Beach']};
+const natCode=key=>key.split('-')[0];
+const monNatName=(m,key)=>MON_NAT[key]?MON_NAT[key][0]:monName(m);
+/* există pe aparat o voce pentru limba aceea? (rezultatul se ține minte) */
+const natVoiceOk={};
+async function hasVoiceFor(loc){ if(loc in natVoiceOk) return natVoiceOk[loc];
+  let ok=false;
+  try{ if(window.native&&window.native.call){ const v=await window.native.call('voiceInfo',{lang:loc}); ok=!!(v&&v.quality&&v.quality!=='none'); }
+    else if(synth){ const p=loc.slice(0,2).toLowerCase(); ok=synth.getVoices().some(v=>v.lang.replace('_','-').toLowerCase().startsWith(p)); } }catch(e){}
+  return natVoiceOk[loc]=ok; }
+/* rostește numele cu vocea țării lui, apoi restul cu vocea jocului; dacă nu există vocea, totul cu vocea jocului */
+let natTok=0;
+async function sayNative(name,spoken,loc,rest){ const my=++natTok; const both=name+'. '+rest;
+  if(!loc||loc.slice(0,2)===lang) return say((spoken&&loc&&loc.slice(0,2)===lang?spoken:name)+'. '+rest);
+  if(!(await hasVoiceFor(loc))||my!==natTok) return my===natTok?say(both):false;
+  const r=await say(spoken||name,{lang:loc}); if(my!==natTok||r===false) return r;
+  return say(rest); }
 const fbName=p=>p[0].replace(/\s*\(.*\)$/,'');
 const fbFact=p=>(p._t&&p._t[lang])||p[1+monL()];
 function openFb(c){
@@ -999,7 +1060,7 @@ function openFb(c){
     b.style.animationDelay=(i*.15)+'s';
     const pic=FB_PHOTOS.has(key)?`<img src="fotbal/${key}.jpg" alt="">`:`<span class="fbInit">${fbName(p).split(' ').map(w=>w[0]).slice(0,2).join('')}</span>`;
     b.innerHTML=`<span class="fbPic">${pic}<span class="fbBall">⚽</span></span><span class="fbNm">${fbName(p)}</span><span class="fbTx">${fbFact(p)}</span>${FB_CRED[key]?`<span class="fbCr">📷 ${FB_CRED[key]} · Wikimedia</span>`:''}`;
-    b.onclick=()=>{ box.querySelectorAll('.fbCard').forEach(x=>x.classList.remove('on')); b.classList.add('on'); say(fbName(p)+'. '+fbFact(p)); };
+    b.onclick=()=>{ box.querySelectorAll('.fbCard').forEach(x=>x.classList.remove('on')); b.classList.add('on'); const nf=FB_NAT[key]||[]; sayNative(fbName(p),nf[0],nf[1]||NAT_LOC[c[3]],fbFact(p)); };
     box.appendChild(b); });
   $('fbClose').textContent=MONU().close; $('fbPop').hidden=false;
   say(FBU().say(nm));
@@ -1116,6 +1177,7 @@ function say(text,opts){
       const u=new SpeechSynthesisUtterance(fixSpeech(text)); currentU=u;
       const vp=(opts&&opts.as&&{robo:{pitch:.86,rate:.93},friend:{pitch:1.2,rate:.9},pufi:{pitch:1.12,rate:.92}}[opts.as])||{pitch:1,rate:.9};
       u.lang=voice?voice.lang:T().speech; if(voice) u.voice=voice; u.rate=vp.rate; u.pitch=vp.pitch;
+      if(opts&&opts.lang){ u.text=text; u.lang=opts.lang; const p=opts.lang.slice(0,2).toLowerCase(), vs=synth.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(p)); u.voice=vs.find(v=>v.lang.replace('_','-')===opts.lang)||vs[0]||null; }
       let done=false; const fin=()=>{ if(!done){ done=true; resolve(true); } };
       u.onend=fin; u.onerror=fin; setTimeout(fin,2500+text.length*110);
       setTimeout(()=>synth.speak(u), was?150:0);
