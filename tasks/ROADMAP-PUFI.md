@@ -15,7 +15,7 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 | 7 | Muzică ambientală originală per lume (oprire, volum, coborâre în timpul vocii) | 🟡 | `late_music.html`: compusă în timp real (Web Audio, fără fișiere), 9 teme (tonalitate/tempo/instrument), valuri pe arhipelag, tic-tac la Timpul; volum 35% implicit; scade la 22% cât vorbește vocea; Părinți → 🎵. Logica testată (`music.cjs`); sunetul trebuie ascultat pe aparat |
 | 8 | Verificarea listelor de cuvinte (accent pe hu, pl, uk, ru); marcaj pentru vorbitor nativ | 🟡 | 12 limbi verificate automat + hu/pl/uk/ru citite; 3 corecturi (pl, uk, pt); lista pentru vorbitori nativi în `tasks/verificare-cuvinte-vorbitori-nativi.md` |
 | 9 | Materiale App Store actualizate, 12 limbi (task pentru Codex cu scenele) | ✅ | `tasks/12-app-store-materiale.md`: 9 scene, texte pe capturi și „Ce e nou” în 12 limbi, scenariul filmului, actualizarea politicii de confidențialitate; execuția o face Codex |
-| 10 | Verificare generală copil + părinte; teste finale (regresie, rotații, navigare rapidă, apăsări aleatorii, limbi, progres, gratuit/plătit) | 🔄 | |
+| 10 | Verificare generală copil + părinte; teste finale (regresie, rotații, navigare rapidă, apăsări aleatorii, limbi, progres, gratuit/plătit) | ✅ | `final.cjs` (tur, 36 de rotiri, navigare rapidă, 12 limbi + Părinți, progres după repornire, gratuit/plătit); navigare completă în 12 limbi (telefon + iPad); apăsări aleatorii pe hărți (ru) și șah; suita de regresie (lecții șah, voce șah, partidă, steaguri, victorie, nume native, tur, raport, muzică, arhipelag, ceas, citit): 0 erori | |
 
 ## Jurnal
 
@@ -23,3 +23,17 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 
 - 27.12 — Turul: overlay cu Pufi, două pași (bun venit, insula luminată cu mâna care arată), voce în 12 limbi, „Sari peste”; se arată o singură dată (`pufi_tour1`). 💡: clasa `idle-help` pe butoanele 💡 vizibile după 12 s, dispare la prima atingere.
 - Observație test: Chromium headless pierde uneori la reîncărcare ultimele scrieri în localStorage pentru `file://` (se pierd și alte chei, nu doar turul). Nu e o eroare a jocului.
+
+## Rezultatul final al testelor (27.12, seara)
+
+- Navigare prin toate meniurile (`crawl.cjs`), în 12 limbi: ro, de, en, fr, pl, uk, ru, hu pe telefon; es, it, pt, nl pe iPad. Toate „ok”, 0 erori JS.
+- Apăsări aleatorii pe hărțile lumilor și în șah: ok.
+- `final.cjs`: 0 suprapuneri de stații după rotiri (în animația de 0,35 s pot apărea suprapuneri trecătoare; după aceea, niciuna); portalurile se curăță după atingeri rapide; progresul se păstrează.
+- Probleme găsite și reparate pe parcurs: bucla de redesenare a drumului (120 → 1 modificare în 2 s); cuferele recreate la fiecare redesenare; titlurile grupelor de la Citește acoperite de stații; subtitlul cardului de șah peste pictogramă; trei greșeli în listele de cuvinte.
+
+## Ce rămâne în afara accesului meu
+
+- 🟡 Sunetul muzicii și al vocilor pe un aparat real (eu am testat doar logica).
+- 🟡 Butonul „+10 minute” al limitei folosește poarta nativă pentru părinți: de verificat pe aparat.
+- 🟡 Listele de cuvinte: confirmarea unui vorbitor nativ (vezi `tasks/verificare-cuvinte-vorbitori-nativi.md`).
+- Codex: `tasks/12-app-store-materiale.md` (capturi, film, politica de confidențialitate).
