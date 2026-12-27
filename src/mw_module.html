@@ -318,7 +318,7 @@ function gDot(li){ const L=DOTL[li]; let ti=0, errs=0, busy=false, pic, key, num
       traps.push({p:[x,y],v:cand.pop()}); } }
   function show(){ busy=false; got=0; wrongRow=0; idle=0; key=pics[ti]; pic=DSH[key]; pts=L.n?((pic.fix&&pic.fix[L.n])||dotRs(pic.b,L.n)).map(p=>p.slice()):pic.b.map(p=>p.slice()); nums=pts.map((_,i)=>L.a+L.s*i); mkTraps();
     F.set('✏️ '+say0()); if(ti===0) sp(say0());
-    F.ctrl.innerHTML=''; const row=el('div'); row.style.cssText='display:flex;gap:10px;justify-content:center'; row.append(btn('🔊','',()=>sp(say0())),btn('❓','',()=>{ idle=99; hint(true); })); F.ctrl.append(row); draw(); }
+    F.ctrl.innerHTML=''; const row=el('div'); row.style.cssText='display:flex;gap:10px;justify-content:center'; row.append(btn('🔊','',()=>sp(say0())),btn('❓','',()=>{ idle=99; if(window.pufiPop) window.pufiPop('think',2200); hint(true); })); F.ctrl.append(row); draw(); }
   function draw(){ const N=pts.length, tier=N<=12?0:N<=24?1:2, R=[2.3,1.9,1.55][tier], FS=[5,4.2,3.5][tier], OFF=[6.2,5.2,4.4][tier];
     let s=`<svg viewBox="-12 -12 124 124" class="mw-dots" style="touch-action:none"><rect x="-12" y="-12" width="124" height="124" rx="8" fill="#FFFDF5"/>`;
     s+=`<g id="mw-dpic"><polygon id="mw-dfill" points="${pts.map(p=>p.join(',')).join(' ')}" fill="${pic.fill}" stroke="none" opacity="0"/>`;

@@ -1,0 +1,19 @@
+<!-- Pufi (vulpița) reacționează în tot jocul: sare de bucurie la reușite și apare când copilul cere ajutor. Imaginile: late_chars_img.html -->
+<style>
+#pufi-pop{position:fixed;left:max(6px,env(safe-area-inset-left,0px));bottom:-6px;height:min(24vh,180px);width:auto;z-index:90;pointer-events:none;transform:translateY(115%) rotate(-6deg);transition:transform .38s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+#pufi-pop.on{transform:none}
+@media (prefers-reduced-motion:reduce){#pufi-pop{transition:none}}
+</style>
+<script>
+(()=>{
+  let el=null, lastWin=0, wi=0;
+  window.pufiPop=(pose,ms)=>{ const u=window.charImg&&window.charImg('pufi/'+pose); if(!u) return;
+    if(!el){ el=document.createElement('img'); el.id='pufi-pop'; el.alt=''; el.draggable=false; document.body.appendChild(el); }
+    el.src=u; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),ms||1800); };
+  /* la fiecare reușită (confetti) Pufi sare de bucurie, cel mult o dată la câteva secunde; RoboPufi are ecranul lui de victorie */
+  const _c=window.confetti;
+  if(typeof _c==='function') window.confetti=function(){ const now=Date.now();
+    const rb=document.getElementById('rb-root'); if(now-lastWin>5000&&!(rb&&!rb.hidden)&&!document.querySelector('.rb-party,.rb-box')){ lastWin=now; window.pufiPop(['cheer','clap','thumbs'][wi++%3],1900); }
+    return _c.apply(this,arguments); };
+})();
+</script>
