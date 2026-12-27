@@ -167,4 +167,25 @@ Inside the Adventure Island: a soft jungle meadow; along the edges, palm trees w
 
 ## Raport
 
-_(Codex completează aici: ce s-a generat, ce a eșuat, instrumentul folosit, dacă transparența e reală sau magenta, observații despre consecvența stilului.)_
+### Imagini livrate
+
+- [9 insule](../worlds/raw/_sheet-islands.png) în format PNG 1024 × 1024, cu transparență reală, fără magenta. Insula centrală are căsuță și ponton. Cele opt lumi au clădirea sau reperul în stânga și portalul în dreapta.
+- [8 fundaluri](../worlds/raw/_sheet-bg.png) în format PNG 1536 × 1024, RGB fără transparență. Am verificat spațiul central destinat butoanelor și am pus numele fișierelor doar pe planșe.
+
+### Generare și verificări
+
+Am folosit OpenAI Image Generation (`image_gen`) cu prompturile integrale de mai sus și blocul de stil al fiecărei etape. Am comparat primele două insule și le-am folosit ca referințe pentru următoarele șapte, împreună cu `bg-day.png` și clădirea indicată. Fiecare fundal are ca referințe insula corespunzătoare și `bg-day.png`.
+
+Am uniformizat proporțional încadrarea cu `sips`. Am verificat dimensiunile, canalul alfa și marginile fiecărei insule. Țărmul se termină la aproximativ 88% din înălțime. Insulele au lumină caldă, plajă cu o bordură de apă turcoaz și forme rotunjite. Am verificat vizual imaginile și ambele planșe pe gri deschis. Fără text, litere, cifre, sigle sau steaguri naționale în imagini.
+
+Am păstrat prima variantă pentru fiecare fișier. Două insule au avut câte trei încercări.
+
+- La `island-pufi.png`, toate cele trei variante au dat vulcanului ochi și un zâmbet. Am ales prima variantă, cu expresia cea mai discretă. Vulcanul zâmbește și în `bg-pufi.png`. Este o abatere de la cerința privind absența personajelor.
+- La `island-time.png`, cele două variante suplimentare au mutat vârful turnului mai aproape de textul etichetei de deasupra. Am păstrat turnul mai la stânga din prima variantă.
+
+### Probă în joc și observații pentru Claude
+
+Într-o copie temporară a proiectului din `ae199f2`, am rulat `tools/worlds/build_worlds.py`, `src/build.py` și sincronizarea iOS. Am verificat că toate cele 17 imagini se decodifică după conversie, iar planșele sunt excluse. Am compilat și lansat aplicația pe simulatoarele iPhone 18 Pro Max și iPad Pro 13″ (M5). Toate cele 9 insule apar pe hartă în portret.
+
+- Pe iPhone în română, vârful turnului atinge partea stângă a etichetei „Matematică”. Pe iPad în engleză, eticheta „Maths” are loc. În ambele capturi, insigna galbenă apare parțial tăiată în stânga sus. De verificat pozițiile în portret și animația `.ar-hot` din `src/late_worlds.html`.
+- Cele 8 fundaluri sunt incluse sub cheile `wbg-*`. În versiunea testată nu am găsit cod care să le afișeze în interiorul lumilor. Claude va trebui să le conecteze la ecranele respective și să verifice poziționarea butoanelor.
