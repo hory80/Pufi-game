@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// Doar o tranzacție originală verificată poate seta acest indicator permanent.
+/// Păstrează eligibilitatea acordată și salvată de versiunile anterioare.
 struct GrandfatheredStore {
     let service: String
 

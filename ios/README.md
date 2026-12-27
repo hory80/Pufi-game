@@ -89,28 +89,22 @@ configurația în `project.yml`, nu doar proiectul Xcode generat. Pictograma est
 păstrată în Git la `PufiStars/Assets.xcassets/AppIcon.appiconset/PufiIcon-1024.png`;
 `xcodegen` și sincronizarea jocului nu o regenerează și nu o șterg.
 
-Până la **15 decembrie 2026, ora 00:00 Europe/Zurich**
-(`2026-12-14T23:00:00Z`) accesul este complet. După această dată, rămâne complet
-pentru utilizatorii cu o dată originală de achiziție anterioară limitei, verificată
-prin StoreKit `AppTransaction.shared`, sau cu o tranzacție Apple verificată și nerevocată pentru `unlock_all`.
-Eligibilitatea timpurie se păstrează în Keychain pe aparat. Pe un aparat nou,
-tranzacția verificată a aceluiași Apple ID permite restabilirea eligibilității.
-Dacă StoreKit nu răspunde, `iap.status` folosește rezultatul local după cel mult
-3 secunde; o cerere StoreKit aflată în curs nu este duplicată. Pagina jocului se
-încarcă independent de această verificare.
+Începând cu buildul **1.0 (3)**, instalările noi oferă activitățile gratuite și
+cumpărarea unică `unlock_all`. Promoția calendaristică până pe 15 decembrie 2026
+este retrasă. Data curentă și data primei descărcări nu mai deblochează aplicația.
 
-În Debug, implicit totul este deblocat. Pentru scenarii deterministe, adaugă în
-**Scheme → Run → Arguments** sau la `simctl launch`:
+Eligibilitatea deja salvată de versiunile anterioare în Keychain rămâne valabilă
+pe dispozitivul respectiv. Achizițiile Apple verificate și nerevocate pentru
+`unlock_all` continuă să deblocheze accesul și se pot restaura prin StoreKit.
+Un dispozitiv nou nu primește eligibilitate pe baza unei descărcări vechi.
+`iap.status` răspunde cu starea locală după cel mult 3 secunde dacă StoreKit
+întârzie. Jocul se încarcă independent de această verificare.
 
-| Scenariu | Argumente |
-| --- | --- |
-| Înainte de limită | `-PufiNow 2026-12-14T22:59:59Z -PufiOriginalPurchase none` |
-| Utilizator vechi după limită | `-PufiNow 2026-12-15T00:00:00Z -PufiOriginalPurchase 2026-12-14T22:59:59Z` |
-| Utilizator nou după limită | `-PufiNow 2026-12-15T00:00:00Z -PufiOriginalPurchase none` |
-| Utilizator nou cu versiunea completă | `-PufiNow 2026-12-15T00:00:00Z -PufiOriginalPurchase none -PufiPremium true` |
-
-Oricare dintre aceste argumente activează un scenariu izolat: fără StoreKit,
-cumpărături sau modificarea Keychain-ului real. `PufiPremium` simulează un
-entitlement activ; nu efectuează o cumpărătură. Toate argumentele sunt excluse din
-Release. Data-limită este strictă: o achiziție exact la limită nu califică pentru
-acces permanent gratuit.
+În Debug, implicit totul este deblocat. Scenariile izolate folosesc argumentele
+`-PufiPremium false`, `-PufiPremium true` sau `-PufiGrandfathered true`.
+Acestea sunt excluse din Release și nu modifică eligibilitatea reală.
+Argumentele vechi `-PufiNow` și `-PufiOriginalPurchase` sunt recunoscute pentru
+compatibilitatea testelor, dar nu mai acordă acces.
+Schema **PufiStoreKit** folosește tranzacțiile locale Apple StoreKit Test.
+Testele `PurchaseServiceTests` verifică prețul, cumpărarea, restaurarea, anularea,
+rambursarea și Ask to Buy, inclusiv cu o dată anterioară vechii limite.
