@@ -87,6 +87,11 @@ body.waiting #sb .bead{pointer-events:none}
 .tf span{aspect-ratio:1;border-radius:50%;background:var(--soft)}
 .tf span.r{background:var(--berry)} .tf span.g{background:var(--leaf)}
 .tf span.need{box-shadow:inset 0 0 0 4px var(--plum);animation:blink 1s infinite}
+.rd-help{min-width:58px}
+.rd-fish2.rd-hl .f{filter:drop-shadow(0 0 10px #FFD23F) drop-shadow(0 0 5px #fff) brightness(1.15)}
+.rd-fish2.rd-hl .b{box-shadow:0 0 0 5px #FFD23F}
+.rd-wagon.rd-clap{transform:translateY(-12px) scale(1.12);box-shadow:0 0 0 5px #FFD23F;transition:transform .15s}
+.rd-sylsep{opacity:.35;margin:0 .1em}
 .tf span.cnt{background:#FFD23F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(.8rem,2.4vh,1.2rem);color:#24325F;animation:none}
 #sb .bead.sb-glow{filter:drop-shadow(0 0 7px #FFD23F) drop-shadow(0 0 3px #fff) brightness(1.25);stroke:#FFD23F;stroke-width:5}
 .abHelp{min-width:64px}
@@ -2150,6 +2155,9 @@ function win(text,after){ try{ window.__lvDone&&window.__lvDone(.2); }catch(_e){
 function oops(node,text){ try{ beep(false); }catch(e){} if(node){ node.classList.remove('rd-shake'); void node.offsetWidth; node.classList.add('rd-shake'); } if(text){ msg(text); speak(text); } }
 
 /* ---------- 1. alfabetul + album ---------- */
+/* 💡 ajutor în jocurile de citit: arată concret pasul următor */
+function helpBtn(fn){ const b=el('button','rd-btn rd-help','💡'); b.onclick=()=>{ if(busy) return; if(window.pufiPop) window.pufiPop('point',2400); fn(); }; return b; }
+const sayList=async list=>{ for(const t of list){ await speak(t); await new Promise(r=>setTimeout(r,250)); } };
 function gAlpha(){
   const A=ALPHA[LG()], stg=$('stage'); stg.innerHTML='';
   setTask(R().alphaTask);
@@ -2209,6 +2217,8 @@ function gFish(fresh){
   const tools=el('div','rd-seaTools'); const T2=AQTX[LG()];
   const nN=window.RDAQ&&window.RDAQ.newCount?window.RDAQ.newCount():0; const aq=el('button','rd-btn'+(nN?' rd-newfish':''),T2.btn+(nN?` <b>+${nN}</b>`:'')); aq.id='rd-aquaBtn'; aq.onclick=()=>{ if(window.RDAQ){ busy=true; try{ speechSynthesis.cancel(); }catch(_){} window.RDAQ.open({onClose:()=>{ busy=false; if(view==='play') gFish(false); }}); } else openAqua(sea); }; tools.appendChild(aq);
   const sp=el('button','rd-btn',fishSlow?T2.slow:T2.fast); sp.id='rd-speedBtn'; sp.onclick=()=>{ fishSlow=!fishSlow; store('rd_fishSpeed',fishSlow?'slow':'fast'); gFish(false); }; tools.appendChild(sp);
+  tools.appendChild(helpBtn(()=>{ const f=sea.querySelector('.rd-fish2.rd-tgt'); if(!f) return; const fe=f.firstChild; [f,fe].forEach(x=>x.style.animationPlayState='paused'); f.classList.add('rd-hl');
+    setTimeout(()=>{ if(!f.isConnected) return; [f,fe].forEach(x=>x.style.animationPlayState=''); f.classList.remove('rd-hl'); },4500); ask(); }));
   sea.appendChild(tools);
   const water=el('div','rd-water'); sea.appendChild(water);
   for(let i=0;i<9;i++){ const bb=el('span','rd-bub'); bb.style.left=(5+Math.random()*90)+'%'; bb.style.animationDelay=(-Math.random()*6)+'s'; bb.style.animationDuration=(4+Math.random()*4)+'s'; water.appendChild(bb); }
@@ -2220,7 +2230,7 @@ function gFish(fresh){
   const kinds=SEA[Math.min(lv-1,SEA.length-1)], rows=mix([...Array(nFish).keys()]); const KP0=window.RDAQ?window.RDAQ.pool(lv):null, KP=KP0?[...new Set(mix(KP0))]:null;
   const dur=fishSlow?Math.max(11,15-lv*.5):Math.max(7,11-lv*.7);
   mix([target,...others]).forEach((x,i)=>{
-    const isT=x===target, kk=KP?(isT&&gold?'caras':isT&&FK?FK:KP[i%KP.length]):(isT&&gold?'🐠':pick(kinds)), f=el('button','rd-fish2'+(isT&&gold?' gold':''),`<span class="f" data-k="${kk}">${KP?window.RDAQ.iconSVG(kk):kk}</span><span class="b">${csL(x[0])}</span>`); f.id='rd-f'+i;
+    const isT=x===target, kk=KP?(isT&&gold?'caras':isT&&FK?FK:KP[i%KP.length]):(isT&&gold?'🐠':pick(kinds)), f=el('button','rd-fish2'+(isT?' rd-tgt':'')+(isT&&gold?' gold':''),`<span class="f" data-k="${kk}">${KP?window.RDAQ.iconSVG(kk):kk}</span><span class="b">${csL(x[0])}</span>`); f.id='rd-f'+i;
     f.style.top=(4+rows[i]*(78/nFish))+'%';
     const d=(dur*(.85+Math.random()*.4)).toFixed(1)+'s', dl=(-Math.random()*8).toFixed(1)+'s';
     f.style.animationDuration=d; f.style.animationDelay=dl; const fe=f.firstChild; fe.style.animationDuration=d; fe.style.animationDelay=dl;
@@ -2269,6 +2279,7 @@ function gTrain(){
         if(k===syl.length){ busy=true; setTimeout(()=>speak(spoken(w[1])).then(()=>askSyl(w,syl,train,ch)),600); } }
       else oops(b,null); };
     ch.appendChild(b); });
+  const hr=el('div','rd-row'); hr.id='rd-trainHelp'; hr.appendChild(helpBtn(()=>{ const b=[...ch.children].find(x=>!x.classList.contains('used')&&x.textContent.toLowerCase()===cs(syl[k],k===0).toLowerCase()); glowHint(b); speak(syl[k].toLowerCase()); })); stg.appendChild(hr);
   setTask(R().trainSay(cs(w[1].replace(/-/g,''))),R().trainSay(spoken(w[1])));
 }
 function askSyl(w,syl,train,ch){
@@ -2281,6 +2292,9 @@ function askSyl(w,syl,train,ch){
         win(R().sylSay(spoken(w[1]),R().sylN(n),syl.map(x=>x.toLowerCase()).join(', ')),gTrain); setTimeout(()=>msg(R().sylShow(shown,n)),60); }
       else oops(b,R().sylWrong); };
     ch.appendChild(b); });
+  const old=document.getElementById('rd-sylHelp'); if(old) old.remove(); const th=document.getElementById('rd-trainHelp'); if(th) th.remove();
+  const hb=helpBtn(async()=>{ busy=true; const wg=[...train.querySelectorAll('.rd-wagon')]; for(let i=0;i<wg.length;i++){ wg[i].classList.add('rd-clap'); try{ tick(); }catch(e){} await speak(syl[i].toLowerCase()); await new Promise(r=>setTimeout(r,300)); wg[i].classList.remove('rd-clap'); }
+    busy=false; glowHint(document.getElementById('rd-n'+n)); }); hb.id='rd-sylHelp'; ch.after(hb);
 }
 /* ---------- 4. cuvântul magic ---------- */
 let buildMode='pick'; try{ buildMode=localStorage.getItem('rd_build')||'pick'; }catch(e){}
@@ -2307,6 +2321,7 @@ function gBuild(){
     next();
   }
   const row=el('div','rd-row'); const lb=el('button','rd-btn',R().listen); lb.onclick=()=>speak(spoken(w[1])); row.appendChild(lb); stg.appendChild(row);
+  if(buildMode==='pick') row.appendChild(helpBtn(()=>{ const t=[...stg.querySelectorAll('.rd-lt')].find(x=>!x.classList.contains('used')&&x.textContent===letters[k]); glowHint(t); const ex=(ALPHA[LG()]||[]).find(x=>x[0].toLowerCase()===letters[k].toLowerCase()); speak(letters[k].toLowerCase()+(ex?', '+spoken(ex[2]):'')); }));
   setTask(R().buildSay('').replace(/\s*!$/,'!'),R().buildSay(spoken(w[1])));
 }
 /* ---------- 5. citește și alege ---------- */
@@ -2318,6 +2333,9 @@ function gRead(){
     b.onclick=()=>{ if(busy) return; if(x===w){ b.classList.add('right'); win(R().readRight(spoken(w[1])),gRead); } else { b.classList.add('wrong'); oops(b,R().readWrong); } };
     g.appendChild(b); });
   const row=el('div','rd-row'); const lb=el('button','rd-btn',R().listen); lb.onclick=()=>speak(spoken(w[1])); row.appendChild(lb); stg.appendChild(row);
+  let helps=0; row.appendChild(helpBtn(async()=>{ helps++; const wd=stg.querySelector('.rd-word'), syl=w[1].split('-');
+    if(helps===1){ wd.innerHTML=syl.map((x,i)=>`<span class="rd-sylc" style="color:${COLORS[i%COLORS.length]}">${cs(x,i===0)}</span>`).join('<span class="rd-sylsep">-</span>'); busy=true; await sayList(syl.map(x=>x.toLowerCase())); busy=false; }
+    else glowHint([...g.children].find(b=>b.textContent===w[0])); }));
   setTask(R().readTask);
 }
 
