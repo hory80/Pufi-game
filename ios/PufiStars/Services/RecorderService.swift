@@ -13,9 +13,9 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
         return url
     }
 
-    private func url(_ key: String) -> URL {
+    private func url(_ key: String, ext: String = "m4a") -> URL {
         let safe = key.filter { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" }
-        return folder.appendingPathComponent((safe.isEmpty ? "voice" : safe) + ".m4a")
+        return folder.appendingPathComponent((safe.isEmpty ? "voice" : safe) + "." + ext)
     }
 
     static func authorize(_ done: @escaping (Bool) -> Void) {
@@ -59,8 +59,8 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
             recording = nil
             current.recorder.stop()
             saveRecording(at: current.recorder.url, key: current.key)
+            SpeechService.usePlaybackSession()
         }
-        SpeechService.usePlaybackSession()
     }
 
     private func hasAudio(_ file: URL) -> Bool {
@@ -74,7 +74,23 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
         try? Data(contentsOf: draft).write(to: url(key), options: .atomic)
     }
 
-    func play(key: String, done: @escaping () -> Void) { play(url: url(key), done: done) }
+    /// Preserve the original CAF packets, independent of the next lastReading.caf.
+    func saveReading(at source: URL, key: String) -> Bool {
+        let dest = url(key, ext: "caf")
+        guard !key.isEmpty, dest.deletingPathExtension().lastPathComponent == key,
+              !key.hasPrefix("praise"), hasAudio(source) else { return false }
+        do {
+            try Data(contentsOf: source, options: .mappedIfSafe).write(to: dest, options: .atomic)
+            return true
+        } catch { return false }
+    }
+
+    func playbackURL(for key: String) -> URL {
+        let reading = url(key, ext: "caf")
+        return FileManager.default.fileExists(atPath: reading.path) ? reading : url(key)
+    }
+
+    func play(key: String, done: @escaping () -> Void) { play(url: playbackURL(for: key), done: done) }
 
     func play(url: URL, done: @escaping () -> Void) {
         player?.stop()
@@ -82,7 +98,7 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
         playDone = nil
         previous?()
         guard FileManager.default.fileExists(atPath: url.path), let p = try? AVAudioPlayer(contentsOf: url) else { done(); return }
-        SpeechService.usePlaybackSession()
+        SpeechService.usePlaybackSession(preserveInput: true)
         p.delegate = self
         player = p
         playDone = done
@@ -105,11 +121,12 @@ final class RecorderService: NSObject, AVAudioPlayerDelegate {
 
     func list() -> [String] {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        return files.filter { $0.pathExtension == "m4a" && hasAudio($0) }
-            .map { $0.deletingPathExtension().lastPathComponent }.sorted()
+        let audio = files.filter { ["m4a", "caf"].contains($0.pathExtension) && hasAudio($0) }
+        return Set(audio.map { $0.deletingPathExtension().lastPathComponent }).sorted()
     }
 
     func delete(key: String) {
         try? FileManager.default.removeItem(at: url(key))
+        try? FileManager.default.removeItem(at: url(key, ext: "caf"))
     }
 }

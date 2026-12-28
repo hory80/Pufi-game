@@ -20,8 +20,11 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
         Self.usePlaybackSession()
     }
 
-    static func usePlaybackSession() {
+    static func usePlaybackSession(preserveInput: Bool = false) {
         let session = AVAudioSession.sharedInstance()
+        // Spoken hints may arrive during a reading. Switching to playback-only
+        // would tear down the microphone, even when the recognizer stays alive.
+        if preserveInput && session.category == .playAndRecord { return }
         try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? session.setActive(true)
     }
@@ -91,7 +94,7 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
             utterances[key] = u
             if let onWord { wordHandlers[key] = onWord }
         }
-        Self.usePlaybackSession()
+        Self.usePlaybackSession(preserveInput: true)
         for u in queue {
             guard utterances[ObjectIdentifier(u)] != nil else { break }
             synth.speak(u)
