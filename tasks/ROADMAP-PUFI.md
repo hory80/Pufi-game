@@ -46,6 +46,6 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Șah: rocadă și prin rege → turn, cu explicație vocală când nu e permisă; mutarea înapoi e imediată, un pas pe apăsare; fără săgeata verde la Sfat.
 - ✅ Hărți: lumea Timpului și toate cele 26 de liste de niveluri sunt stații mici pe drum, nu cartonașe mari (`lvscan.cjs`: 0 suprapuneri, iPad + telefon).
 - ✅ Citire cu voce (joc): potrivirea acceptă silabe, silabe repetate, cratime, cuvinte lipite, cuvinte sărite la citire rapidă și transcriere resetată (`micsyl.cjs`).
-- 🔄 Citire cu voce (aplicație): ascultare continuă fără pauze între sarcini și înregistrare completă — task Codex `tasks/13-recunoastere-citire-continua.md`.
+- ✅ Citire cu voce (aplicație): ascultare continuă și înregistrare completă — PR #23 (merge 28.12); local când e posibil, altfel prin Apple. 🟡 De probat pe iPad real.
 - ✅ Baterie: buclele de desenare ale jocurilor cu platforme (Pufi, Aventura) rulau 60 de cadre/s și când erau ascunse, ceea ce forța recalcularea animațiilor tot timpul. Acum se opresc cât jocul nu e pe ecran și pornesc la deschidere (`cpu.cjs`: procesor ~40–52% → ~1–2% pe ecranele obișnuite).
 - ✅ Hărți: fără spațiu gol deasupra (meniul centra titlul pe verticală și împingea harta în jos); mărimea stațiilor se alege ca harta să încapă pe ecran; lista „Povești” e și ea hartă; ultimul cufăr stă lângă ultima stație (`mapfit.cjs`: iPad și telefon vertical fără derulare).
