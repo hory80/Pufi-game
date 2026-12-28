@@ -75,7 +75,7 @@ final class RecognitionService {
 
     func availability(lang: String) -> [String: Any] {
         guard let r = recognizer(lang) else { return ["available": false, "onDevice": false] }
-        return ["available": r.isAvailable && r.supportsOnDeviceRecognition,
+        return ["available": r.isAvailable,
                 "onDevice": r.supportsOnDeviceRecognition]
     }
 
@@ -90,7 +90,7 @@ final class RecognitionService {
         let remaining = limit.remaining(append: append, now: now)
         guard remaining > 0 else { throw StartError.limitReached }
         guard !failedImmediately, UIApplication.shared.applicationState != .background,
-              let rec = recognizer(lang), rec.isAvailable, rec.supportsOnDeviceRecognition else {
+              let rec = recognizer(lang), rec.isAvailable else {
             throw StartError.unavailable
         }
         let session = AVAudioSession.sharedInstance()

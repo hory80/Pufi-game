@@ -75,8 +75,6 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler {
                         onText: { [weak self] text, isFinal in self?.emit("asr.partial", ["text": text, "final": isFinal]) },
                         onEnd: { [weak self] in self?.emit("asr.end", [:]) })
                     self.reply(id, true)
-                } catch RecognitionService.StartError.unavailable {
-                    self.reply(id, ["ok": false, "reason": "unavailable-local-\(lang)"])
                 } catch {
                     self.reply(id, false)
                 }

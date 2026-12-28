@@ -97,13 +97,13 @@ final class ReadingStream: @unchecked Sendable {
     /// Called after removing the tap. Drain every enqueued frame before play/save.
     func stop() { queue.sync { close() } }
 
-    static func request(words: [String]) -> SFSpeechAudioBufferRecognitionRequest {
+    static func request(words: [String], supportsOnDeviceRecognition: Bool) -> SFSpeechAudioBufferRecognitionRequest {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
         request.contextualStrings = Array(words.prefix(100))
         request.addsPunctuation = false
-        request.requiresOnDeviceRecognition = true
+        if supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
         return request
     }
 
@@ -114,8 +114,8 @@ final class ReadingStream: @unchecked Sendable {
         callbacks.qualityOfService = .userInitiated
         recognizer.queue = callbacks
         return { receive in
-            guard recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { return nil }
-            let request = request(words: words)
+            guard recognizer.isAvailable else { return nil }
+            let request = request(words: words, supportsOnDeviceRecognition: recognizer.supportsOnDeviceRecognition)
             let task = recognizer.recognitionTask(with: request) { result, error in
                 receive(result?.bestTranscription.formattedString, result?.isFinal ?? false, error as NSError?)
             }

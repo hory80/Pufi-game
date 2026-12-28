@@ -3,7 +3,7 @@
 Aplicație SwiftUI care împachetează jocul web (`../index.html` + `foto/`, `imn/`, `fotbal/`) într-un `WKWebView`, offline, plus funcții native:
 
 - **Voce nativă** (`AVSpeechSynthesizer`) — folosește vocile Premium/Enhanced instalate pe aparat; karaoke sincronizat pe cuvinte.
-- **🎤 Citesc cu voce** — recunoașterea vorbirii (`SFSpeechRecognizer`, exclusiv pe aparat) colorează cuvintele citite de copil. „Ascultă-mă” redă citirea completă.
+- **🎤 Citesc cu voce** — recunoașterea vorbirii (`SFSpeechRecognizer`) colorează cuvintele citite de copil. „Ascultă-mă” redă citirea completă.
 - **🎙️ Vocea părintelui** — 5 laude înregistrate (rămân pe aparat), redate uneori după o reușită.
 - **IAP** direct prin Apple StoreKit 2 — o singură cumpărare „Deblochează tot”.
 - **Poarta pentru părinți** înaintea panoului Părinți (deci și a cumpărării).
@@ -54,7 +54,7 @@ Testele locale nu confirmă încă funcționarea produsului pe serverele App Sto
 `SpeechService.locales`: ro, de, en, fr, it, es, pt, nl, pl, hu, uk, ru. Pentru voce mai bună: pe iPad, Setări → Accesibilitate → Conținut vorbit → Voci → descarcă varianta „Enhanced/Premium” pentru fiecare limbă.
 
 ## De verificat pe aparat
-- Recunoașterea în **română**: `native.call('asr.available',{lang:'ro'})` → `onDevice`. Dacă este `false`, aplicația refuză transcrierea. Verifică [pașii de test pentru citire continuă](tasks/13-asr-continuu.md) pe fiecare aparat.
+- Pentru **română**, verifică `native.call('asr.available',{lang:'ro'})`. Câmpul `available` indică disponibilitatea recunoașterii. Când `onDevice` este `true`, Pufi cere procesare locală. În caz contrar, iOS poate folosi serverele Apple. Urmează [pașii de test pentru citire continuă](tasks/13-asr-continuu.md) pe fiecare aparat.
 - Categoria **Kids**: fără analytics/ads terțe; linkurile externe sunt blocate în `GameWebView`.
 
 ## Numele aplicației

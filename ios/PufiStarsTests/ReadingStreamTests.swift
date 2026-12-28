@@ -190,13 +190,14 @@ final class ReadingStreamTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(output.last), 0.5, accuracy: 0.05)
     }
 
-    func testLocalOnlyAndSameContextForEveryRequest() {
+    func testEachRequestUsesCurrentLocalSupportAndKeepsReadingContext() {
         let words = (0..<115).map { "cuvânt\($0)" }
-        let first = ReadingStream.request(words: words)
-        let next = ReadingStream.request(words: words)
+        let first = ReadingStream.request(words: words, supportsOnDeviceRecognition: true)
+        let next = ReadingStream.request(words: words, supportsOnDeviceRecognition: false)
         XCTAssertFalse(first === next)
+        XCTAssertTrue(first.requiresOnDeviceRecognition)
+        XCTAssertFalse(next.requiresOnDeviceRecognition)
         for request in [first, next] {
-            XCTAssertTrue(request.requiresOnDeviceRecognition)
             XCTAssertTrue(request.shouldReportPartialResults)
             XCTAssertEqual(request.contextualStrings, Array(words.prefix(100)))
         }
