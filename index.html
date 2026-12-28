@@ -16643,7 +16643,15 @@ body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;paddin
 .wbg-on .wm-on>.wm-st .t,.wbg-on .wm-on>.wm-st .nm{background:rgba(255,255,255,.95);border-radius:999px;padding:3px 10px;font-size:clamp(.72rem,1.6vw,.95rem)!important;line-height:1.15;max-width:calc(var(--wm-s)*1.5);text-align:center;box-shadow:0 3px 0 rgba(36,50,95,.15);white-space:normal}
 .wbg-on .wm-on>.wm-st .p,.wbg-on .wm-on>.wm-st .lv{position:absolute;top:calc(var(--wm-s)*.78);right:-6px;background:#24325f;color:#fff;border-radius:999px;padding:1px 7px;font-size:.72rem!important;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .wbg-on .wm-on .wp-pufi{transition:left .7s cubic-bezier(.4,1.4,.5,1),top .7s cubic-bezier(.4,1.4,.5,1)}
-.wbg-on .wm-on>.wm-st>:not(.ic):not(.t):not(.nm):not(.p):not(.lv){display:none!important}
+.wbg-on .wm-on>.wm-st>:not(.ic):not(.t):not(.nm):not(.p):not(.lv):not(.wm-no):not(.wm-lk){display:none!important}
+.wbg-on .wm-on>.wm-st .wm-lk{position:absolute;top:calc(var(--wm-s)*-.04);right:calc(var(--wm-s)*-.04);font-size:calc(var(--wm-s)*.26);display:block!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
+.wbg-on .wm-on>.wm-st .wm-num{font-weight:900;color:#24325f;font-size:calc(var(--wm-s)*.46)!important}
+.wbg-on .wm-on>.wm-st .wm-no{position:absolute;top:-4px;left:-4px;min-width:26px;height:26px;border-radius:50%;background:#FFB703;color:#24325f;font-weight:900;font-size:.85rem;display:flex!important;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.wbg-on .wm-on>.wm-st.lock{opacity:1!important;filter:none!important}
+.wbg-on .wm-on>.wm-st.lock .ic{filter:grayscale(.85);opacity:.6}
+.wbg-on .wm-on>.wm-st.lock::after,.wbg-on .wm-on>.wm-st.cur::after{display:none!important}
+.wbg-on .wm-on>.wm-st.cur{outline:none!important}
+.wbg-on .wm-on>.wm-st.lock .t,.wbg-on .wm-on>.wm-st.lock .p{opacity:.8}
 .wbg-on .wm-on>.wm-sign{position:absolute!important;z-index:3;margin:0!important;background:#8B5A2B!important;color:#fff!important;border-radius:10px!important;padding:3px 12px!important;font-size:clamp(.8rem,1.8vw,1rem)!important;box-shadow:0 3px 0 #5E3A17;white-space:nowrap;width:auto!important}
 .wbg-on .wm-on>.wm-st .wm-hide{display:none!important}
 .wm-chest{position:absolute;z-index:2;width:calc(var(--wm-s)*.62);height:calc(var(--wm-s)*.62);margin:calc(var(--wm-s)*-.31) 0 0 calc(var(--wm-s)*-.31);border:none;background:none;padding:0;font-size:calc(var(--wm-s)*.5);line-height:1;cursor:pointer;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
@@ -16820,13 +16828,20 @@ const WMT={ro:['Comoară găsită! Insula ta a primit 3 stele.','Joacă toate jo
  hu:['Kincset találtál! A szigeted 3 csillagot kap.','Előbb játssz az összes előző játékkal, hogy kinyíljon a láda!']};
 const WMt=()=>{ try{ return WMT[lang]||WMT.en; }catch(e){ return WMT.en; } };
 const RWORLD={'mw-root':'math','rd-root':'read','tm-root':'time','gm-root':'shapes','ch-root':'chess'};
-const chestKey=(host,i)=>{ const first=host.querySelector('[data-lk]'); return (first?first.dataset.lk:'x')+'#'+i; };
+const chestKey=(host,i)=>{ const first=host.querySelector('[data-lk]'); return (first?first.dataset.lk:((host.closest('[id$="-root"]')||{}).id||'x')+':'+(host.id||host.className.split(' ')[0]))+'#'+i; };
 const opened=()=>{ try{ return JSON.parse(localStorage.getItem('wm_chest')||'{}'); }catch(e){ return {}; } };
 function layoutMap(host){ const all=[...host.children].filter(e=>e.matches&&e.matches(CARDSEL)&&e.offsetParent!==null);
-  const lk=all.filter(e=>e.dataset.lk), cs=all;
+  const lk=all.filter(e=>e.dataset.lk||e.classList.contains('tm-world')), cs=all;
   /* doar listele de jocuri devin hartă (aproape toate cardurile au data-lk); listele de niveluri rămân grilă cu drum */
-  if(lk.length<3||lk.length<all.length-1||all.some(c=>c.classList.contains('lock')&&!c.dataset.lk)){ host.classList.remove('wm-on'); all.forEach(c=>{ c.classList.remove('wm-st'); c.style.left=c.style.top=''; }); host.style.height=''; host.querySelectorAll(':scope>.wm-chest').forEach(c=>c.remove()); return false; }
-  host.classList.add('wm-on'); cs.forEach(c=>{ c.classList.add('wm-st'); const lv=c.querySelector('.lv,.p'); if(lv) lv.classList.toggle('wm-hide',lv.textContent.trim().length>16); });
+  /* listele de niveluri (fiecare card are .n = numărul nivelului) devin și ele stații pe drum */
+  const lvList=all.length>=2&&all.every(c=>c.querySelector(':scope>.n')&&!c.dataset.lk);
+  if(!lvList&&(lk.length<3||lk.length<all.length-1||all.some(c=>c.classList.contains('lock')&&!c.dataset.lk))){ host.classList.remove('wm-on'); all.forEach(c=>{ c.classList.remove('wm-st'); c.style.left=c.style.top=''; }); host.style.height=''; host.querySelectorAll(':scope>.wm-chest').forEach(c=>c.remove()); return false; }
+  host.classList.add('wm-on'); host.classList.toggle('wm-lvl',lvList);
+  if(lvList) cs.forEach((c,i)=>{ const no=((c.querySelector(':scope>.n')||{}).textContent||'').match(/\d+/); const num=no?no[0]:String(i+1);
+    if(!c.querySelector(':scope>.ic')){ const ic=document.createElement('span'); ic.className='ic wm-num'; ic.textContent=num; c.insertBefore(ic,c.firstChild); }
+    else if(!c.querySelector(':scope>.wm-num,:scope>.wm-no')){ const b=document.createElement('span'); b.className='wm-no'; b.textContent=num; c.appendChild(b); }
+    let lk=c.querySelector(':scope>.wm-lk'); if(c.classList.contains('lock')){ if(!lk){ lk=document.createElement('span'); lk.className='wm-lk'; lk.textContent='🔒'; c.appendChild(lk); } } else if(lk) lk.remove(); });
+  cs.forEach(c=>{ c.classList.add('wm-st'); const lv=c.querySelector('.lv,.p'); if(lv) lv.classList.toggle('wm-hide',lv.textContent.trim().length>16); });
   /* titlurile și centura rămân sus, în flux; stațiile încep sub ele */
   /* elementele dinaintea primei stații rămân sus; cele dintre stații (titlurile grupelor) devin indicatoare lângă stația următoare */
   const kids=[...host.children], firstI=kids.indexOf(cs[0]), signs=[]; let top0=0;
@@ -16844,7 +16859,7 @@ function layoutMap(host){ const all=[...host.children].filter(e=>e.matches&&e.ma
   /* cufere: după fiecare 3 stații, la mijlocul drumului spre următoarea */
   const keep=new Set();
   const op=opened(), world=RWORLD[(host.closest('[id$="-root"]')||{}).id]||null;
-  for(let g=3;g<=cs.length;g+=3){ const a=pts[g-1], b=pts[g]||[a[0]+(g%2?S*.9:-S*.9),a[1]+S*.95]; const x=(a[0]+b[0])/2, y=(a[1]+b[1])/2+S*.15;
+  for(let g=3;!lvList&&g<=cs.length;g+=3){ const a=pts[g-1], b=pts[g]||[a[0]+(g%2?S*.9:-S*.9),a[1]+S*.95]; const x=(a[0]+b[0])/2, y=(a[1]+b[1])/2+S*.15;
     const done=cs.slice(g-3,g).every(c=>c.classList.contains('wp-done')||!!(((c.querySelector('.p')||{}).textContent||'').match(/[1-9]\d*\s*\//))), key=chestKey(host,g/3), isOpen=!!op[key];
     let ch=host.querySelector(`:scope>.wm-chest[data-key="${CSS.escape(key)}"]`); const fresh=!ch; if(fresh){ ch=document.createElement('button'); ch.dataset.key=key; } keep.add(ch);
     const cls='wm-chest '+(isOpen?'open':done?'ready':'lock'); if(ch.className!==cls) ch.className=cls; const tx=isOpen?'✨':'🎁'; if(ch.textContent!==tx) ch.textContent=tx; ch.style.left=x+'px'; ch.style.top=y+'px';
@@ -16864,7 +16879,7 @@ function hopPufi(host){ const pf=host.querySelector(':scope>.wp-pufi'); if(!pf) 
 /* ---- drumul de aventură: stațiile unei lumi legate printr-un drum care se aurește cu progresul ---- */
 const CARDSEL='.rb-card,.rd-card,.ch-card,.sa-card,.tm-world';
 function progOf(c){ const t=(c.querySelector('.p,.st')||{}).textContent||''; const m=t.match(/(\d+)\s*\/\s*(\d+)/); if(m) return [+m[1],+m[2]]; const st=(t.match(/★/g)||[]).length, all=st+(t.match(/☆/g)||[]).length; return all?[st,all]:null; }
-function road(host){ const cs=[...host.children].filter(e=>e.matches&&e.matches(CARDSEL)&&e.offsetParent!==null); if(cs.length<3){ const o=host.querySelector(':scope>.wp-svg'); if(o) o.remove(); return; }
+function road(host){ const cs=[...host.children].filter(e=>e.matches&&e.matches(CARDSEL)&&e.offsetParent!==null); if(cs.length<(host.classList.contains('wm-lvl')?2:3)){ const o=host.querySelector(':scope>.wp-svg'); if(o) o.remove(); return; }
   host.classList.add('wp-host'); let svg=host.querySelector(':scope>.wp-svg'); if(!svg){ svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','wp-svg'); host.insertBefore(svg,host.firstChild); }
   const W=host.scrollWidth, Hh=host.scrollHeight; svg.setAttribute('width',W); svg.setAttribute('height',Hh); svg.style.width=W+'px'; svg.style.height=Hh+'px';
   const pt=cs.map(c=>[c.offsetLeft+c.offsetWidth/2,c.offsetTop+c.offsetHeight/2]);
