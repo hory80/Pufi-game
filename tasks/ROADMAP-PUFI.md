@@ -47,3 +47,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Hărți: lumea Timpului și toate cele 26 de liste de niveluri sunt stații mici pe drum, nu cartonașe mari (`lvscan.cjs`: 0 suprapuneri, iPad + telefon).
 - ✅ Citire cu voce (joc): potrivirea acceptă silabe, silabe repetate, cratime, cuvinte lipite, cuvinte sărite la citire rapidă și transcriere resetată (`micsyl.cjs`).
 - 🔄 Citire cu voce (aplicație): ascultare continuă fără pauze între sarcini și înregistrare completă — task Codex `tasks/13-recunoastere-citire-continua.md`.
+- ✅ Baterie: buclele de desenare ale jocurilor cu platforme (Pufi, Aventura) rulau 60 de cadre/s și când erau ascunse, ceea ce forța recalcularea animațiilor tot timpul. Acum se opresc cât jocul nu e pe ecran și pornesc la deschidere (`cpu.cjs`: procesor ~40–52% → ~1–2% pe ecranele obișnuite).

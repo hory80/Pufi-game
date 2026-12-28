@@ -371,7 +371,10 @@ let lastT=performance.now();
 function loop(now){ try{ const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
     if(!root.hidden&&W){ if(state!=='map'){ const n=Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) step(dt/n); } else time+=dt; drawWorld(); } }
   catch(err){ try{ console.warn('pq',err); if(P){ unstick(P); state=state==='map'?'map':'play'; anim=null; } }catch(_){} }
-  requestAnimationFrame(loop); }
+  if(root.hidden||document.hidden) pqLoop=false; else requestAnimationFrame(loop); }
+/* bucla stă oprită cât jocul e ascuns (baterie); pornește din nou la deschidere sau la revenirea în aplicație */
+let pqLoop=true; const pqWake=()=>{ if(!pqLoop&&!root.hidden&&!document.hidden){ pqLoop=true; lastT=performance.now(); requestAnimationFrame(loop); } };
+new MutationObserver(pqWake).observe(root,{attributes:true,attributeFilter:['hidden']}); document.addEventListener('visibilitychange',pqWake);
 resize(); MAIN=W=LV(0).main; P=newP(2*TS,GY*TS); requestAnimationFrame(loop);
 (window.__LR=window.__LR||[]).push(()=>{ if(!root.hidden&&state==='map') showMap(); });
 /* ---------- Pufi se câștigă: un nivel Pufi = 15 niveluri terminate în celelalte jocuri ---------- */

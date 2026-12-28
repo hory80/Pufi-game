@@ -1828,10 +1828,13 @@ $('muteBtn').onclick=()=>{ muted=!muted; store('pufi_mute',muted?'1':'0'); $('mu
 resize(); L=build(LEVELS[levelIdx]); P={x:2*TS,y:9*TS-40+8,w:32,h:40,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,jumps:0,inv:0,sq:0,run:0}; renderStart();
 let last=performance.now();
 function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
-  if(root.hidden){ requestAnimationFrame(loop); return; }
+  /* jocul ascuns: nu desenăm 60 de cadre pe secundă (consumă bateria); verificăm rar dacă s-a deschis */
+  if(root.hidden){ looping=false; return; }
   if(state!=='start'){ const n=dt>1/60?2:1; for(let i=0;i<n;i++) step(dt/n); } else time+=dt;
   draw(); requestAnimationFrame(loop); }
-requestAnimationFrame(loop);
+/* bucla pornește doar cât jocul e pe ecran; se reia când root nu mai e ascuns */
+let looping=true; requestAnimationFrame(loop);
+new MutationObserver(()=>{ if(!root.hidden&&!looping){ looping=true; last=performance.now(); requestAnimationFrame(loop); } }).observe(root,{attributes:true,attributeFilter:['hidden']});
 $('exitBtn').onclick=()=>{ state='start'; if(synth) synth.cancel(); root.hidden=true; };
 window.openPufi=lg=>{ if(TXT[lg]) lang=lg; state='start'; $('winOv').hidden=true; $('startOv').hidden=false; renderStart(); root.hidden=false; resize(); };
 
@@ -11773,7 +11776,10 @@ let lastT=performance.now();
 function loop(now){ try{ const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
     if(!root.hidden&&W){ if(state!=='map'){ const n=Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) step(dt/n); } else time+=dt; drawWorld(); } }
   catch(err){ try{ console.warn('pq',err); if(P){ unstick(P); state=state==='map'?'map':'play'; anim=null; } }catch(_){} }
-  requestAnimationFrame(loop); }
+  if(root.hidden||document.hidden) pqLoop=false; else requestAnimationFrame(loop); }
+/* bucla stă oprită cât jocul e ascuns (baterie); pornește din nou la deschidere sau la revenirea în aplicație */
+let pqLoop=true; const pqWake=()=>{ if(!pqLoop&&!root.hidden&&!document.hidden){ pqLoop=true; lastT=performance.now(); requestAnimationFrame(loop); } };
+new MutationObserver(pqWake).observe(root,{attributes:true,attributeFilter:['hidden']}); document.addEventListener('visibilitychange',pqWake);
 resize(); MAIN=W=LV(0).main; P=newP(2*TS,GY*TS); requestAnimationFrame(loop);
 (window.__LR=window.__LR||[]).push(()=>{ if(!root.hidden&&state==='map') showMap(); });
 /* ---------- Pufi se câștigă: un nivel Pufi = 15 niveluri terminate în celelalte jocuri ---------- */

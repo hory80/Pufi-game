@@ -1817,10 +1817,13 @@ $('muteBtn').onclick=()=>{ muted=!muted; store('pufi_mute',muted?'1':'0'); $('mu
 resize(); L=build(LEVELS[levelIdx]); P={x:2*TS,y:9*TS-40+8,w:32,h:40,vx:0,vy:0,ground:false,face:1,coyote:0,buf:0,jumps:0,inv:0,sq:0,run:0}; renderStart();
 let last=performance.now();
 function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
-  if(root.hidden){ requestAnimationFrame(loop); return; }
+  /* jocul ascuns: nu desenăm 60 de cadre pe secundă (consumă bateria); verificăm rar dacă s-a deschis */
+  if(root.hidden){ looping=false; return; }
   if(state!=='start'){ const n=dt>1/60?2:1; for(let i=0;i<n;i++) step(dt/n); } else time+=dt;
   draw(); requestAnimationFrame(loop); }
-requestAnimationFrame(loop);
+/* bucla pornește doar cât jocul e pe ecran; se reia când root nu mai e ascuns */
+let looping=true; requestAnimationFrame(loop);
+new MutationObserver(()=>{ if(!root.hidden&&!looping){ looping=true; last=performance.now(); requestAnimationFrame(loop); } }).observe(root,{attributes:true,attributeFilter:['hidden']});
 $('exitBtn').onclick=()=>{ state='start'; if(synth) synth.cancel(); root.hidden=true; };
 window.openPufi=lg=>{ if(TXT[lg]) lang=lg; state='start'; $('winOv').hidden=true; $('startOv').hidden=false; renderStart(); root.hidden=false; resize(); };
 
