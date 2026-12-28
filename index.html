@@ -697,8 +697,8 @@ function fixRoFem(t){ const SG={stele:'stea',mutări:'mutare',silabe:'silabă',b
   const neu=w==='minute'; if(n===1) return (neu?'un ':'o ')+SG[w];
   const f=n===2?'două':n===12?'douăsprezece':(n>20&&n%10===2)?(n-2)+' și două':(n>20&&n%10===1)?(n-1)+(neu?' și unu':' și una'):String(n); const r=n%100; return f+((r>=20||(r===0&&n>0))?' de ':' ')+w; }); }
 function fixSpeech(t){ const f=SAYFIX[lang]||{}; for(const k in f) t=t.split(k).join(f[k]); if(lang==='ro') t=fixRoFem(t);
-  /* vocea română spune „pion” ca „pyon”, cu i-ul înghițit; „piion” se aude „pi-on”, cu i-ul clar (nu atinge „campion”) */
-  if(lang==='ro') t=t.replace(/(^|[^\p{L}])([Pp])ion(ul|ule|ului|ii|ilor|i)?(?![\p{L}])/gu,(m,a,p,e)=>a+p+'iion'+(e||''));
+  /* vocea română spune „pion” ca „pyon”, cu i-ul înghițit. Despărțit „pi-on”, i-ul se aude, iar accentul rămâne corect pe „o” (pi-ÓN, pi-Ó-nul); „campion” nu e atins */
+  if(lang==='ro') t=t.replace(/(^|[^\p{L}])([Pp])ion(ul|ule|ului|ii|ilor|i)?(?![\p{L}])/gu,(m,a,p,e)=>a+p+'i-on'+(e||''));
   if(lang==='de') t=t.replace(/\b\d{1,2}\b/g,m=>deNum(+m));
   return t; }
 /* carte poștală: [simboluri, română, germană (acuzativ)] */
