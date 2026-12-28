@@ -11904,19 +11904,38 @@ function lev(a,b){ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.lengt
 const NAMES=new Set(['pufi','pufis','pufiego','pufiemu','pufim','pufinak','пуфі','пуфи','пуфика','poofy','poefie','poufi']);
 const near=(a,b)=>{ if(a===b) return true; if(NAMES.has(b)) return a.length>=2; if(a.length<2||b.length<2) return false;
   if(b.length<=3) return a[0]===b[0]&&lev(a,b)<=1&&Math.abs(a.length-b.length)<=1;
+  if(b.length<=5&&a[0]!==b[0]) return false; /* „masa” nu e „casa”: la cuvintele scurte prima literă trebuie să fie aceeași */
   return lev(a,b)<=Math.max(1,Math.floor(b.length/3))||(b.length>=5&&a.length>=4&&b.startsWith(a.slice(0,4))); };
+/* potrivirea a ce s-a auzit cu textul: acceptă citirea pe silabe („ca… sa” = „casa”), silaba repetată („ca ca sa”),
+   două cuvinte lipite de recunoaștere („dela” = „de la”) și cuvinte sărite de recunoaștere când copilul citește repede */
+const pre=(acc,w)=>acc.length<w.length&&lev(acc,w.slice(0,acc.length))<=(acc.length>=4?1:0);
+function advance(toks,W,j){ let t=0;
+  while(t<toks.length&&j<W.length){ let hit=false;
+    for(let k=j;k<Math.min(W.length,j+4)&&!hit;k++){ const skip=k>j;
+      let acc='';
+      for(let m=0;m<5&&t+m<toks.length;m++){ acc+=toks[t+m];
+        if(near(acc,W[k])&&(!skip||acc.length>=3)){ j=k+1; t+=m+1; hit=true; break; }
+        if(!pre(acc,W[k])) break; }
+      if(!hit&&k+1<W.length&&toks[t].length>=4&&toks[t]===W[k]+W[k+1]){ j=k+2; t++; hit=true; } }
+    if(!hit) t++; }
+  return j; }
+window.__micAdvance=advance;
 window.__micRead=({spans,row,task,alive,onDone})=>{ const W=spans.map(o=>norm(o.sp.textContent)); let i=0, base=0, last=Date.now(), active=true, done=false;
   const ind=document.createElement('div'); ind.className='nt-mic'; ind.innerHTML=`<i></i>${Y().listening} <span class="nt-heard"></span>`; row.insertBefore(ind,row.firstChild); task.textContent=Y().micHint;
   const mark=()=>spans.forEach((o,j)=>{ o.sp.classList.toggle('hl',j===i); o.sp.classList.toggle('ok',j<i); o.sp.classList.remove('help'); });
-  const onPart=p=>{ if(!active) return; const hw=(p.text||'').trim().split(/\s+/).slice(-3).join(' '); const he=ind.querySelector('.nt-heard'); if(he&&hw) he.textContent='«'+hw+'»'; const toks=(p.text||'').split(/\s+/).map(norm).filter(Boolean); let j=base;
-    for(const tk of toks){ for(let k=j;k<Math.min(W.length,j+3);k++){ if(near(tk,W[k])){ j=k+1; break; } } }
+  let prevN=0;
+  const onPart=p=>{ if(!active) return; const hw=(p.text||'').trim().split(/\s+/).slice(-3).join(' '); const he=ind.querySelector('.nt-heard'); if(he&&hw) he.textContent='«'+hw+'»'; const toks=(p.text||'').split(/[\s\-‐–]+/).map(norm).filter(Boolean);
+    /* iPad-ul poate reîncepe transcrierea după o pauză (textul se scurtează): continuăm de unde a rămas copilul */
+    if(toks.length<prevN-1) base=i; prevN=toks.length;
+    const j=advance(toks,W,base);
+    if(p.final){ base=Math.max(base,j); prevN=0; }
     if(j>i){ i=j; last=Date.now(); mark(); try{ tick(); }catch(e){} if(i>=W.length) finish(); } };
-  const onEnd=()=>{ if(active&&!done&&alive()){ base=i; setTimeout(start,250); } };
+  const onEnd=()=>{ if(active&&!done&&alive()){ base=i; prevN=0; setTimeout(start,40); } };
   N.on('asr.partial',onPart); N.on('asr.end',onEnd);
-  let asked=false;
-  async function start(){ if(!active||!alive()) return cleanup(); if(!asked){ asked=true; if(window.__micEnsure&&!(await window.__micEnsure())){ task.textContent=Y().micNo; ind.remove(); active=false; return cleanup(); } } const ok=await N.call('asr.start',{lang,words:[...new Set(spans.map(o=>o.sp.textContent.replace(/[.,!?:]/g,'')))]}); if(!(ok===true||(ok&&ok.ok))){ task.textContent=Y().micNo; ind.remove(); active=false; cleanup(); if(window.__micFail) window.__micFail(ok&&ok.reason); } }
+  let asked=false, runs=0; /* append: înregistrarea continuă în același fișier după repornirea recunoașterii */
+  async function start(){ if(!active||!alive()) return cleanup(); if(!asked){ asked=true; if(window.__micEnsure&&!(await window.__micEnsure())){ task.textContent=Y().micNo; ind.remove(); active=false; return cleanup(); } } const ok=await N.call('asr.start',{lang,words:[...new Set(spans.map(o=>o.sp.textContent.replace(/[.,!?:]/g,'')))],append:runs++>0}); if(!(ok===true||(ok&&ok.ok))){ task.textContent=Y().micNo; ind.remove(); active=false; cleanup(); if(window.__micFail) window.__micFail(ok&&ok.reason); } }
   spans.forEach((o,j)=>{ o.sp.onclick=async()=>{ if(!active) return; await N.call('asr.stop'); await window.__nativeSay(o.sp.textContent.replace(/[.,!?:]/g,'')); if(j===i){ i++; mark(); if(i>=W.length) return finish(); } base=i; last=Date.now(); start(); }; });
-  const timer=setInterval(()=>{ if(!alive()){ cleanup(); return; } if(active&&Date.now()-last>5000&&spans[i]) spans[i].sp.classList.add('help'); },500);
+  const timer=setInterval(()=>{ if(!alive()){ cleanup(); return; } if(active&&Date.now()-last>8000&&spans[i]) spans[i].sp.classList.add('help'); },500);
   function cleanup(){ clearInterval(timer); N.off('asr.partial',onPart); N.off('asr.end',onEnd); if(active){ active=false; N.call('asr.stop'); } }
   function finish(){ if(done) return; done=true; cleanup(); ind.remove(); spans.forEach(o=>o.sp.classList.add('ok')); task.textContent=Y().micRead(W.length);
     const b=document.createElement('button'); b.className='rd-btn'; b.textContent=Y().listenMe; b.onclick=()=>N.call('asr.playLast'); row.insertBefore(b,row.firstChild); onDone(); }
@@ -15422,7 +15441,7 @@ function editor(i){ const L=list(), st=i>=0?L[i]:{ic:'📝',title:'',text:''}; c
       /* iPad-ul poate reîncepe transcrierea după o pauză: păstrăm ce s-a spus înainte */
       if(seg&&t.length<seg.length*.7&&!t.toLowerCase().startsWith(seg.slice(0,Math.min(6,seg.length)).toLowerCase())){ base=(base+seg).replace(/\s*$/,' '); }
       seg=t; $x.value=base+seg; cnt(); if(p.final){ base=$x.value.replace(/\s*$/,' '); seg=''; } };
-    onE=()=>{ if(rec){ base=$x.value.replace(/\s*$/,' '); seg=''; setTimeout(()=>{ if(rec) N.call('asr.start',{lang,words:[]}); },250); } };
+    onE=()=>{ if(rec){ base=$x.value.replace(/\s*$/,' '); seg=''; setTimeout(()=>{ if(rec) N.call('asr.start',{lang,words:[],append:true}); },40); } };
     N.on('asr.partial',onP); N.on('asr.end',onE); const ok=await N.call('asr.start',{lang,words:[]}); if(!(ok===true||(ok&&ok.ok))){ stopRec(); if(window.__micFail) window.__micFail(ok&&ok.reason); } };
   const close=()=>{ stopRec(); ov.remove(); };
   box.querySelector('[data-a=x]').onclick=close;

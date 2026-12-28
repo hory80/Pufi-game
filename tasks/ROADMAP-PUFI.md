@@ -43,3 +43,7 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Reparat: meniul hartă de la Citește/Șah/Soroban rămânea vizibil peste activitate, pentru că `display:block!important` bătea `hidden`. Acum `.wm-on[hidden]` rămâne ascuns (verificat la Citește și Șah).
 - Fotografii lipsă (9 monumente, 2 fotbaliști): jocul arată corect pictograma desenată. Cel puțin Luvrul (piramida Pei) și Mica Sirenă sunt opere protejate, fără libertatea panoramei în FR/DK, deci lipsa lor e probabil intenționată. Rămân pe pictograme.
 - Avertismentele WebP din WebKit: toate cele 141 de imagini WebP încorporate se decodează corect, iar tipul declarat corespunde. Nu se pot reproduce aici și nu afectează afișarea.
+- ✅ Șah: rocadă și prin rege → turn, cu explicație vocală când nu e permisă; mutarea înapoi e imediată, un pas pe apăsare; fără săgeata verde la Sfat.
+- ✅ Hărți: lumea Timpului și toate cele 26 de liste de niveluri sunt stații mici pe drum, nu cartonașe mari (`lvscan.cjs`: 0 suprapuneri, iPad + telefon).
+- ✅ Citire cu voce (joc): potrivirea acceptă silabe, silabe repetate, cratime, cuvinte lipite, cuvinte sărite la citire rapidă și transcriere resetată (`micsyl.cjs`).
+- 🔄 Citire cu voce (aplicație): ascultare continuă fără pauze între sarcini și înregistrare completă — task Codex `tasks/13-recunoastere-citire-continua.md`.

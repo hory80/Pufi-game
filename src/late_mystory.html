@@ -97,7 +97,7 @@ function editor(i){ const L=list(), st=i>=0?L[i]:{ic:'📝',title:'',text:''}; c
       /* iPad-ul poate reîncepe transcrierea după o pauză: păstrăm ce s-a spus înainte */
       if(seg&&t.length<seg.length*.7&&!t.toLowerCase().startsWith(seg.slice(0,Math.min(6,seg.length)).toLowerCase())){ base=(base+seg).replace(/\s*$/,' '); }
       seg=t; $x.value=base+seg; cnt(); if(p.final){ base=$x.value.replace(/\s*$/,' '); seg=''; } };
-    onE=()=>{ if(rec){ base=$x.value.replace(/\s*$/,' '); seg=''; setTimeout(()=>{ if(rec) N.call('asr.start',{lang,words:[]}); },250); } };
+    onE=()=>{ if(rec){ base=$x.value.replace(/\s*$/,' '); seg=''; setTimeout(()=>{ if(rec) N.call('asr.start',{lang,words:[],append:true}); },40); } };
     N.on('asr.partial',onP); N.on('asr.end',onE); const ok=await N.call('asr.start',{lang,words:[]}); if(!(ok===true||(ok&&ok.ok))){ stopRec(); if(window.__micFail) window.__micFail(ok&&ok.reason); } };
   const close=()=>{ stopRec(); ov.remove(); };
   box.querySelector('[data-a=x]').onclick=close;
