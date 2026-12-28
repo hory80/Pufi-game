@@ -14,7 +14,7 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 | 6 | Hărți interactive ale stațiilor în fiecare lume (trasee, progres, recompense, animații) | ✅ | `late_worlds.html`: stații rotunde pe drum șerpuit (2–4 pe rând), indicatoare pentru grupe, cufere la fiecare 3 stații (+3 puncte pe insulă), Pufi sare la stația curentă; Matematică, Citește, Timpul, Forme, Șah. Reparat: bucla de redesenare a drumului (120 → 1 modificare/2 s) | |
 | 7 | Muzică ambientală originală per lume (oprire, volum, coborâre în timpul vocii) | 🟡 | `late_music.html`: compusă în timp real (Web Audio, fără fișiere), 9 teme (tonalitate/tempo/instrument), valuri pe arhipelag, tic-tac la Timpul; volum 35% implicit; scade la 22% cât vorbește vocea; Părinți → 🎵. Logica testată (`music.cjs`); sunetul trebuie ascultat pe aparat |
 | 8 | Verificarea listelor de cuvinte (accent pe hu, pl, uk, ru); marcaj pentru vorbitor nativ | 🟡 | 12 limbi verificate automat + hu/pl/uk/ru citite; 3 corecturi (pl, uk, pt); lista pentru vorbitori nativi în `tasks/verificare-cuvinte-vorbitori-nativi.md` |
-| 9 | Materiale App Store actualizate, 12 limbi (task pentru Codex cu scenele) | ✅ | `tasks/12-app-store-materiale.md`: 9 scene, texte pe capturi și „Ce e nou” în 12 limbi, scenariul filmului, actualizarea politicii de confidențialitate; execuția o face Codex |
+| 9 | Materiale App Store actualizate, 12 limbi (task pentru Codex cu scenele) | ✅ | `tasks/12-app-store-materiale.md`: 9 scene, texte pe capturi și „Ce e nou” în 12 limbi, scenariul filmului, actualizarea politicii de confidențialitate; executat de Codex în PR #22 (unit 28.12): 216 capturi portret + 3 peisaj, 4 filme (ro/en), planșe pentru 12 limbi, politica de confidențialitate actualizată; încărcarea în App Store Connect o face Hory |
 | 10 | Verificare generală copil + părinte; teste finale (regresie, rotații, navigare rapidă, apăsări aleatorii, limbi, progres, gratuit/plătit) | ✅ | `final.cjs` (tur, 36 de rotiri, navigare rapidă, 12 limbi + Părinți, progres după repornire, gratuit/plătit); navigare completă în 12 limbi (telefon + iPad); apăsări aleatorii pe hărți (ru) și șah; suita de regresie (lecții șah, voce șah, partidă, steaguri, victorie, nume native, tur, raport, muzică, arhipelag, ceas, citit): 0 erori | |
 
 ## Jurnal
@@ -37,3 +37,9 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - 🟡 Butonul „+10 minute” al limitei folosește poarta nativă pentru părinți: de verificat pe aparat.
 - 🟡 Listele de cuvinte: confirmarea unui vorbitor nativ (vezi `tasks/verificare-cuvinte-vorbitori-nativi.md`).
 - Codex: `tasks/12-app-store-materiale.md` (capturi, film, politica de confidențialitate).
+
+## 28.12 — după raportul Codex (task 12)
+
+- ✅ Reparat: meniul hartă de la Citește/Șah/Soroban rămânea vizibil peste activitate, pentru că `display:block!important` bătea `hidden`. Acum `.wm-on[hidden]` rămâne ascuns (verificat la Citește și Șah).
+- Fotografii lipsă (9 monumente, 2 fotbaliști): jocul arată corect pictograma desenată. Cel puțin Luvrul (piramida Pei) și Mica Sirenă sunt opere protejate, fără libertatea panoramei în FR/DK, deci lipsa lor e probabil intenționată. Rămân pe pictograme.
+- Avertismentele WebP din WebKit: toate cele 141 de imagini WebP încorporate se decodează corect, iar tipul declarat corespunde. Nu se pot reproduce aici și nu afectează afișarea.
