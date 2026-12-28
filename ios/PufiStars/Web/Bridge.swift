@@ -17,9 +17,14 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler {
     @Published var gateRequest: GateRequest?
 
     private let speech = SpeechService()
-    private let recognition = RecognitionService()
+    private let recognition: RecognitionService
     private let recorder = RecorderService()
     private let store = ProgressStore()
+
+    init(readingURL: URL? = nil) {
+        recognition = RecognitionService(lastURL: readingURL)
+        super.init()
+    }
 
     // MARK: JS -> Swift
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -55,15 +60,18 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler {
         // recunoașterea vocii (copilul citește cu voce tare)
         case "asr.available":
             reply(id, recognition.availability(lang: lang))
+        case "asr.perm":
+            reply(id, RecognitionService.permissions())
         case "asr.start":
             speech.stop()
             recorder.stop()
             let words = a["words"] as? [String] ?? []
-            RecognitionService.authorize { [weak self] ok in
+            let append = a["append"] as? Bool ?? false
+            recognition.authorize { [weak self] ok in
                 guard let self else { return }
                 guard ok else { self.reply(id, false); return }
                 do {
-                    try self.recognition.start(lang: lang, words: words,
+                    try self.recognition.start(lang: lang, words: words, append: append,
                         onText: { [weak self] text, isFinal in self?.emit("asr.partial", ["text": text, "final": isFinal]) },
                         onEnd: { [weak self] in self?.emit("asr.end", [:]) })
                     self.reply(id, true)
@@ -76,6 +84,10 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler {
         case "asr.playLast":
             recognition.stop()
             recorder.play(url: recognition.lastURL) { [weak self] in self?.reply(id, true) }
+        case "asr.saveLast":
+            guard let key = a["key"] as? String, !key.isEmpty else { reply(id, false); return }
+            recognition.stop()
+            reply(id, recorder.saveReading(at: recognition.lastURL, key: key))
 
         // vocea părintelui
         case "rec.start":

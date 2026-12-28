@@ -62,7 +62,8 @@ final class ParentsMenuTests: XCTestCase {
               sections:p.querySelectorAll('details').length,
               soundExpanded:p.querySelector('.pa-sound').open, hasVoiceTip:!!p.querySelector('.pa-voice-tip'),
               recordingsCollapsed:!p.querySelector('.pa-recordings').open,
-              firstCard:b.firstElementChild.classList.contains('pa-purchase'),
+              reportFirst:!!b.firstElementChild.querySelector('.rp-days'),
+              purchaseNext:b.children[1]?.classList.contains('pa-purchase'),
               slots:p.querySelector('.pa-recordings select').options.length,
               voices:document.querySelectorAll('#voice').length,
               modal:p.getAttribute('aria-modal')==='true', homeInert:document.querySelector('#hm-root').inert,
@@ -70,10 +71,11 @@ final class ParentsMenuTests: XCTestCase {
             };})()
             """) as? [String: Any]
             let result = try XCTUnwrap(geometry)
-            for key in ["horizontal", "viewport", "closeVisible", "firstCard", "modal", "homeInert"] {
+            for key in ["horizontal", "viewport", "closeVisible", "reportFirst", "purchaseNext", "modal", "homeInert"] {
                 XCTAssertEqual(result[key] as? Bool, true, "\(language): \(key)")
             }
-            XCTAssertEqual(result["sections"] as? Int, 2, language)
+            // Sound, recordings, report, time limit, tour and music.
+            XCTAssertEqual(result["sections"] as? Int, 6, language)
             XCTAssertEqual(result["soundExpanded"] as? Bool, result["hasVoiceTip"] as? Bool, language)
             XCTAssertEqual(result["recordingsCollapsed"] as? Bool, true, language)
             XCTAssertEqual(result["slots"] as? Int, 5, language)

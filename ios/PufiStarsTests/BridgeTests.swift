@@ -1,4 +1,5 @@
 import XCTest
+import AVFoundation
 import SwiftUI
 import WebKit
 @testable import PufiStars
@@ -8,9 +9,11 @@ final class BridgeTests: XCTestCase {
     private var window: UIWindow!
     private var bridge: Bridge!
     private var web: WKWebView!
+    private let last = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString + ".caf")
 
     override func setUp() async throws {
-        bridge = Bridge()
+        bridge = Bridge(readingURL: last)
         window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = UIHostingController(rootView: GameWebView(bridge: bridge))
         window.makeKeyAndVisible()
@@ -92,6 +95,44 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(result, true)
         let recordings = try await call("rec.list") as? [String]
         XCTAssertNotNil(recordings)
+    }
+
+    func testReadingPermissionsAndComicCopyThroughBridge() async throws {
+        let before = RecognitionService.permissions()
+        let actual = try await call("asr.perm") as? [String: String]
+        XCTAssertEqual(actual, before)
+        XCTAssertEqual(RecognitionService.permissions(), before)
+        XCTAssertTrue(["authorized", "denied", "restricted", "notDetermined"].contains(before["speech"] ?? ""))
+        XCTAssertTrue(["undetermined", "denied", "granted"].contains(before["mic"] ?? ""))
+        let badSave = try await call("asr.saveLast") as? Bool
+        XCTAssertEqual(badSave, false)
+        #if targetEnvironment(simulator)
+        let recorder = RecorderService()
+        let key = "cm-ro-ep1-p2-" + UUID().uuidString
+        defer {
+            try? FileManager.default.removeItem(at: last)
+            recorder.delete(key: key)
+        }
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1))
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4800))
+        buffer.frameLength = buffer.frameCapacity
+        try XCTUnwrap(buffer.floatChannelData)[0].update(repeating: 0, count: 4800)
+        for append in [false, true] {
+            let reading = try ReadingFile(url: last, input: format, append: append)
+            try reading.write(buffer)
+            reading.close()
+        }
+        let args = #"{"key":"\#(key)"}"#
+        let saved = try await call("asr.saveLast", args: args) as? Bool
+        XCTAssertEqual(saved, true)
+        XCTAssertEqual(try AVAudioFile(forReading: recorder.playbackURL(for: key)).length, 9600)
+        let played = try await call("rec.play", args: args) as? Bool
+        XCTAssertEqual(played, true)
+        let replayed = try await call("asr.playLast") as? Bool
+        XCTAssertEqual(replayed, true)
+        _ = try await call("rec.delete", args: args)
+        XCTAssertFalse(recorder.list().contains(key))
+        #endif
     }
 
     func testNativeSpeechEmitsWordEvents() async throws {
