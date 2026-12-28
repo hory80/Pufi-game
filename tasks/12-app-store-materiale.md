@@ -126,11 +126,40 @@ Nimic nu se trimite. Declarațiile App Privacy rămân „Data Not Collected”,
 
 ## Raport
 
-Completează aici:
-- lista fișierelor, cu dimensiunile;
-- ce scene au lipsit și de ce;
-- planșele de control: o planșă pe limbă, cu toate capturile.
+### Materiale pentru încărcare manuală
 
-Commit în `ios/AppStoreMedia/2026-12/`. Folosește **Git LFS** dacă fișierele sunt mari, sau lasă-le local și pune în repo doar planșele și raportul. Hory decide.
+Am folosit jocul din `ddfccc5` pe simulatoarele iPhone 18 Pro Max și iPad Pro 13″ (M5). Sunt prezente toate cele nouă scene în fiecare dintre cele 12 limbi, pe ambele dispozitive. Cele trei variante peisaj de pe iPad sunt în română.
 
-Apoi `git pull --rebase origin main`, push și **pull request** spre `main` cu titlul „Materiale App Store 2 (task 12)”. **Nu face merge.** Răspunde-i lui Hory în română, pe scurt.
+[Inventarul complet](../ios/AppStoreMedia/2026-12/manifest.csv) enumeră fișierele, rezoluțiile, numărul de octeți și amprentele SHA-256. [Ghidul de reproducere](../ios/AppStoreMedia/2026-12/README.md) descrie uneltele și convențiile de numire. În directorul local `ios/AppStoreMedia/2026-12/`, `upload/` conține exporturile finale, iar `originals/` păstrează cadrele originale și înregistrările de lucru. Fișierele mari rămân pe Mac. În PR intră planșele, inventarul, textele, instrumentele de captură și politica actualizată.
+
+| Material | Număr | Rezoluție / format |
+|---|---:|---|
+| iPhone 6,9″, portret | 108 | 1320 × 2868, PNG RGB |
+| iPad 13″, portret | 108 | 2064 × 2752, PNG RGB |
+| iPad, peisaj, RO | 3 | 2752 × 2064, PNG RGB |
+| App Preview iPhone | 2 | 886 × 1920, RO 27,90 s, EN 28,21 s |
+| App Preview iPad | 2 | 1200 × 1600, RO 28,30 s, EN 28,53 s |
+| Planșe de control | 12 | 2100 × 1780, respectiv 2100 × 2290 pentru RO |
+| [Titluri](../ios/AppStoreMedia/2026-12/captions.json) și [„Ce e nou”](../ios/AppStoreMedia/2026-12/whats-new/) | 108 și 12 | Textele originale din acest task, UTF-8 |
+
+### Planșe de control
+
+Fiecare scenă apare în pereche, cu iPhone în stânga și iPad în dreapta. Ordinea din export este Arhipelag, Matematică, Citește, Șah, Timpul, Lumea, Victorie, Părinți, Tur. Pe planșa RO, ultima linie arată Arhipelagul, Matematica și Șahul în peisaj.
+
+[Română](../ios/AppStoreMedia/2026-12/review/ro.png) · [Deutsch](../ios/AppStoreMedia/2026-12/review/de.png) · [English](../ios/AppStoreMedia/2026-12/review/en.png) · [Français](../ios/AppStoreMedia/2026-12/review/fr.png) · [Español](../ios/AppStoreMedia/2026-12/review/es.png) · [Italiano](../ios/AppStoreMedia/2026-12/review/it.png) · [Português (Brasil)](../ios/AppStoreMedia/2026-12/review/pt-BR.png) · [Nederlands](../ios/AppStoreMedia/2026-12/review/nl.png) · [Polski](../ios/AppStoreMedia/2026-12/review/pl.png) · [Українська](../ios/AppStoreMedia/2026-12/review/uk.png) · [Русский](../ios/AppStoreMedia/2026-12/review/ru.png) · [Magyar](../ios/AppStoreMedia/2026-12/review/hu.png)
+
+### Captură și verificări
+
+- Am sincronizat jocul cu `ios/sync_web.sh`, am verificat că pagina inclusă în aplicație este identică cu cea din repo și am compilat și rulat aplicația pe ambele simulatoare. Am adaptat uneltele din PR #8. Sesiunea de captură este disponibilă numai în ținta de teste, pe simulator, cu activare explicită și achiziția `unlock_all` verificată în StoreKit Test.
+- Testul configurează limba jocului, limba și regiunea procesului pe simulator și progresul demonstrativ. Pentru raport am folosit șapte zile fictive și am simulat confirmarea adultului doar la deschiderea meniului în test. Aplicația livrată nu primește date demonstrative sau metode noi de acces.
+- Capturile provin din interfața jocului. Pentru animația scurtă de victorie am folosit și captura directă a ferestrei iOS în XCTest, după șase răspunsuri corecte, pentru a evita întârzierea comenzii de captură. Am verificat prezența cadrului cu cele trei stele. Exporturile păstrează proporțiile, cu titlul pe un rând deasupra. Pentru ucraineană și rusă am utilizat fontul rotunjit al sistemului pentru caracterele chirilice.
+- Am filmat în portret cu `simctl io recordVideo`. Montajul arată cele două adunări de la finalul nivelului, victoria, o mutare cu săgeata verde, trenulețul și revenirea pe arhipelag. Înregistrarea simulatorului nu avea pistă audio. Am sincronizat sunetele și muzica din Web Audio cu replicile cerute de joc, redate prin sintetizatorul nativ cu vocea, tonul și ritmul aplicației. Nu am folosit microfonul sau muzică externă. Filmele sunt în EN și RO, H.264 la 30 fps, cu AAC stereo la 48 kHz.
+- Pentru Claude, la intrarea în „Citește” am observat că harta `#rd-menu.wm-on` poate rămâne vizibilă peste activitate dacă se termină inițializarea hărții înainte de selectarea jocului. Am deschis activitatea imediat la intrare și am verificat vizual rezultatul. Pentru „Lumea” am ales Japonia cu cele trei fotografii disponibile. Jocul afișează o pictogramă pentru Louvre deoarece `foto/FR-2.jpg` lipsește. Nu am modificat jocul, fișierele din `src/` sau activele lui.
+
+- Jurnalele WebKit conțin și avertismente de decodare WebP. Nu am identificat fișierul care le provoacă. Am verificat vizual scenele selectate, inclusiv cele trei fotografii ale Japoniei. Verificările automate au acoperit rezoluțiile, transparența, unicitatea și prezența cadrelor de victorie, apoi durata, imaginea și sunetul filmelor. Inventarul conține 466 de fișiere, dintre care 223 sunt destinate încărcării.
+
+### Confidențialitate
+
+Am actualizat [politica EN și RO](../ios/store/privacy/index.html) pentru raport, limita zilnică și prelungiri, muzică, tur și cufere. Raportul arată șapte zile și păstrează cel mult 40 de zile înregistrate. Am verificat stocarea din WebView și copia locală din preferințele aplicației (`pufi.localStorage.snapshot`). Aceste funcții nu transmit datele către dezvoltator sau servicii externe. Ele nu schimbă încadrarea „Data Not Collected” pentru aceste date. Recunoașterea vocală rămâne descrisă separat, inclusiv posibilitatea procesării de către Apple.
+
+Verificările sunt locale. Nu am încărcat materiale în App Store Connect și nu am publicat politica.
