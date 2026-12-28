@@ -51,7 +51,7 @@ S('cg',{ title:'Partia szachów', back:'⬅ Wstecz', menu:'⬅ Menu', hintsOn:'�
   NA:{1:'pionka',2:'skoczka',3:'gońca',4:'wieżę',5:'hetmana',6:'króla'},
   NY:{1:'twojego pionka',2:'twojego skoczka',3:'twojego gońca',4:'twoją wieżę',5:'twojego hetmana',6:'twojego króla'},
   ND:{1:'pionkiem',2:'skoczkiem',3:'gońcem',4:'wieżą',5:'hetmanem',6:'królem'},
-  freeWhy:'Twoja figura nie była broniona. Czerwona strzałka pokazuje, skąd przyszedł atak. Następnym razem przed ruchem spójrz na czerwone kółka. Możesz też cofnąć ruch.', youMoved:p=>`Przesuwasz ${p}.`, botMoved:(n,p)=>`${n} przesunął ${p}.`, botTook:(n,p)=>`${n} zbija ${p}.`, youTook:p=>`Brawo! Zbiłeś ${p}.`,
+  freeWhy:'Twoja figura nie była broniona. Czerwona strzałka pokazuje, skąd przyszedł atak. Następnym razem przed ruchem spójrz na czerwone kółka. Możesz też cofnąć ruch.', castleMoved:'Roszada nie jest już możliwa: król albo wieża już się ruszyły.', castleBlocked:'Do roszady pola między królem a wieżą muszą być wolne.', castleCheck:'Nie można robić roszady, gdy król jest szachowany.', castleAttacked:'Król nie może przejść przez atakowane pole, więc teraz roszada nie jest możliwa.', youMoved:p=>`Przesuwasz ${p}.`, botMoved:(n,p)=>`${n} przesunął ${p}.`, botTook:(n,p)=>`${n} zbija ${p}.`, youTook:p=>`Brawo! Zbiłeś ${p}.`,
   castle:'Roszada! Król chowa się za wieżą.', check:'Szach!', checkYou:'Szach! Twój król jest atakowany. Ratuj go!',
   mateWin:'Szach mat! Wygrałeś! Brawo, mistrzu!', mateLose:n=>`Szach mat. Tym razem wygrał ${n}. Zagramy jeszcze raz?`,
   mateW:'Szach mat! Wygrywają białe!', mateB:'Szach mat! Wygrywają czarne!',

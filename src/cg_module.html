@@ -75,7 +75,7 @@ const TX={
   NA:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   NY:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
   ND:{1:'pionul',2:'calul',3:'nebunul',4:'turnul',5:'regina',6:'regele'},
-  youMoved:p=>`Ai mutat ${p}.`, freeWhy:'Piesa ta nu era apărată. Săgeata roșie arată de unde a venit atacul. Data viitoare uită-te la cercurile roșii înainte să muți. Poți da și mutarea înapoi.', botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
+  youMoved:p=>`Ai mutat ${p}.`, castleMoved:'Rocada nu se mai poate: regele sau turnul s-au mutat deja.', castleBlocked:'Pentru rocadă, între rege și turn trebuie să fie liber.', castleCheck:'Nu poți face rocadă cât timp regele este în șah.', castleAttacked:'Regele nu poate trece printr-un pătrat atacat, așa că rocada nu se poate acum.', freeWhy:'Piesa ta nu era apărată. Săgeata roșie arată de unde a venit atacul. Data viitoare uită-te la cercurile roșii înainte să muți. Poți da și mutarea înapoi.', botMoved:(n,p)=>`${n} a mutat ${p}.`, botTook:(n,p)=>`${n} ți-a luat ${p}.`, youTook:p=>`Bravo! Ai luat ${p}.`,
   castle:'Rocadă! Regele s-a ascuns după turn.',
   check:'Șah!', checkYou:'Șah! Regele tău este atacat. Salvează-l!',
   mateWin:'Șah mat! Ai câștigat! Bravo, campionule!', mateLose:n=>`Șah mat. ${n} a câștigat de data asta. Mai jucăm o partidă?`,
@@ -97,7 +97,7 @@ const TX={
   NA:{1:'den Bauern',2:'den Springer',3:'den Läufer',4:'den Turm',5:'die Dame',6:'den König'},
   NY:{1:'deinen Bauern',2:'deinen Springer',3:'deinen Läufer',4:'deinen Turm',5:'deine Dame',6:'deinen König'},
   ND:{1:'dem Bauern',2:'dem Springer',3:'dem Läufer',4:'dem Turm',5:'der Dame',6:'dem König'},
-  youMoved:p=>`Du ziehst ${p}.`, freeWhy:'Deine Figur war nicht geschützt. Der rote Pfeil zeigt, woher der Angriff kam. Schau beim nächsten Mal auf die roten Kreise, bevor du ziehst. Du kannst den Zug auch zurücknehmen.', botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
+  youMoved:p=>`Du ziehst ${p}.`, castleMoved:'Rochade geht nicht mehr: König oder Turm haben schon gezogen.', castleBlocked:'Für die Rochade muss zwischen König und Turm alles frei sein.', castleCheck:'Im Schach darfst du nicht rochieren.', castleAttacked:'Der König darf nicht über ein angegriffenes Feld ziehen, deshalb geht die Rochade jetzt nicht.', freeWhy:'Deine Figur war nicht geschützt. Der rote Pfeil zeigt, woher der Angriff kam. Schau beim nächsten Mal auf die roten Kreise, bevor du ziehst. Du kannst den Zug auch zurücknehmen.', botMoved:(n,p)=>`${n} zieht ${p}.`, botTook:(n,p)=>`${n} hat ${p} geschlagen.`, youTook:p=>`Super! Du hast ${p} geschlagen.`,
   castle:'Rochade! Der König versteckt sich hinter dem Turm.',
   check:'Schach!', checkYou:'Schach! Dein König wird angegriffen. Rette ihn!',
   mateWin:'Schachmatt! Du hast gewonnen! Super, Champion!', mateLose:n=>`Schachmatt. ${n} hat diesmal gewonnen. Noch eine Partie?`,
@@ -119,7 +119,7 @@ const TX={
   NA:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
   NY:{1:'your pawn',2:'your knight',3:'your bishop',4:'your rook',5:'your queen',6:'your king'},
   ND:{1:'the pawn',2:'the knight',3:'the bishop',4:'the rook',5:'the queen',6:'the king'},
-  youMoved:p=>`You moved ${p}.`, freeWhy:'Your piece was not protected. The red arrow shows where the attack came from. Next time, look at the red circles before you move. You can also undo the move.', botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
+  youMoved:p=>`You moved ${p}.`, castleMoved:'You can’t castle any more: the king or the rook has already moved.', castleBlocked:'To castle, the squares between the king and the rook must be empty.', castleCheck:'You can’t castle while your king is in check.', castleAttacked:'The king can’t pass through an attacked square, so you can’t castle right now.', freeWhy:'Your piece was not protected. The red arrow shows where the attack came from. Next time, look at the red circles before you move. You can also undo the move.', botMoved:(n,p)=>`${n} moved ${p}.`, botTook:(n,p)=>`${n} took ${p}.`, youTook:p=>`Great! You took ${p}.`,
   castle:'Castling! The king hides behind the rook.',
   check:'Check!', checkYou:'Check! Your king is attacked. Save him!',
   mateWin:'Checkmate! You won! Well done, champion!', mateLose:n=>`Checkmate. ${n} won this time. Another game?`,
@@ -261,7 +261,7 @@ function render(){
     if(vr===7){ const m=document.createElement('span'); m.className='ch-co f'; m.textContent='abcdefgh'[c]; d.appendChild(m); }
     d.onclick=()=>tap(s); bd.appendChild(d); }
   /* săgeți: sfatul (verde) și atacul care a luat o piesă gratis (roșu) */
-  const arrows=[]; if(tip) arrows.push([tip.f,tip.t,'#2FA86B']); if(warn) arrows.push([warn.f,warn.t,'#E5484D']);
+  const arrows=[]; if(warn) arrows.push([warn.f,warn.t,'#E5484D']);
   if(arrows.length){ const NSV='http://www.w3.org/2000/svg', sv=document.createElementNS(NSV,'svg'); sv.setAttribute('viewBox','0 0 8 8'); sv.setAttribute('class','cg-arrows');
     const cen=q=>{ const v=F?63-q:q; return [(v&7)+.5,(v>>3)+.5]; };
     sv.innerHTML=arrows.map(([a,b2,c],i)=>{ const [x1,y1]=cen(a),[x2,y2]=cen(b2), L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, ex=x2-ux*.32, ey=y2-uy*.32;
@@ -289,11 +289,22 @@ function tap(s){
   if(over||busy||!human()) return; const p=G.b[s], mine=p&&(p>0?1:-1)===G.side;
   const mv=lm.filter(m=>m.f===sel&&m.t===s);
   if(sel>=0&&mv.length){ if(mv.length>1) return askPromo(mv); return play(mv[0],true); }
+  /* rocadă: rege, apoi turnul propriu (sau pătratul de rocadă) */
+  if(sel>=0&&Math.abs(G.b[sel])===6&&(sel===60||sel===4)&&(s>>3)===(sel>>3)&&(mine&&Math.abs(p)===4||s===sel+2||s===sel-2)){
+    const side=s>sel?1:-1, cm=lm.find(m=>m.f===sel&&(m.fl&4)&&Math.sign(m.t-sel)===side);
+    if(cm) return play(cm,true);
+    const why=castleWhy(sel,side); if(why){ try{beep(false)}catch(e){} shake(); status(why,true); sp(why); sel=-1; render(); return; } }
   if(mine){ sel=sel===s?-1:s; try{tick()}catch(e){} render(); return; }
   if(sel>=0){ const t=Math.abs(G.b[sel]); const pseudo=gen(G,false).some(m=>m.f===sel&&m.t===s);
     const txt=pseudo?X().kingBad:X().cant(cap1(X().N[t])); try{beep(false)}catch(e){} shake(); status(txt,true); sel=-1; render(); return; }
   if(p&&opp==='two'){ status(X().notYours,true); }
 }
+function castleWhy(k,side){ const s=G.side, b=G.b, bit=s===1?(side>0?1:2):(side>0?4:8), rk=side>0?k+3:k-4;
+  if(!(G.cr&bit)||b[rk]!==4*s) return X().castleMoved;
+  for(let q=k+side;q!==rk;q+=side) if(b[q]) return X().castleBlocked;
+  if(attacked(b,k,-s)) return X().castleCheck;
+  if(attacked(b,k+side,-s)||attacked(b,k+2*side,-s)) return X().castleAttacked;
+  return null; }
 function askPromo(mv){
   const w=$('wrap'), o=document.createElement('div'); o.className='cg-promo';
   o.innerHTML=`<div><b>${X().promoQ}</b><div class="row">${[5,4,3,2].map(t=>`<button data-t="${t}" class="${G.side>0?'':'b'}">${GL[t]}</button>`).join('')}</div></div>`;
@@ -354,8 +365,11 @@ function newGame(){
 function resume(){ const s=D.save; gen_++; G=s.G; H=s.H||[]; K=s.K||[]; opp=s.opp; me=s.me; last=s.last; sel=-1; over=false; busy=false; tip=null;
   lm=legal(G); openPlay(); render(); status(turnText(),true);
   if(!human()){ busy=true; const g=gen_; setTimeout(()=>botTurn(g),800); } }
+let lastUndo=0;
 function undo(){
-  if(!H.length||(busy&&!over)) return; gen_++; over=false; busy=false; tip=null; sel=-1;
+  /* răspunde imediat, chiar dacă vorbește vocea: oprește vocea și face un singur pas (apăsările prea dese sunt ignorate) */
+  if(!H.length||document.querySelector('.cg-promo')) return; const now=Date.now(); if(now-lastUndo<1000) return; lastUndo=now;
+  try{ speechSynthesis.cancel(); }catch(e){} gen_++; over=false; busy=false; tip=null; sel=-1; warn=null;
   do { G=H.pop(); K.pop(); } while(H.length&&opp!=='two'&&G.side!==me);
   if(opp!=='two'&&G.side!==me){ /* robotul a început partida: refacem prima lui mutare */ }
   last=null; lm=legal(G); render(); persist(); status(turnText());

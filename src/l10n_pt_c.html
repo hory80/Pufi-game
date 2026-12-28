@@ -50,7 +50,7 @@ S('cg',{ title:'Partida de xadrez', back:'⬅ Voltar', menu:'⬅ Menu', hintsOn:
   NA:{1:'o peão',2:'o cavalo',3:'o bispo',4:'a torre',5:'a rainha',6:'o rei'},
   NY:{1:'seu peão',2:'seu cavalo',3:'seu bispo',4:'sua torre',5:'sua rainha',6:'seu rei'},
   ND:{1:'o peão',2:'o cavalo',3:'o bispo',4:'a torre',5:'a rainha',6:'o rei'},
-  freeWhy:'Sua peça não estava protegida. A seta vermelha mostra de onde veio o ataque. Da próxima vez, olhe os círculos vermelhos antes de mover. Você também pode desfazer a jogada.', youMoved:p=>`Você mexeu ${p}.`, botMoved:(n,p)=>`${n} mexeu ${p}.`, botTook:(n,p)=>`${n} pegou ${p}.`, youTook:p=>`Muito bem! Você pegou ${p}.`,
+  freeWhy:'Sua peça não estava protegida. A seta vermelha mostra de onde veio o ataque. Da próxima vez, olhe os círculos vermelhos antes de mover. Você também pode desfazer a jogada.', castleMoved:'Não dá mais para fazer o roque: o rei ou a torre já se mexeram.', castleBlocked:'Para o roque, as casas entre o rei e a torre precisam estar livres.', castleCheck:'Você não pode fazer o roque com o rei em xeque.', castleAttacked:'O rei não pode passar por uma casa atacada, então agora não dá para fazer o roque.', youMoved:p=>`Você mexeu ${p}.`, botMoved:(n,p)=>`${n} mexeu ${p}.`, botTook:(n,p)=>`${n} pegou ${p}.`, youTook:p=>`Muito bem! Você pegou ${p}.`,
   castle:'Roque! O rei se esconde atrás da torre.', check:'Xeque!', checkYou:'Xeque! Seu rei está sendo atacado. Salve ele!',
   mateWin:'Xeque-mate! Você ganhou! Parabéns, campeão!', mateLose:n=>`Xeque-mate. Desta vez ${n} ganhou. Vamos jogar outra?`,
   mateW:'Xeque-mate! As brancas ganharam!', mateB:'Xeque-mate! As pretas ganharam!',
