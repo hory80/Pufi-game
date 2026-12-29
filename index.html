@@ -8778,7 +8778,8 @@ function hubSVG(port){ const W=port?600:1000, H=port?980:620;
   for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${-i*.7}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
   const isl=port?`M60 120 Q20 40 140 40 Q300 0 470 50 Q590 90 570 260 Q600 420 560 560 Q600 760 540 900 Q480 970 300 960 Q90 970 50 860 Q0 700 40 520 Q10 330 60 120Z`:`M60 200 Q40 60 200 50 Q380 20 560 60 Q760 40 900 90 Q990 160 960 330 Q990 520 880 570 Q700 610 500 580 Q280 610 120 580 Q20 540 40 400 Q20 300 60 200Z`;
   s+=`<path d="${isl}" fill="#F3DB95" transform="translate(0 10)" opacity=".7"/><path d="${isl}" fill="url(#hbIs)" stroke="#F3DB95" stroke-width="14"/>`;
-  const ord=ZORD.filter(z=>z!=='gar'&&(z!=='grid'||window.openGrid)); const pts=ord.map(z=>P[z]);
+  /* drumul trece și pe la Garaj: pe orizontală îl ia de la început (e lângă Programare), pe verticală la sfârșit (e lângă Laborator) */
+  const base=ZORD.filter(z=>z!=='gar'&&(z!=='grid'||window.openGrid)), ord=port?[...base,'gar']:['gar',...base]; const pts=ord.map(z=>P[z]);
   let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i]; d+=` C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}`; }
   s+=`<path d="${d}" stroke="#E9C77A" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#FFF3C9" stroke-width="5" fill="none" stroke-dasharray="4 16" stroke-linecap="round"/>`;
   const deco=port?[['🌴',70,330],['🌳',540,420],['🌴',520,640],['🌷',300,720],['🌳',60,740],['🍄',320,500],['🌻',330,280],['🌴',520,140]]:[['🌴',60,330],['🌳',400,170],['🌴',940,420],['🌷',620,560],['🍄',380,360],['🌳',720,130],['🌻',230,560],['🌴',530,330]];
@@ -17151,7 +17152,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(
 setTimeout(refresh,60);
 window.__archRefresh=refresh;
 /* ---- interiorul lumilor: fundalul propriu în meniuri, nu și în timpul jocului ---- */
-const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card'],['rb-root','robo','#rb-main .rb-card']];
+const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card'],['rb-root','robo','#rb-main .rb-card'],['gr-root','robo','#gr-main .gr-card']];
 const bgURL={};
 /* RoboPufi nu are (încă) o ilustrație de fundal: folosim un fundal desenat din culori (cer, nisip, mare), ca harta cu drum să meargă și acolo */
 const BGCSS={robo:'linear-gradient(180deg,#A8E6F0 0%,#CFF3F6 34%,#FFF1C9 34.5%,#FFE6A8 78%,#7FD3E6 78.5%,#4FB8D6 100%)'};
@@ -17194,7 +17195,7 @@ function layoutMap(host){ const all=[...host.children].filter(e=>e.matches&&e.ma
   /* listele de niveluri (fiecare card are .n = numărul nivelului) devin și ele stații pe drum */
   const lvList=all.length>=2&&all.every(c=>c.querySelector(':scope>.n')&&!c.dataset.lk);
   /* listele de povești (carduri cu desen + nume, fără data-lk) devin și ele stații */
-  const picList=!lvList&&all.length>=3&&all.every(c=>c.querySelector(':scope>.ic')&&c.querySelector(':scope>.nm,:scope>.t')&&!c.classList.contains('lock'));
+  const picList=!lvList&&all.length>=3&&all.every(c=>c.querySelector(':scope>.ic')&&c.querySelector(':scope>.nm,:scope>.t')&&!c.dataset.lk);
   if(!lvList&&!picList&&(lk.length<3||lk.length<all.length-1||all.some(c=>c.classList.contains('lock')&&!c.dataset.lk))){ host.classList.remove('wm-on'); all.forEach(c=>{ c.classList.remove('wm-st'); c.style.left=c.style.top=''; }); host.style.height=''; host.querySelectorAll(':scope>.wm-chest').forEach(c=>c.remove()); return false; }
   host.classList.add('wm-on'); host.classList.toggle('wm-lvl',lvList);
   if(lvList) cs.forEach((c,i)=>{ const no=((c.querySelector(':scope>.n')||{}).textContent||'').match(/\d+/); const num=no?no[0]:String(i+1);
@@ -17242,7 +17243,7 @@ function hopPufi(host){ const pf=host.querySelector(':scope>.wp-pufi'); if(!pf) 
   lastPos[k]=now; }
 
 /* ---- drumul de aventură: stațiile unei lumi legate printr-un drum care se aurește cu progresul ---- */
-const CARDSEL='.rb-card,.rd-card,.ch-card,.sa-card,.tm-world';
+const CARDSEL='.rb-card,.rd-card,.ch-card,.sa-card,.tm-world,.gr-card';
 function progOf(c){ const t=(c.querySelector('.p,.st')||{}).textContent||''; const m=t.match(/(\d+)\s*\/\s*(\d+)/); if(m) return [+m[1],+m[2]]; const st=(t.match(/★/g)||[]).length, all=st+(t.match(/☆/g)||[]).length; return all?[st,all]:null; }
 function road(host){ const cs=[...host.children].filter(e=>e.matches&&e.matches(CARDSEL)&&e.offsetParent!==null); if(cs.length<(host.classList.contains('wm-lvl')?2:3)){ const o=host.querySelector(':scope>.wp-svg'); if(o) o.remove(); return; }
   host.classList.add('wp-host'); let svg=host.querySelector(':scope>.wp-svg'); if(!svg){ svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','wp-svg'); host.insertBefore(svg,host.firstChild); }

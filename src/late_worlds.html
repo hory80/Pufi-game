@@ -216,7 +216,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(
 setTimeout(refresh,60);
 window.__archRefresh=refresh;
 /* ---- interiorul lumilor: fundalul propriu în meniuri, nu și în timpul jocului ---- */
-const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card'],['rb-root','robo','#rb-main .rb-card']];
+const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card'],['rb-root','robo','#rb-main .rb-card'],['gr-root','robo','#gr-main .gr-card']];
 const bgURL={};
 /* RoboPufi nu are (încă) o ilustrație de fundal: folosim un fundal desenat din culori (cer, nisip, mare), ca harta cu drum să meargă și acolo */
 const BGCSS={robo:'linear-gradient(180deg,#A8E6F0 0%,#CFF3F6 34%,#FFF1C9 34.5%,#FFE6A8 78%,#7FD3E6 78.5%,#4FB8D6 100%)'};
@@ -259,7 +259,7 @@ function layoutMap(host){ const all=[...host.children].filter(e=>e.matches&&e.ma
   /* listele de niveluri (fiecare card are .n = numărul nivelului) devin și ele stații pe drum */
   const lvList=all.length>=2&&all.every(c=>c.querySelector(':scope>.n')&&!c.dataset.lk);
   /* listele de povești (carduri cu desen + nume, fără data-lk) devin și ele stații */
-  const picList=!lvList&&all.length>=3&&all.every(c=>c.querySelector(':scope>.ic')&&c.querySelector(':scope>.nm,:scope>.t')&&!c.classList.contains('lock'));
+  const picList=!lvList&&all.length>=3&&all.every(c=>c.querySelector(':scope>.ic')&&c.querySelector(':scope>.nm,:scope>.t')&&!c.dataset.lk);
   if(!lvList&&!picList&&(lk.length<3||lk.length<all.length-1||all.some(c=>c.classList.contains('lock')&&!c.dataset.lk))){ host.classList.remove('wm-on'); all.forEach(c=>{ c.classList.remove('wm-st'); c.style.left=c.style.top=''; }); host.style.height=''; host.querySelectorAll(':scope>.wm-chest').forEach(c=>c.remove()); return false; }
   host.classList.add('wm-on'); host.classList.toggle('wm-lvl',lvList);
   if(lvList) cs.forEach((c,i)=>{ const no=((c.querySelector(':scope>.n')||{}).textContent||'').match(/\d+/); const num=no?no[0]:String(i+1);
@@ -307,7 +307,7 @@ function hopPufi(host){ const pf=host.querySelector(':scope>.wp-pufi'); if(!pf) 
   lastPos[k]=now; }
 
 /* ---- drumul de aventură: stațiile unei lumi legate printr-un drum care se aurește cu progresul ---- */
-const CARDSEL='.rb-card,.rd-card,.ch-card,.sa-card,.tm-world';
+const CARDSEL='.rb-card,.rd-card,.ch-card,.sa-card,.tm-world,.gr-card';
 function progOf(c){ const t=(c.querySelector('.p,.st')||{}).textContent||''; const m=t.match(/(\d+)\s*\/\s*(\d+)/); if(m) return [+m[1],+m[2]]; const st=(t.match(/★/g)||[]).length, all=st+(t.match(/☆/g)||[]).length; return all?[st,all]:null; }
 function road(host){ const cs=[...host.children].filter(e=>e.matches&&e.matches(CARDSEL)&&e.offsetParent!==null); if(cs.length<(host.classList.contains('wm-lvl')?2:3)){ const o=host.querySelector(':scope>.wp-svg'); if(o) o.remove(); return; }
   host.classList.add('wp-host'); let svg=host.querySelector(':scope>.wp-svg'); if(!svg){ svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','wp-svg'); host.insertBefore(svg,host.firstChild); }

@@ -61,3 +61,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Pescuiește litera: un joc nou pe nivel (aceeași literă → imagine → literă mare/mică → doar după sunet → pescuiește un cuvânt), litere și pești mai mari, butoanele mutate jos ca să nu acopere apa, bară cu 5 puncte până la nivelul următor; 12 limbi (`fish2.cjs`).
 - ✅ Magazinul insulei: decorațiunile se pot cumpăra de până la 5 ori, cu preț în trepte (preț × bucata următoare); „✨ Surprize” repetabile: 🎆 Artificii 25 ⭐, 🎉 Petrecere 50 ⭐ (`shop2.cjs`). 🔄 Decorațiuni noi 40–200 ⭐: task Codex `tasks/15-insula-decoratiuni-noi.md`.
 - ✅ RoboPufi: zonele (Programare, Circuite, Mecanisme, Senzori, Laboratorul de culori) au hartă cu drum pentru jocuri și niveluri, ca celelalte lumi; cu fundalul propriu `worlds/raw/bg-robo.png` din task 10 (WebP 60 KB) (`rbmap.cjs`).
+- ✅ RoboPufi: Rețeaua electrică are hartă cu drum pentru cele 8 niveluri; drumul de pe insulă trece și pe la Garaj.

@@ -1823,7 +1823,8 @@ function hubSVG(port){ const W=port?600:1000, H=port?980:620;
   for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${-i*.7}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
   const isl=port?`M60 120 Q20 40 140 40 Q300 0 470 50 Q590 90 570 260 Q600 420 560 560 Q600 760 540 900 Q480 970 300 960 Q90 970 50 860 Q0 700 40 520 Q10 330 60 120Z`:`M60 200 Q40 60 200 50 Q380 20 560 60 Q760 40 900 90 Q990 160 960 330 Q990 520 880 570 Q700 610 500 580 Q280 610 120 580 Q20 540 40 400 Q20 300 60 200Z`;
   s+=`<path d="${isl}" fill="#F3DB95" transform="translate(0 10)" opacity=".7"/><path d="${isl}" fill="url(#hbIs)" stroke="#F3DB95" stroke-width="14"/>`;
-  const ord=ZORD.filter(z=>z!=='gar'&&(z!=='grid'||window.openGrid)); const pts=ord.map(z=>P[z]);
+  /* drumul trece și pe la Garaj: pe orizontală îl ia de la început (e lângă Programare), pe verticală la sfârșit (e lângă Laborator) */
+  const base=ZORD.filter(z=>z!=='gar'&&(z!=='grid'||window.openGrid)), ord=port?[...base,'gar']:['gar',...base]; const pts=ord.map(z=>P[z]);
   let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i]; d+=` C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}`; }
   s+=`<path d="${d}" stroke="#E9C77A" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#FFF3C9" stroke-width="5" fill="none" stroke-dasharray="4 16" stroke-linecap="round"/>`;
   const deco=port?[['🌴',70,330],['🌳',540,420],['🌴',520,640],['🌷',300,720],['🌳',60,740],['🍄',320,500],['🌻',330,280],['🌴',520,140]]:[['🌴',60,330],['🌳',400,170],['🌴',940,420],['🌷',620,560],['🍄',380,360],['🌳',720,130],['🌻',230,560],['🌴',530,330]];
