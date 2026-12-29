@@ -66,3 +66,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - 🔄 Acvariu: decoruri desenate (4 plante/pietre de bază, 7 decorațiuni, 2 fundaluri) — task Codex `tasks/16-acvariu-decoruri.md`; integrarea o face Claude după PR.
 - ✅ Semnul „NOU” (jocurile noi din Citire, benzile desenate) dispare după prima deschidere, ținut minte pe aparat (`newbadge.cjs`).
 - ✅ Voce română: „Paris” se citește „Pa-ris”, nu englezește. 🔄 Pronunții IPA trimise din joc + volum egal pentru vocile simple ale altor limbi: task Codex `tasks/17-voce-pronuntie-volum.md`.
+- ✅ Aventura lui Pufi: ieșirea blocată din camera secretă a nivelului 4 reparată (+ protecție automată pentru toate ieșirile); stele ascunse în cărămizi invizibile (2–3 pe nivel, +3 ⭐); trambuline; 4 niveluri noi și mai grele (9–12, în versiunea completă, ca toate nivelurile după 2); `pqrooms.cjs`, `pqreach.cjs` (toate cele 12 niveluri se pot termina), `pqplay.cjs`.
