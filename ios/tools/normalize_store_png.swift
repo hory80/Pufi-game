@@ -12,8 +12,14 @@ let designDate =
     try $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
   }.max() ?? .distantPast
 let captions = try JSONDecoder().decode([String: [String]].self, from: Data(contentsOf: captionURL))
-let order = [1, 3, 4, 5, 6, 7, 8, 9, 2]
-let colors = [
+let newGallery = captions.values.first?.count == 8
+let order = newGallery ? Array(1...8) : [1, 3, 4, 5, 6, 7, 8, 9, 2]
+precondition(captions.values.allSatisfy { $0.count == order.count })
+let colors = newGallery ? [
+  (0x1354BF, 0x32BFDF), (0x8D384F, 0xFFA644), (0x1A4180, 0x528FCA),
+  (0x046663, 0x5AD195), (0x4A2F90, 0xA28BE8), (0x854319, 0xFFBE48),
+  (0x006774, 0x39C5D2), (0x283C82, 0x6D97E6),
+] : [
   (0x1354BF, 0x32BFDF), (0x572B99, 0x4994DF), (0x046663, 0x5AD195),
   (0x1449A3, 0x27B4E1), (0x4A2F90, 0xA28BE8), (0x854319, 0xFFBE48),
   (0x0C598D, 0x31BFBE), (0xAD3151, 0xFFB83D), (0x283C82, 0x6D97E6),
@@ -154,7 +160,7 @@ for lang in requested.isEmpty ? captions.keys.sorted() : requested {
     let dims = device == "iphone" ? (1320, 2868) : device == "ipad" ? (2064, 2752) : (2752, 2064)
     let files = try fm.contentsOfDirectory(atPath: input.path).filter { $0.hasSuffix(".png") }
       .sorted()
-    precondition(files.count == (device == "landscape" ? 3 : 9), input.path)
+    precondition(files.count == (device == "landscape" ? 3 : order.count), input.path)
     var outputs = [URL]()
     for file in files {
       try autoreleasepool {
@@ -176,20 +182,21 @@ for lang in requested.isEmpty ? captions.keys.sorted() : requested {
     pages.append(outputs)
   }
   let extra = pages.count == 3 ? 510 : 0
-  let ctx = canvas(2100, 1780 + extra)
+  let columns = newGallery ? 2 : 3
+  let ctx = canvas(24 + columns * 692, 88 + 564 * ((order.count + columns - 1) / columns) + extra)
   ctx.setFillColor(color(0xEDF4FF))
   ctx.fill(CGRect(x: 0, y: 0, width: 2100, height: CGFloat(ctx.height)))
   title(
     ctx, "PUFI     /     " + lang.uppercased() + "     •     iPhone 6.9″   +   iPad 13″",
-    CGRect(x: 55, y: CGFloat(ctx.height - 61), width: 1990, height: 31), true, 0x213466)
+    CGRect(x: 55, y: CGFloat(ctx.height - 61), width: CGFloat(ctx.width - 110), height: 31), true, 0x213466)
   for (k, files) in pages.enumerated() {
     for (index, file) in files.enumerated() {
       autoreleasepool {
         let pic = read(file)
         let h: CGFloat = k == 2 ? 486 : 540
         let w = h * CGFloat(pic.width) / CGFloat(pic.height)
-        let x = CGFloat(index % 3 * 692) + (k == 1 ? 280 : 22)
-        let y = k == 2 ? CGFloat(20) : CGFloat(ctx.height - 620 - index / 3 * 564)
+        let x = CGFloat(index % columns * 692) + (k == 1 ? 280 : 22)
+        let y = k == 2 ? CGFloat(20) : CGFloat(ctx.height - 620 - index / columns * 564)
         ctx.draw(pic, in: CGRect(x: x, y: y, width: w, height: h))
       }
     }

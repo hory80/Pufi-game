@@ -6,12 +6,15 @@ from time import sleep
 from app_store_capture import Capture, OUTPUT
 
 
-def record(s, language):
+def record(s, language, tour=None, speech_windows=None):
     base = OUTPUT / "originals" / language / s.family / "preview"
     base.mkdir(parents=True, exist_ok=True)
-    s.prepare(language)
+    if tour is None:
+        s.prepare(language)
+    else:
+        s.setup(language)
     s.reset(quiet=False)
-    j, c, wait = s.command, s.click, s.wait
+    j, wait = s.command, s.wait
     j("window.__islHour=12;window.__archRefresh();true")
     wait(
         "innerWidth<innerHeight && window.__premium && voiceOn && document.querySelector('#ar-boat')"
@@ -49,91 +52,7 @@ def record(s, language):
                 sleep(0.02)
             zero = time.time()
             sleep(2.5)
-            mark("portal")
-            s.island("math", travel=True)
-            wait(
-                "document.querySelector('#mw-root .wm-chest.ready') && !document.querySelector('#ar-portal')"
-            )
-            sleep(2.75)
-            mark("mapEnd")
-            s.additions()
-            for index in range(6):
-                wait("document.querySelector('#mw-res')?.textContent==='?'", 40)
-                sleep(0.96 if index >= 4 else 0.16)
-                mark("answer" + str(index))
-                s.answer()
-            wait("document.querySelectorAll('#pw .pw-st:not(.pw-off)').length===3", 40)
-            mark("win")
-            sleep(4.25)
-            wait("!document.querySelector('#pw')")
-            c("#mw-ovBack")
-            for _ in range(4):
-                if j("document.querySelector('#mw-root').hidden"):
-                    break
-                c("#mw-back")
-            wait("document.querySelector('#mw-root').hidden")
-            sleep(0.8)
-            mark("chess")
-            s.island("chess", travel=True)
-            wait("document.querySelector('#ch-g-game') && !document.querySelector('#ar-portal')")
-            c("#ch-g-game")
-            c('.cg-opp[data-k="easy"]')
-            wait("document.querySelector('#cg-sq60 .ch-pc.w')")
-            sleep(0.85)
-            mark("tip")
-            c("#cg-tipB")
-            wait(
-                "document.querySelector('.cg-arrows') && document.querySelectorAll('.cg-tip').length===2"
-            )
-            start, finish = j(
-                """[...document.querySelectorAll('.cg-tip')].sort((a,b)=>Number(!!b.querySelector('.ch-pc.w'))-Number(!!a.querySelector('.ch-pc.w'))).map(x=>x.id)"""
-            )
-            sleep(1.42)
-            c("#" + start)
-            sleep(0.38)
-            c("#" + finish)
-            wait("document.querySelector('#" + finish + " .ch-pc.w')")
-            mark("move")
-            sleep(2.1)
-            for selector in ["#cg-back", "#cg-back", "#ch-backBtn"]:
-                c(selector)
-            wait(
-                "document.querySelector('#ch-root').hidden && document.querySelector('#cg-root').hidden"
-            )
-            for _ in range(10):
-                j("window.__hmOpen('read');document.querySelector('#rd-g-train').click();true")
-                if j("document.querySelectorAll('.rd-wagon').length>=2"):
-                    break
-                j(
-                    "document.querySelector('#rd-backBtn').click(); document.querySelector('#rd-backBtn').click();true"
-                )
-            wait(
-                "document.querySelector('#rd-menu').offsetHeight===0 && document.querySelectorAll('.rd-wagon').length>=2"
-            )
-            sleep(0.4)
-            mark("train")
-            for i in range(2):
-                sleep(1.25)
-                j("""(()=>{
-                 const clean=x=>x.toLocaleLowerCase().normalize('NFC');
-                 const word=clean(document.querySelector('#rd-task').textContent);
-                 const choices=[...document.querySelectorAll('.rd-choice:not(.used)')];
-                 const prefix=[...document.querySelectorAll('.rd-wagon.full')].map(e=>clean(e.textContent)).join('');
-                 const label=document.querySelector('#rd-stage .rd-emoji').textContent;
-                 const item=window.__rd.WORDS[lang].find(([icon,w])=>label===icon&&word.includes(clean(w.replaceAll('-',''))));
-                 if(!item)return false;
-                 const k=prefix?1:0;
-                 const match=choices.find(e=>clean(e.textContent)===clean(item[1].split('-')[k]));
-                 if (match) match.click();
-                 return !!match})()""")
-            sleep(2.1)
-            print("Wagons", j("document.querySelectorAll('.rd-wagon.full').length"), flush=True)
-            c("#rd-backBtn")
-            c("#rd-backBtn")
-            wait("document.querySelector('#rd-root').hidden")
-            sleep(0.8)
-            mark("end")
-            sleep(2.8)
+            (tour or overview)(s, mark)
         finally:
             j("window.previewAudio.done=true;true")
             proc.send_signal(signal.SIGINT)
@@ -160,19 +79,107 @@ def record(s, language):
     for i, cue in enumerate(cues):
         if not cue["text"] or not any(
             marks[label] - 0.6 <= cue["at"] <= marks[label] + length
-            for label, length in [
-                ("portal", 4.25),
-                ("answer4", 2),
-                ("answer5", 2),
-                ("win", 1),
-                ("tip", 1.2),
-                ("train", 4),
-            ]
+            for label, length in (speech_windows or OVERVIEW_SPEECH)
         ):
             continue
         print("Speech", i, round(cue["at"], 2), cue["text"], flush=True)
         name = j(json.dumps(cue), action="speech", timeout=35)
         shutil.copyfile(s.folder / name, base / f"voice{i}.caf")
+
+
+OVERVIEW_SPEECH = [
+    ("portal", 4.25),
+    ("answer4", 2),
+    ("answer5", 2),
+    ("win", 1),
+    ("tip", 1.2),
+    ("train", 4),
+]
+
+
+def overview(s, mark):
+    j, c, wait = s.command, s.click, s.wait
+    mark("portal")
+    s.island("math", travel=True)
+    wait(
+        "document.querySelector('#mw-root .wm-chest.ready') && !document.querySelector('#ar-portal')"
+    )
+    sleep(2.75)
+    mark("mapEnd")
+    s.additions()
+    for index in range(6):
+        wait("document.querySelector('#mw-res')?.textContent==='?'", 40)
+        sleep(0.96 if index >= 4 else 0.16)
+        mark("answer" + str(index))
+        s.answer()
+    wait("document.querySelectorAll('#pw .pw-st:not(.pw-off)').length===3", 40)
+    mark("win")
+    sleep(4.25)
+    wait("!document.querySelector('#pw')")
+    c("#mw-ovBack")
+    for _ in range(4):
+        if j("document.querySelector('#mw-root').hidden"):
+            break
+        c("#mw-back")
+    wait("document.querySelector('#mw-root').hidden")
+    sleep(0.8)
+    mark("chess")
+    s.island("chess", travel=True)
+    wait("document.querySelector('#ch-g-game') && !document.querySelector('#ar-portal')")
+    c("#ch-g-game")
+    c('.cg-opp[data-k="easy"]')
+    wait("document.querySelector('#cg-sq60 .ch-pc.w')")
+    sleep(0.85)
+    mark("tip")
+    c("#cg-tipB")
+    wait("document.querySelector('.cg-arrows') && document.querySelectorAll('.cg-tip').length===2")
+    start, finish = j(
+        """[...document.querySelectorAll('.cg-tip')].sort((a,b)=>Number(!!b.querySelector('.ch-pc.w'))-Number(!!a.querySelector('.ch-pc.w'))).map(x=>x.id)"""
+    )
+    sleep(1.42)
+    c("#" + start)
+    sleep(0.38)
+    c("#" + finish)
+    wait("document.querySelector('#" + finish + " .ch-pc.w')")
+    mark("move")
+    sleep(2.1)
+    for selector in ["#cg-back", "#cg-back", "#ch-backBtn"]:
+        c(selector)
+    wait("document.querySelector('#ch-root').hidden && document.querySelector('#cg-root').hidden")
+    for _ in range(10):
+        j("window.__hmOpen('read');document.querySelector('#rd-g-train').click();true")
+        if j("document.querySelectorAll('.rd-wagon').length>=2"):
+            break
+        j(
+            "document.querySelector('#rd-backBtn').click(); document.querySelector('#rd-backBtn').click();true"
+        )
+    wait(
+        "document.querySelector('#rd-menu').offsetHeight===0 && document.querySelectorAll('.rd-wagon').length>=2"
+    )
+    sleep(0.4)
+    mark("train")
+    for i in range(2):
+        sleep(1.25)
+        j("""(()=>{
+         const clean=x=>x.toLocaleLowerCase().normalize('NFC');
+         const word=clean(document.querySelector('#rd-task').textContent);
+         const choices=[...document.querySelectorAll('.rd-choice:not(.used)')];
+         const prefix=[...document.querySelectorAll('.rd-wagon.full')].map(e=>clean(e.textContent)).join('');
+         const label=document.querySelector('#rd-stage .rd-emoji').textContent;
+         const item=window.__rd.WORDS[lang].find(([icon,w])=>label===icon&&word.includes(clean(w.replaceAll('-',''))));
+         if(!item)return false;
+         const k=prefix?1:0;
+         const match=choices.find(e=>clean(e.textContent)===clean(item[1].split('-')[k]));
+         if (match) match.click();
+         return !!match})()""")
+    sleep(2.1)
+    print("Wagons", j("document.querySelectorAll('.rd-wagon.full').length"), flush=True)
+    c("#rd-backBtn")
+    c("#rd-backBtn")
+    wait("document.querySelector('#rd-root').hidden")
+    sleep(0.8)
+    mark("end")
+    sleep(2.8)
 
 
 if __name__ == "__main__":

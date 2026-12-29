@@ -13,23 +13,26 @@ def encode(family, language):
     out = OUTPUT / "upload" / language / family / "previews" / "01-pufi.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
     m = read(base / "marks.json")
-    # The two real, correct answers immediately precede the three-star celebration.
-    # Each simulator can take a different amount of time to render the overlay.
-    # Clamp shot lengths at the next marker before quantising to video frames.
-    starts = [
-        m["portal"] - 2,
-        m["answer4"] - 0.7,
-        m["answer5"] - 0.8,
-        m["win"] - 0.2,
-        m["chess"] - 0.2,
-        m["tip"] - 0.24,
-        m["train"],
-        m["end"],
-    ]
-    lengths = [6.7, 3.6, 3.5, 3.2, 1.7, 3.35, 4.15, 2.1]
-    cuts = [(a, min(b - a, d)) for a, b, d in zip(starts, starts[1:] + [m["end"] + 2.7], lengths)]
     if (base / "cuts.json").exists():
         cuts = read(base / "cuts.json")
+    else:
+        # The two real, correct answers immediately precede the three-star celebration.
+        # Each simulator can take a different amount of time to render the overlay.
+        # Clamp shot lengths at the next marker before quantising to video frames.
+        starts = [
+            m["portal"] - 2,
+            m["answer4"] - 0.7,
+            m["answer5"] - 0.8,
+            m["win"] - 0.2,
+            m["chess"] - 0.2,
+            m["tip"] - 0.24,
+            m["train"],
+            m["end"],
+        ]
+        lengths = [6.7, 3.6, 3.5, 3.2, 1.7, 3.35, 4.15, 2.1]
+        cuts = [
+            (a, min(b - a, d)) for a, b, d in zip(starts, starts[1:] + [m["end"] + 2.7], lengths)
+        ]
     inputs = ["-hwaccel", "videotoolbox", "-threads", "3", "-i", str(base / "game.mov")]
     spec = []
     sounds = []
@@ -69,9 +72,16 @@ def encode(family, language):
         )
     voices = read(base / "voices.json")
     used = []
-    for file in sorted(base.glob("voice*.caf")):
+    for file in sorted(base.glob("voice*.caf"), key=lambda f: int(f.stem[5:])):
         i = int(file.stem[5:])
         v = voices[i]
+        at = v["at"]
+        if "dance" in m:
+            # The game starts speaking as the level opens or the shop closes.
+            # Let the full line begin on the first clear shot of the action.
+            for marker, shot in [("board", 1), ("party", -1)]:
+                if abs(at - m[marker]) < 0.5:
+                    at = max(at, cuts[shot][0] + 0.09)
         length = float(
             subprocess.check_output(
                 [
@@ -88,15 +98,14 @@ def encode(family, language):
         )
         # Do not cut the narrator mid-sentence. Only include whole cues within a shot.
         if not any(
-            start - 0.03 <= v["at"] and v["at"] + length <= start + dur + 0.05
-            for start, dur in cuts
+            start - 0.03 <= at and at + length <= start + dur + 0.05 for start, dur in cuts
         ):
             continue
-        if any(v["at"] <= b and v["at"] + length >= a for a, b in used):
+        if any(at <= b and at + length >= a for a, b in used):
             continue
-        used.append((v["at"], v["at"] + length))
+        used.append((at, at + length))
         print("Audio:", v["text"], flush=True)
-        sound(file, v["at"], 0.77, [])
+        sound(file, at, 0.77, [])
     assert used and sounds, "Real game voice and music required"
     spec.append(
         "".join(sounds)

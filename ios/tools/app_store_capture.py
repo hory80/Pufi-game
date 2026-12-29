@@ -295,7 +295,7 @@ class Capture(Session):
             fn()
 
 
-def session(family, language, existing=False, selected=None):
+def session(family, language, existing=False, selected=None, capture_type=Capture):
     import start_store_capture
 
     proc = None
@@ -325,7 +325,7 @@ def session(family, language, existing=False, selected=None):
                 continue
             try:
                 if not s or not s.folder.parent.exists() or _ % 5 == 0:
-                    s = Capture(family)
+                    s = capture_type(family)
                 if (s.folder / "ready").exists():
                     break
             except subprocess.CalledProcessError:
