@@ -66,7 +66,10 @@ window.__nativeSay=async(text,opts)=>{ opts=opts||{}; if(typeof voiceOn!=='undef
   const vp=VOICE_AS[opts.as]||VOICE_AS.narr;
   const pr=recs.filter(k=>/^praise/.test(k)); /* doar lauda părintelui, nu înregistrările din benzi desenate */
   if(praiseNext&&pr.length){ praiseNext=false; lastPraise=Date.now(); await N.call('rec.play',{key:pr[Math.floor(Math.random()*pr.length)]}); }
-  return N.call('speak',{text:t,lang:opts.lang||lang,rate:opts.rate||vp.rate,pitch:vp.pitch,words:!!opts.words,pause:!opts.words}); };
+  const lg2=opts.lang||lang, q={text:t,lang:lg2,rate:opts.rate||vp.rate,pitch:vp.pitch,words:!!opts.words,pause:!opts.words}; const ipa=window.__ipaFor&&window.__ipaFor(t,lg2); if(ipa) q.ipa=ipa;
+  return N.call('speak',q); };
+/* aplicațiile noi acceptă pronunții IPA; verificăm o singură dată */
+try{ Promise.resolve(N.call('speak.caps',{})).then(c=>{ window.__ipaOK=!!(c&&c.ipa); },()=>{}); }catch(e){}
 /* după o reușită (confetti), următoarea frază începe uneori cu lauda înregistrată de părinte */
 const _conf=window.confetti; if(typeof _conf==='function') window.confetti=function(n){ if(recs.some(k=>/^praise/.test(k))&&Date.now()-lastPraise>15000&&Math.random()<.45) praiseNext=true; return _conf.apply(this,arguments); };
 
@@ -80,7 +83,8 @@ window.__nativeKaraoke=(text,words,cancelled)=>new Promise(res=>{ const t=spoken
   const mark=n=>words.forEach((o,j)=>{ o.sp.classList.toggle('hl',j===n); if(j<n) o.sp.classList.add('read'); });
   const onW=e=>{ if(cancelled()){ N.call('stopSpeak'); return; } let n=0; for(let j=0;j<starts.length;j++) if(starts[j]<=e.loc) n=j; mark(n); };
   N.on('speak.word',onW); mark(0);
-  N.call('speak',{text:t,lang,rate:.8,words:true}).then(ok=>{ N.off('speak.word',onW);
+  const q={text:t,lang,rate:.8,words:true}, ipa=window.__ipaFor&&window.__ipaFor(t,lang); if(ipa) q.ipa=ipa;
+  N.call('speak',q).then(ok=>{ N.off('speak.word',onW);
     words.forEach(o=>o.sp.classList.remove('hl'));
     if(ok!==false&&!cancelled()) words.forEach(o=>o.sp.classList.add('read'));
     setTimeout(res,200); }); });

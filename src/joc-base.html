@@ -693,11 +693,18 @@ function fixRoFem(t){ const SG={stele:'stea',mutări:'mutare',silabe:'silabă',b
   return t.replace(/\b(\d+) (?:de )?(stele|stea|mutări|mutare|silabe|silabă|bile|bilă|litere|literă|cifre|cifră|zeci|zece|unități|unitate|sute|sută|ture|tură|steluțe|steluță|perle|perlă|greșeli|greșeală|ore|oră|minute|minut|zile|zi|luni|lună|săptămâni|săptămână|ori|dăți|felii|felie)(?![\p{L}\d])/gu,(m,n,w)=>{ n=+n; if(PL[w]&&!SG[w]) w=PL[w];
   const neu=w==='minute'; if(n===1) return (neu?'un ':'o ')+SG[w];
   const f=n===2?'două':n===12?'douăsprezece':(n>20&&n%10===2)?(n-2)+' și două':(n>20&&n%10===1)?(n-1)+(neu?' și unu':' și una'):String(n); const r=n%100; return f+((r>=20||(r===0&&n>0))?' de ':' ')+w; }); }
+/* pronunții exacte (IPA) trimise vocii iOS, când aplicația știe (speak.caps → ipa). Textul rămâne neschimbat,
+   deci evidențierea cuvintelor rămâne exactă. Pe aplicațiile vechi se folosesc scrierile ajutătoare din fixSpeech. */
+const IPA={ro:(()=>{ const o={}; const add=(w,i)=>{ o[w]=i; o[w[0].toUpperCase()+w.slice(1)]=i; };
+  [['pion','piˈon'],['pionul','piˈonul'],['pionule','piˈonule'],['pionului','piˈonuluj'],['pioni','piˈonʲ'],['pionii','piˈonij'],['pionilor','piˈonilor']].forEach(([w,i])=>add(w,i));
+  o.Paris='paˈris'; o.Parisul='paˈrisul'; o.Parisului='paˈrisuluj'; return o; })()};
+window.__ipaFor=(t,lg)=>{ if(!window.__ipaOK) return null; const D=IPA[lg]; if(!D) return null; const r={}; let n=0;
+  for(const w of String(t).match(/\p{L}+/gu)||[]) if(D[w]&&!r[w]){ r[w]=D[w]; n++; } return n?r:null; };
 function fixSpeech(t){ const f=SAYFIX[lang]||{}; for(const k in f) t=t.split(k).join(f[k]); if(lang==='ro') t=fixRoFem(t);
   /* vocea română spune „pion” ca „pyon”, cu i-ul înghițit. Despărțit „pi-on”, i-ul se aude, iar accentul rămâne corect pe „o” (pi-ÓN, pi-Ó-nul); „campion” nu e atins */
-  if(lang==='ro') t=t.replace(/(^|[^\p{L}])([Pp])ion(ul|ule|ului|ii|ilor|i)?(?![\p{L}])/gu,(m,a,p,e)=>a+p+'i-on'+(e||''));
+  if(lang==='ro'&&!window.__ipaOK) t=t.replace(/(^|[^\p{L}])([Pp])ion(ul|ule|ului|ii|ilor|i)?(?![\p{L}])/gu,(m,a,p,e)=>a+p+'i-on'+(e||''));
   /* vocea română citește „Paris” englezește („Peris”); despărțit se aude românește */
-  if(lang==='ro') t=t.replace(/(^|[^\p{L}])Paris(ul|ului)?(?![\p{L}])/gu,(m,a,e)=>a+'Pa-ris'+(e||''));
+  if(lang==='ro'&&!window.__ipaOK) t=t.replace(/(^|[^\p{L}])Paris(ul|ului)?(?![\p{L}])/gu,(m,a,e)=>a+'Pa-ris'+(e||''));
   if(lang==='de') t=t.replace(/\b\d{1,2}\b/g,m=>deNum(+m));
   return t; }
 /* carte poștală: [simboluri, română, germană (acuzativ)] */
