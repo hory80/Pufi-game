@@ -57,3 +57,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Dificultate adaptivă: Pufi propune nivelul mai ușor după 3 greșeli și nivelul următor după 6 răspunsuri rapide corecte (`late_adapt.html`, `adapt.cjs`). Nu schimbă nimic singur.
 - ✅ Curățenie: `rbgames.cjs` și `comic.cjs` nu picau (afișează „ERR” urmat de lista goală de erori); consum procesor verificat din nou (`cpu.cjs`: 2–4%).
 - 🟡 De probat pe iPad: colorarea pe silabe cu microfonul real.
+- 🔄 Benzi desenate „Echipa Stelelor”: 6 episoade noi × 10 casete + imaginile lipsă pentru ep03/ep04 — task Codex `tasks/14-benzi-supereroi.md` (imagini în `benzi/raw/`); textele în 12 limbi și integrarea le face Claude după PR.
