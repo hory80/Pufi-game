@@ -6,13 +6,19 @@ from app_store_capture import ORDER, REGIONS, SLUGS
 
 root = Path(sys.argv[1])
 diagnose = "--review" in sys.argv
+v11 = "--v11" in sys.argv
+if v11:
+    from store_11_capture import NAMES
+else:
+    NAMES = [SLUGS[i - 1] for i in ORDER]
+celebration = None if v11 else f"{NAMES.index('victory')+1:02d}-victory.png"
 rows = []
 issues = []
 seen = set()
 if not diagnose:
     titles = json.loads((root / "captions.json").read_text())
     assert titles.keys() == REGIONS.keys()
-    assert all(len(t) == 9 and all(text.strip() for text in t) for t in titles.values())
+    assert all(len(t) == len(NAMES) and all(text.strip() for text in t) for t in titles.values())
 
 
 def png(file):
@@ -96,29 +102,35 @@ for lang in REGIONS:
         raw = root / "originals" / lang / family / "screenshots"
         final = root / "upload" / lang / family / "screenshots"
         if diagnose:
-            file = raw / "07-victory.png"
+            if not celebration:
+                raise SystemExit("The 1.1 gallery has no victory screen to diagnose.")
+            file = raw / celebration
             if file.exists():
                 print(lang, family, "OK" if victory(file) else "RETAKE", flush=True)
             continue
         dims = (1320, 2868) if family == "iphone" else (2064, 2752)
         for folder, size, numbers in [
-            ("screenshots", dims, range(1, 10)),
+            ("screenshots", dims, range(1, len(NAMES) + 1)),
             ("landscape", (2752, 2064), [1, 2, 4]),
         ]:
             files = sorted((final.parent / folder).glob("*.png"))
             if folder == "landscape" and not files:
                 continue
-            expected = [f"{i:02d}-{SLUGS[ORDER[i-1]-1]}.png" for i in numbers]
+            expected = [f"{i:02d}-{NAMES[i-1]}.png" for i in numbers]
             assert [p.name for p in files] == expected, (lang, family, folder)
             for file in files:
                 src = raw.parent / folder / file.name
                 assert png(file) == (*size, 8, 2), file
                 assert png(src)[:2] == size, src
-                if file.name == "07-victory.png" and not (victory(src) and victory(file)):
+                if file.name == celebration and not (victory(src) and victory(file)):
                     issues.append(str(file))
                 add(src, *size, "original")
                 add(file, *size, "RGB")
         movies = sorted((final.parent / "previews").glob("*.mp4"))
+        if v11:
+            assert [p.name for p in movies] == (
+                ["01-pufi.mp4"] if lang in ("en", "ro") else []
+            ), final.parent
         if lang in ["ro", "en"]:
             assert movies, final.parent
         for file in movies:
@@ -126,9 +138,11 @@ for lang in REGIONS:
     if not diagnose:
         sheet = root / "review" / f"{lang}.png"
         height = 2290 if (root / "upload" / lang / "ipad/landscape").is_dir() else 1780
-        assert png(sheet) == (2100, height, 8, 2), sheet
-        add(sheet, 2100, height, "control")
-        add(root / "whats-new" / f"{lang}.txt", "", "", "text")
+        sheet_size = (1408, 2344) if v11 else (2100, height)
+        assert png(sheet) == (*sheet_size, 8, 2), sheet
+        add(sheet, *sheet_size, "control")
+        if not v11:
+            add(root / "whats-new" / f"{lang}.txt", "", "", "text")
 if not diagnose:
     if issues:
         raise SystemExit(issues)
