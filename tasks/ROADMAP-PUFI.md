@@ -59,3 +59,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - 🟡 De probat pe iPad: colorarea pe silabe cu microfonul real.
 - ✅ Benzi desenate „Echipa Stelelor”: 6 episoade noi × 10 casete (PR #24) + imagini pentru ep03/ep04; texte în 12 limbi; WebP (~3,9 MB pentru toate cele 10 episoade); serie separată, cu ordinea ei; baloanele folosesc toată lățimea (`cmfit.cjs`: toate replicile în treimea de sus).
 - ✅ Pescuiește litera: un joc nou pe nivel (aceeași literă → imagine → literă mare/mică → doar după sunet → pescuiește un cuvânt), litere și pești mai mari, butoanele mutate jos ca să nu acopere apa, bară cu 5 puncte până la nivelul următor; 12 limbi (`fish2.cjs`).
+- ✅ Magazinul insulei: decorațiunile se pot cumpăra de până la 5 ori, cu preț în trepte (preț × bucata următoare); „✨ Surprize” repetabile: 🎆 Artificii 25 ⭐, 🎉 Petrecere 50 ⭐ (`shop2.cjs`). 🔄 Decorațiuni noi 40–200 ⭐: task Codex `tasks/15-insula-decoratiuni-noi.md`.

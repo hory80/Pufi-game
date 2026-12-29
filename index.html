@@ -14791,6 +14791,16 @@ window.__ISLIMG={"a-bear":{"w":277,"h":400,"d":"UklGRgRVAABXRUJQVlA4WAoAAAAQAAAA
 .isl-shopbox .hd{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(1.2rem,3vw,1.6rem)}.isl-shopbox .hd b{flex:1}
 .isl-shopbox .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:10px}
 .isl-shopbox .it{font:inherit;font-weight:800;border:3px solid #E6ECF7;background:#F7FAFF;border-radius:20px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#24325f;min-height:132px;justify-content:flex-end}
+.isl-shopbox .sec{font-weight:900;font-size:clamp(1rem,2.6vw,1.25rem);margin-top:4px}
+.isl-shopbox .it{position:relative}.isl-shopbox .it .cnt{position:absolute;top:6px;left:8px;background:#FFB703;border-radius:999px;padding:0 8px;font-size:.85rem}
+.isl-shopbox .it.sp .ic{font-size:3.2rem;line-height:1}
+.isl-show{position:absolute;inset:0;z-index:30;pointer-events:auto;overflow:hidden;transition:opacity .5s}.isl-show.fw{background:radial-gradient(ellipse at 50% 30%,rgba(20,30,80,.55),rgba(10,15,50,.75))}.isl-show.out{opacity:0}
+.isl-burst{position:absolute;transform:translate(-50%,-50%) scale(.2);animation:islBurst 1.8s ease-out forwards}
+@keyframes islBurst{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}20%{opacity:1}60%{transform:translate(-50%,-80%) scale(1.6);opacity:1}100%{transform:translate(-50%,-120%) scale(2);opacity:0}}
+.isl-show.party .isl-burst{animation-name:islRise}@keyframes islRise{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-260%) rotate(25deg)}}
+.isl-dancer{position:absolute;left:50%;bottom:8%;height:min(42%,280px);transform:translateX(-50%);animation:islDance .5s ease-in-out infinite alternate}
+@keyframes islDance{from{transform:translateX(-50%) rotate(-8deg) translateY(0)}to{transform:translateX(-50%) rotate(8deg) translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.isl-burst,.isl-dancer{animation:none;opacity:1}}
 .isl-shopbox .it .nm{font-size:clamp(.85rem,2vw,1rem);line-height:1.1;text-align:center}
 .isl-shopbox .it .pr{font-size:1.1rem;background:#FFF3B0;border-radius:999px;padding:1px 10px}
 .isl-shopbox .it.can{border-color:#3ECF8E}.isl-shopbox .it.own{opacity:.6}.isl-shopbox .it.own .pr{background:#D8F3E3}
@@ -14886,6 +14896,30 @@ const month=()=>window.__islMonth!=null?window.__islMonth:new Date().getMonth();
 const winter=()=>[11,0,1].includes(month());
 const xmas=()=>month()===11||(month()===0&&(window.__islMonth!=null||new Date().getDate()<=6));
 const PRICE={flowers:5,pond:8,swing:10,sandcastle:10,slide:12,picnic:12,kite:15,lamp:15,fountain:20,treehouse:25,balloon:30,carousel:40};
+/* fiecare decorațiune se poate cumpăra de până la 5 ori; bucata următoare costă mai mult (preț × câte ai + 1) */
+const MAXN=5, nOwn=k=>decos().filter(d=>d.k===k).length, nextPrice=k=>PRICE[k]*(nOwn(k)+1);
+/* surprize: se pot cumpăra de oricâte ori */
+const SURP={fw:{ic:'🎆',pr:25},party:{ic:'🎉',pr:50}};
+const STX={
+ ro:{h:'✨ Surprize',fw:'Artificii',party:'Petrecere pe insulă',fwSay:'Ce artificii frumoase!',partySay:'Petrecere! Toată lumea dansează!',deco:'🌳 Decorațiuni'},
+ de:{h:'✨ Überraschungen',fw:'Feuerwerk',party:'Inselparty',fwSay:'So ein schönes Feuerwerk!',partySay:'Party! Alle tanzen!',deco:'🌳 Dekorationen'},
+ en:{h:'✨ Surprises',fw:'Fireworks',party:'Island party',fwSay:'What beautiful fireworks!',partySay:'Party time! Everyone is dancing!',deco:'🌳 Decorations'},
+ fr:{h:'✨ Surprises',fw:'Feu d’artifice',party:'Fête sur l’île',fwSay:'Quel beau feu d’artifice !',partySay:'C’est la fête ! Tout le monde danse !',deco:'🌳 Décorations'},
+ it:{h:'✨ Sorprese',fw:'Fuochi d’artificio',party:'Festa sull’isola',fwSay:'Che bei fuochi d’artificio!',partySay:'Festa! Tutti ballano!',deco:'🌳 Decorazioni'},
+ es:{h:'✨ Sorpresas',fw:'Fuegos artificiales',party:'Fiesta en la isla',fwSay:'¡Qué fuegos artificiales tan bonitos!',partySay:'¡Fiesta! ¡Todos bailan!',deco:'🌳 Decoraciones'},
+ pt:{h:'✨ Surpresas',fw:'Fogos de artifício',party:'Festa na ilha',fwSay:'Que fogos de artifício lindos!',partySay:'Festa! Todo mundo está dançando!',deco:'🌳 Decorações'},
+ nl:{h:'✨ Verrassingen',fw:'Vuurwerk',party:'Eilandfeest',fwSay:'Wat een mooi vuurwerk!',partySay:'Feest! Iedereen danst!',deco:'🌳 Versieringen'},
+ pl:{h:'✨ Niespodzianki',fw:'Fajerwerki',party:'Impreza na wyspie',fwSay:'Jakie piękne fajerwerki!',partySay:'Impreza! Wszyscy tańczą!',deco:'🌳 Ozdoby'},
+ hu:{h:'✨ Meglepetések',fw:'Tűzijáték',party:'Szigetbuli',fwSay:'Milyen szép tűzijáték!',partySay:'Buli van! Mindenki táncol!',deco:'🌳 Díszek'},
+ uk:{h:'✨ Сюрпризи',fw:'Феєрверк',party:'Свято на острові',fwSay:'Який гарний феєрверк!',partySay:'Свято! Усі танцюють!',deco:'🌳 Прикраси'},
+ ru:{h:'✨ Сюрпризы',fw:'Фейерверк',party:'Праздник на острове',fwSay:'Какой красивый фейерверк!',partySay:'Праздник! Все танцуют!',deco:'🌳 Украшения'}};
+const ST=()=>STX[(typeof lang==='string'&&STX[lang])?lang:'en'];
+function show(kind){ const st=$('stage'); if(!st) return; const ov=document.createElement('div'); ov.className='isl-show '+kind; st.parentElement.appendChild(ov);
+  const N=kind==='fw'?9:14, E=kind==='fw'?['🎆','🎇','✨','💥']:['🎈','🎉','🎊','🎶','⭐','🎵'];
+  for(let i=0;i<N;i++) setTimeout(()=>{ if(!ov.isConnected) return; const b=document.createElement('span'); b.className='isl-burst'; b.textContent=E[i%E.length]; b.style.left=(8+Math.random()*84)+'%'; b.style.top=(kind==='fw'?8+Math.random()*40:60+Math.random()*30)+'%'; b.style.fontSize=(2+Math.random()*2.6)+'rem'; ov.appendChild(b); try{ if(kind==='fw'&&i%3===0) beep(true); }catch(_){} setTimeout(()=>b.remove(),1900); },i*(kind==='fw'?420:300));
+  if(kind==='party'&&window.charImg){ const im=document.createElement('img'); im.className='isl-dancer'; im.src=window.charImg('pufi/cheer'); ov.appendChild(im); }
+  try{ confetti(kind==='fw'?30:60); }catch(_){} sayT(kind==='fw'?ST().fwSay:ST().partySay);
+  setTimeout(()=>{ ov.classList.add('out'); setTimeout(()=>ov.remove(),600); },kind==='fw'?5200:6200); ov.onclick=()=>ov.remove(); }
 const DH={swing:115,slide:110,fountain:115,treehouse:200,carousel:170,sandcastle:100,flowers:72,pond:78,kite:185,balloon:205,picnic:72,lamp:150};
 const decos=()=>LS.get('isl_deco',[]);
 const quest=()=>{ let q=LS.get('isl_q',null); const d=today(); if(!q||q.d!==d){ let h=0; for(const c of d) h=(h*31+c.charCodeAt(0))%9973; q={d,k:KEYS[h%KEYS.length],n:0,c:false}; LS.set('isl_q',q); } return q; };
@@ -15032,9 +15066,15 @@ function startPlace(p){ placing=p; $('shop').hidden=true; const el=pop(`<h3>${im
   el.querySelector('[data-a=s]').onclick=()=>sayT(T().place); el.querySelector('[data-a=x]').onclick=()=>{ placing=null; $('pop').hidden=true; }; sayT(T().place); }
 const img2=(k,h)=>IM['d-'+k]?`<img src="${IM['d-'+k].u}" alt="" style="height:${h||70}px">`:'';
 function shop(){ const sh=$('shop'); const own=new Set(decos().map(d=>d.k)); const st=curStars();
-  sh.innerHTML=`<div class="isl-shopbox"><div class="hd"><b>🛍️ ${T().shop}</b><span>⭐ ${st}</span><button class="rb-b" data-a="x">✖</button></div><div class="gr">${Object.keys(PRICE).map(k=>`<button class="it${own.has(k)?' own':''}${st>=PRICE[k]?' can':''}" data-k="${k}">${img2(k,64)}<span class="nm">${T().dn[k]}</span><span class="pr">${own.has(k)?'✓':'⭐ '+PRICE[k]}</span></button>`).join('')}</div></div>`;
+  const full=k=>nOwn(k)>=MAXN;
+  sh.innerHTML=`<div class="isl-shopbox"><div class="hd"><b>🛍️ ${T().shop}</b><span>⭐ ${st}</span><button class="rb-b" data-a="x">✖</button></div>
+    <div class="sec">${ST().h}</div><div class="gr">${Object.keys(SURP).map(k=>`<button class="it sp${st>=SURP[k].pr?' can':''}" data-s="${k}"><span class="ic">${SURP[k].ic}</span><span class="nm">${ST()[k]}</span><span class="pr">⭐ ${SURP[k].pr}</span></button>`).join('')}</div>
+    <div class="sec">${ST().deco}</div><div class="gr">${Object.keys(PRICE).map(k=>`<button class="it${full(k)?' own':''}${!full(k)&&st>=nextPrice(k)?' can':''}" data-k="${k}">${nOwn(k)?`<span class="cnt">×${nOwn(k)}</span>`:''}${img2(k,64)}<span class="nm">${T().dn[k]}</span><span class="pr">${full(k)?'✓':'⭐ '+nextPrice(k)}</span></button>`).join('')}</div></div>`;
   sh.hidden=false; $('pop').hidden=true; sh.querySelector('[data-a=x]').onclick=()=>sh.hidden=true; sh.onclick=e=>{ if(e.target===sh) sh.hidden=true; };
-  sh.querySelectorAll('.it').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, nm=T().dn[k]; if(own.has(k)){ sayT(nm); return; } const pr=PRICE[k], have=curStars();
+  sh.querySelectorAll('.it[data-s]').forEach(b=>b.onclick=()=>{ const k=b.dataset.s, nm=ST()[k], pr=SURP[k].pr, have=curStars();
+    if(have<pr){ sayT(nm+'. '+T().need(pr-have)); b.classList.remove('sa-shake'); void b.offsetWidth; b.classList.add('sa-shake'); try{ beep(false); }catch(_){} return; }
+    try{ stars-=pr; renderBar(); }catch(_){} last=curStars(); texts(); sh.hidden=true; show(k); });
+  sh.querySelectorAll('.it[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, nm=T().dn[k]; if(full(k)){ sayT(nm); return; } const pr=nextPrice(k), have=curStars();
     if(have<pr){ sayT(nm+'. '+T().need(pr-have)); b.classList.remove('sa-shake'); void b.offsetWidth; b.classList.add('sa-shake'); try{ beep(false); }catch(_){} return; }
     try{ stars-=pr; renderBar(); }catch(_){} last=curStars(); texts(); try{ beep(true); }catch(_){} sayT(nm+'!'); startPlace({k}); }); }
 function claimGift(gf){ const q=quest(); if(q.c) return; q.c=true; LS.set('isl_q',q); try{ stars+=5; renderBar(); }catch(_){} last=curStars(); gf.innerHTML=burst(0,-50); try{ confetti(40); }catch(_){} try{ beep(true); }catch(_){} sayT(T().gift); texts(); setTimeout(()=>{ if(!root.hidden) draw(); },1500); }
