@@ -7,6 +7,12 @@
 .pl-box p{margin:0;font-size:1.1rem;line-height:1.35}
 .pl-box button{font:inherit;font-weight:800;font-size:1.05rem;border:3px solid #24325f;background:#fff;color:#24325f;border-radius:999px;padding:8px 18px;cursor:pointer}
 .pl-box button.go{background:#3ecf8e;border-color:#2bb57a;color:#fff}
+.pl-val{display:flex;flex-direction:column;gap:5px;text-align:left;background:#F2F6FF;border-radius:16px;padding:12px 16px;font-size:1rem;width:100%;box-sizing:border-box}
+.pl-val b{font-size:1.05rem;margin-bottom:2px}.pl-val span{font-weight:700}
+[data-lk].pl-today{position:relative}
+[data-lk].pl-today::after{content:attr(data-today);position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#FFD43B;color:#24325f;border:2px solid #FF9F1C;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:900;line-height:1.2;z-index:3;filter:none;pointer-events:none}
+.pl-lockx{position:relative;filter:saturate(.55);opacity:.8}
+.pl-lockx::after{content:'🔒';position:absolute;top:4px;right:6px;font-size:1rem;line-height:1;filter:none}
 .pl-box .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 <script>
@@ -15,24 +21,36 @@
    true = totul deblocat (cumpărat, perioada gratuită de lansare sau instalat înainte de data-limită). */
 (()=>{
 const FREE={mw:['add','cmp','sb','ten'],tm:['explore','balloon','cuckoo','pizza','wake','order'],rd:['alpha','fish','hunt','read','story','my'],ch:['learn','stars','daily'],cg:['easy','two'],
-  gm:['geo','tan'],rb:['prog','gar'],sa:['w0','sprint','g0','g1','g2','g3','g4'],pq:['0','1'],nt:[]};
-const TXT={ro:{msg:'Jocul acesta e în versiunea completă.',ask:'Roagă un părinte să te ajute.',par:'👨‍👩‍👧 Pentru părinți',close:'✖ Închide'},
- de:{msg:'Dieses Spiel gehört zur Vollversion.',ask:'Frag einen Erwachsenen um Hilfe.',par:'👨‍👩‍👧 Für Eltern',close:'✖ Schließen'},
- en:{msg:'This game is part of the full version.',ask:'Ask a grown-up to help you.',par:'👨‍👩‍👧 For parents',close:'✖ Close'},
- fr:{msg:'Ce jeu fait partie de la version complète.',ask:'Demande à un adulte de t’aider.',par:'👨‍👩‍👧 Pour les parents',close:'✖ Fermer'},
- it:{msg:'Questo gioco fa parte della versione completa.',ask:'Chiedi aiuto a un adulto.',par:'👨‍👩‍👧 Per i genitori',close:'✖ Chiudi'},
- es:{msg:'Este juego es parte de la versión completa.',ask:'Pide ayuda a un adulto.',par:'👨‍👩‍👧 Para los padres',close:'✖ Cerrar'},
- pt:{msg:'Este jogo faz parte da versão completa.',ask:'Peça ajuda a um adulto.',par:'👨‍👩‍👧 Para os pais',close:'✖ Fechar'},
- nl:{msg:'Dit spel hoort bij de volledige versie.',ask:'Vraag een volwassene om hulp.',par:'👨‍👩‍👧 Voor ouders',close:'✖ Sluiten'},
- pl:{msg:'Ta gra jest w pełnej wersji.',ask:'Poproś dorosłego o pomoc.',par:'👨‍👩‍👧 Dla rodziców',close:'✖ Zamknij'},
- hu:{msg:'Ez a játék a teljes verzió része.',ask:'Kérj segítséget egy felnőttől.',par:'👨‍👩‍👧 Szülőknek',close:'✖ Bezárás'},
- uk:{msg:'Ця гра є в повній версії.',ask:'Попроси дорослого допомогти.',par:'👨‍👩‍👧 Для батьків',close:'✖ Закрити'},
- ru:{msg:'Эта игра есть в полной версии.',ask:'Попроси взрослого помочь.',par:'👨‍👩‍👧 Для родителей',close:'✖ Закрыть'}};
+  gm:['geo','tan'],rb:['prog','gar'],sa:['w0','sprint','g0','g1','g2','g3','g4'],pq:['0','1','2'],nt:[],
+  /* primul episod din fiecare serie de benzi desenate e gratuit */
+  cm:['lib','ep1','ep5'],
+  /* steaguri: „Ușor” gratuit, „Toate țările” în versiunea completă */
+  fl:['easy']};
+/* „Jocul zilei”: în fiecare zi un joc din versiunea completă se poate juca gratuit (același toată ziua) */
+const POOL=['mw:box','tm:calm','gm:cube','rd:bubble','ch:capture','cm:ep2','rb:circ','mw:dot','tm:dayclk','gm:hunt','rd:build','ch:defend','cm:ep6','rb:mech',
+  'mw:nb','tm:dress','gm:meas','rd:pos','ch:escape','cm:ep3','rb:sens','mw:ord','tm:memo','gm:mirror','rd:train','ch:mate','cm:ep7','rb:col',
+  'tm:moments','gm:pat','rd:twins','ch:mini','cm:ep4','tm:months','rd:write','ch:pawns','cm:ep8','tm:oven','ch:rmate','cm:ep9','tm:sort','ch:seen','cm:ep10','tm:station','tm:tree','tm:week','tm:ytm','fl:all','cg:mid'];
+const dayNo=()=>{ const d=new Date(); return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5); };
+const daily=()=>POOL[(dayNo()*37)%POOL.length];
+window.__dailyKey=daily;
+const TXT={ro:{msg:'Jocul acesta e în versiunea completă.',ask:'Roagă un părinte să te ajute.',par:'👨‍👩‍👧 Pentru părinți',close:'✖ Închide',today:"🎁 Azi gratis",valT:"Ce primește copilul:",val:["🎮 Toate jocurile din cele 8 lumi", "💬 Toate benzile desenate", "🦊 Toate cele 12 niveluri cu Pufi", "✨ Și jocurile noi din actualizări", "🚫 Fără reclame · fără abonament · o singură plată"]},
+ de:{msg:'Dieses Spiel gehört zur Vollversion.',ask:'Frag einen Erwachsenen um Hilfe.',par:'👨‍👩‍👧 Für Eltern',close:'✖ Schließen',today:"🎁 Heute gratis",valT:"Das bekommt Ihr Kind:",val:["🎮 Alle Spiele aus den 8 Welten", "💬 Alle Comics", "🦊 Alle 12 Pufi-Level", "✨ Und neue Spiele aus Updates", "🚫 Keine Werbung · kein Abo · einmal zahlen"]},
+ en:{msg:'This game is part of the full version.',ask:'Ask a grown-up to help you.',par:'👨‍👩‍👧 For parents',close:'✖ Close',today:"🎁 Free today",valT:"What your child gets:",val:["🎮 Every game in all 8 worlds", "💬 All the comics", "🦊 All 12 Pufi levels", "✨ Plus new games from updates", "🚫 No ads · no subscription · pay once"]},
+ fr:{msg:'Ce jeu fait partie de la version complète.',ask:'Demande à un adulte de t’aider.',par:'👨‍👩‍👧 Pour les parents',close:'✖ Fermer',today:"🎁 Gratuit aujourd’hui",valT:"Ce que reçoit votre enfant :",val:["🎮 Tous les jeux des 8 mondes", "💬 Toutes les bandes dessinées", "🦊 Les 12 niveaux de Pufi", "✨ Et les nouveaux jeux des mises à jour", "🚫 Sans pub · sans abonnement · un seul paiement"]},
+ it:{msg:'Questo gioco fa parte della versione completa.',ask:'Chiedi aiuto a un adulto.',par:'👨‍👩‍👧 Per i genitori',close:'✖ Chiudi',today:"🎁 Gratis oggi",valT:"Cosa riceve tuo figlio:",val:["🎮 Tutti i giochi degli 8 mondi", "💬 Tutti i fumetti", "🦊 Tutti i 12 livelli di Pufi", "✨ E i nuovi giochi degli aggiornamenti", "🚫 Niente pubblicità · niente abbonamento · un solo pagamento"]},
+ es:{msg:'Este juego es parte de la versión completa.',ask:'Pide ayuda a un adulto.',par:'👨‍👩‍👧 Para los padres',close:'✖ Cerrar',today:"🎁 Gratis hoy",valT:"Lo que recibe tu hijo:",val:["🎮 Todos los juegos de los 8 mundos", "💬 Todos los cómics", "🦊 Los 12 niveles de Pufi", "✨ Y los juegos nuevos de las actualizaciones", "🚫 Sin anuncios · sin suscripción · un solo pago"]},
+ pt:{msg:'Este jogo faz parte da versão completa.',ask:'Peça ajuda a um adulto.',par:'👨‍👩‍👧 Para os pais',close:'✖ Fechar',today:"🎁 Grátis hoje",valT:"O que seu filho ganha:",val:["🎮 Todos os jogos dos 8 mundos", "💬 Todos os quadrinhos", "🦊 Os 12 níveis do Pufi", "✨ E os jogos novos das atualizações", "🚫 Sem anúncios · sem assinatura · pagamento único"]},
+ nl:{msg:'Dit spel hoort bij de volledige versie.',ask:'Vraag een volwassene om hulp.',par:'👨‍👩‍👧 Voor ouders',close:'✖ Sluiten',today:"🎁 Vandaag gratis",valT:"Dit krijgt je kind:",val:["🎮 Alle spellen uit de 8 werelden", "💬 Alle strips", "🦊 Alle 12 Pufi-levels", "✨ En nieuwe spellen uit updates", "🚫 Geen reclame · geen abonnement · één keer betalen"]},
+ pl:{msg:'Ta gra jest w pełnej wersji.',ask:'Poproś dorosłego o pomoc.',par:'👨‍👩‍👧 Dla rodziców',close:'✖ Zamknij',today:"🎁 Dziś za darmo",valT:"Co dostaje dziecko:",val:["🎮 Wszystkie gry z 8 światów", "💬 Wszystkie komiksy", "🦊 Wszystkie 12 poziomów Pufiego", "✨ I nowe gry z aktualizacji", "🚫 Bez reklam · bez subskrypcji · jedna płatność"]},
+ hu:{msg:'Ez a játék a teljes verzió része.',ask:'Kérj segítséget egy felnőttől.',par:'👨‍👩‍👧 Szülőknek',close:'✖ Bezárás',today:"🎁 Ma ingyen",valT:"Ezt kapja a gyermek:",val:["🎮 Mind a 8 világ összes játéka", "💬 Az összes képregény", "🦊 Pufi mind a 12 pályája", "✨ És a frissítések új játékai", "🚫 Reklám nélkül · előfizetés nélkül · egyszeri fizetés"]},
+ uk:{msg:'Ця гра є в повній версії.',ask:'Попроси дорослого допомогти.',par:'👨‍👩‍👧 Для батьків',close:'✖ Закрити',today:"🎁 Сьогодні безкоштовно",valT:"Що отримає дитина:",val:["🎮 Усі ігри з 8 світів", "💬 Усі комікси", "🦊 Усі 12 рівнів Пуфі", "✨ І нові ігри з оновлень", "🚫 Без реклами · без підписки · одна оплата"]},
+ ru:{msg:'Эта игра есть в полной версии.',ask:'Попроси взрослого помочь.',par:'👨‍👩‍👧 Для родителей',close:'✖ Закрыть',today:"🎁 Сегодня бесплатно",valT:"Что получит ребёнок:",val:["🎮 Все игры из 8 миров", "💬 Все комиксы", "🦊 Все 12 уровней Пуфи", "✨ И новые игры из обновлений", "🚫 Без рекламы · без подписки · одна оплата"]}};
 const T=()=>TXT[lang]||TXT.en;
-const NT=()=>((window.L10N||{}).nt||{})[lang]||((window.L10N||{}).nt||{}).en||{};
-const isLocked=(mod,key)=>!!window.native&&window.__premium===false&&!(FREE[mod]||[]).includes(String(key));
+const NT=()=>(window.__ntT&&window.__ntT())||((window.L10N||{}).nt||{})[lang]||((window.L10N||{}).nt||{}).en||{};
+const isLocked=(mod,key)=>!!window.native&&window.__premium===false&&!(FREE[mod]||[]).includes(String(key))&&mod+':'+key!==daily();
+const limited=()=>!!window.native&&window.__premium===false;
 window.__isLocked=isLocked;
-function paint(){ document.querySelectorAll('[data-lk]').forEach(e=>{ const [m,k]=e.dataset.lk.split(':'); e.classList.toggle('pl-lock',isLocked(m,k)); }); }
+function paint(){ const dk=daily(), lim=limited(); document.querySelectorAll('[data-lk]').forEach(e=>{ const [m,k]=e.dataset.lk.split(':'); e.classList.toggle('pl-lock',isLocked(m,k)); const td=lim&&e.dataset.lk===dk; e.classList.toggle('pl-today',td); if(td&&e.dataset.today!==T().today) e.dataset.today=T().today; }); }
 window.__lkPaint=paint;
 let pt=0; new MutationObserver(()=>{ if(pt) return; pt=requestAnimationFrame(()=>{ pt=0; paint(); }); }).observe(document.body,{childList:true,subtree:true});
 function paywall(){
@@ -42,7 +60,7 @@ function paywall(){
   const base=()=>{ b.innerHTML=`<div class="big">🔒</div><p>${T().msg}</p><p style="font-weight:600">${T().ask}</p><div class="row"><button class="go" data-a="par">${T().par}</button><button data-a="x">${T().close}</button></div>`;
     b.querySelector('[data-a=x]').onclick=()=>ov.remove();
     b.querySelector('[data-a=par]').onclick=async()=>{ const ok=window.native?await window.native.call('gate',{lang}):true; if(ok) buy(); }; };
-  const buy=async()=>{ b.innerHTML=`<div class="big">💎</div><p>${NT().buyT||''}</p><div class="row"></div><button data-a="x">${T().close}</button>`;
+  const buy=async()=>{ b.innerHTML=`<div class="big">💎</div><p>${NT().buyT||''}</p><div class="pl-val"><b>${T().valT}</b>${T().val.map(v=>`<span>${v}</span>`).join('')}</div><div class="row"></div><button data-a="x">${T().close}</button>`;
     b.querySelector('[data-a=x]').onclick=()=>ov.remove(); const row=b.querySelector('.row');
     const price=await window.native.call('iap.price'); const bb=document.createElement('button'); bb.className='go'; bb.textContent=NT().buy?NT().buy(price):'Unlock';
     bb.onclick=async()=>{ window.__setPremium(!!await window.native.call('iap.buy')); if(window.__premium) ov.remove(); };
@@ -53,7 +71,20 @@ function paywall(){
   try{ typeof say==='function'&&say(T().msg+' '+T().ask); }catch(e){}
 }
 window.__paywall=paywall;
-window.__gate=(mod,key)=>{ if(!isLocked(mod,key)) return false; paywall(); return true; };
+/* pentru raportul părinților: ce a încercat copilul să deschidă (doar local, pe dispozitiv) */
+let lastName=''; document.addEventListener('click',ev=>{ const c=ev.target.closest&&ev.target.closest('[data-lk],.rb-card,.pq-lv'); if(c) lastName=(c.querySelector('.t,.nm,b,h3')||c).textContent.replace(/[⭐★☆✓🔒]|\d+\s*\/\s*\d+/g,'').replace(/\s+/g,' ').trim().slice(0,40); },true);
+const HK='pufi_lockhits';
+function hit(mod,key){ try{ const o=JSON.parse(localStorage.getItem(HK)||'{}'), d=dayNo(), k=mod+':'+key; const e=o[k]||(o[k]={n:0}); e.n++; e.d=d; const rn=window.__lkNames&&window.__lkNames[mod]; const nm=(rn&&rn(key))||lastName; if(nm) e.nm=nm; lastName='';
+  Object.keys(o).forEach(x=>{ if(d-(o[x].d||0)>30) delete o[x]; }); localStorage.setItem(HK,JSON.stringify(o)); }catch(e){} }
+window.__lockHits=(days=7)=>{ try{ const o=JSON.parse(localStorage.getItem(HK)||'{}'), d=dayNo(); return Object.entries(o).filter(([k,v])=>d-(v.d||0)<days).map(([k,v])=>({k,n:v.n,nm:v.nm||k})).sort((a,b)=>b.n-a.n); }catch(e){ return []; } };
+window.__isLimited=limited;
+const RT={"ro": {"h": "🔒 A încercat din versiunea completă", "n": "De {n} ori în ultimele 7 zile copilul a vrut să deschidă un joc din versiunea completă.", "d": "🎁 În fiecare zi, un joc din versiunea completă se poate juca gratuit („Azi gratis”)."}, "de": {"h": "🔒 Aus der Vollversion versucht", "n": "In den letzten 7 Tagen wollte Ihr Kind {n}-mal ein Spiel der Vollversion öffnen.", "d": "🎁 Jeden Tag ist ein Spiel der Vollversion gratis spielbar („Heute gratis“)."}, "en": {"h": "🔒 Tried from the full version", "n": "In the last 7 days your child tried {n} times to open a full-version game.", "d": "🎁 Every day one full-version game can be played for free (“Free today”)."}, "fr": {"h": "🔒 Essayé dans la version complète", "n": "Ces 7 derniers jours, votre enfant a voulu ouvrir {n} fois un jeu de la version complète.", "d": "🎁 Chaque jour, un jeu de la version complète est jouable gratuitement (« Gratuit aujourd’hui »)."}, "it": {"h": "🔒 Provato dalla versione completa", "n": "Negli ultimi 7 giorni tuo figlio ha provato {n} volte ad aprire un gioco della versione completa.", "d": "🎁 Ogni giorno un gioco della versione completa si può giocare gratis („Gratis oggi”)."}, "es": {"h": "🔒 Intentó en la versión completa", "n": "En los últimos 7 días tu hijo intentó {n} veces abrir un juego de la versión completa.", "d": "🎁 Cada día se puede jugar gratis un juego de la versión completa («Gratis hoy»)."}, "pt": {"h": "🔒 Tentou na versão completa", "n": "Nos últimos 7 dias seu filho tentou {n} vezes abrir um jogo da versão completa.", "d": "🎁 Todo dia um jogo da versão completa pode ser jogado de graça (“Grátis hoje”)."}, "nl": {"h": "🔒 Geprobeerd uit de volledige versie", "n": "De afgelopen 7 dagen wilde je kind {n} keer een spel uit de volledige versie openen.", "d": "🎁 Elke dag is één spel uit de volledige versie gratis te spelen („Vandaag gratis”)."}, "pl": {"h": "🔒 Próbował z pełnej wersji", "n": "W ostatnich 7 dniach dziecko {n} razy chciało otworzyć grę z pełnej wersji.", "d": "🎁 Codziennie jedna gra z pełnej wersji jest za darmo („Dziś za darmo”)."}, "hu": {"h": "🔒 Próbálta a teljes verzióból", "n": "Az elmúlt 7 napban a gyermek {n} alkalommal próbált megnyitni egy játékot a teljes verzióból.", "d": "🎁 Minden nap egy játék a teljes verzióból ingyen játszható („Ma ingyen”)."}, "uk": {"h": "🔒 Спроби з повної версії", "n": "Спроб відкрити гру з повної версії за останні 7 днів: {n}.", "d": "🎁 Щодня одну гру з повної версії можна грати безкоштовно («Сьогодні безкоштовно»)."}, "ru": {"h": "🔒 Попытки из полной версии", "n": "Попыток открыть игру из полной версии за последние 7 дней: {n}.", "d": "🎁 Каждый день одну игру из полной версии можно играть бесплатно («Сегодня бесплатно»)."}};
+window.__lockReport=()=>{ if(!limited()) return ''; const t=RT[lang]||RT.en, e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const hs=window.__lockHits(7), n=hs.reduce((a,b)=>a+b.n,0); let h=`<div class="rp-h">${e(t.h)}</div>`;
+  if(n){ h+=`<div class="rp-rec">${e(t.n.replace('{n}',n))}</div><ul class="rp-list">`+hs.slice(0,5).map(x=>`<li>${e(x.nm)} — ${x.n}×</li>`).join('')+`</ul>`; }
+  return h+`<div class="rp-rec">${e(t.d)}</div>`; };
+
+window.__gate=(mod,key)=>{ if(!isLocked(mod,key)) return false; hit(mod,key); paywall(); return true; };
 /* starea vine de la aplicația nativă; la schimbare reafișăm ecranele */
 window.__setPremium=v=>{ const was=window.__premium; window.__premium=!!v; paint(); if(was!==window.__premium) (window.__LR||[]).forEach(f=>{ try{ f(); }catch(e){} }); };
 paint();

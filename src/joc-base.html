@@ -487,7 +487,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
     </div>
     <div class="chips flevels" id="flagLevels" role="group" hidden>
       <button id="fEasy" data-fl="easy"></button>
-      <button id="fAll" data-fl="all"></button>
+      <button id="fAll" data-fl="all" data-lk="fl:all"></button>
     </div>
     <div class="chips langs" role="group" aria-label="Limba / Sprache">
       <button id="lRo" data-lang="ro">🇷🇴 RO</button>
@@ -1508,7 +1508,7 @@ document.querySelectorAll('.langs button').forEach(btn=>btn.onclick=()=>setLang(
 document.querySelectorAll('.levels button').forEach(btn=>btn.onclick=()=>{ max=+btn.dataset.max; store('nivel',max); syncChips(); next(); });
 document.querySelectorAll('#abModes button').forEach(btn=>btn.onclick=()=>{ sbMode=btn.dataset.sb; store('modSoroban',sbMode); syncChips(); next(); });
 document.querySelectorAll('#numModes button').forEach(btn=>btn.onclick=()=>{ mode=btn.dataset.mode; store('mod',mode); syncChips(); next(); });
-document.querySelectorAll('.flevels button').forEach(btn=>btn.onclick=()=>{ flevel=btn.dataset.fl; store('nivelSteag',flevel); syncChips(); next(); });
+document.querySelectorAll('.flevels button').forEach(btn=>btn.onclick=()=>{ if(window.__gate&&window.__gate('fl',btn.dataset.fl)) return; flevel=btn.dataset.fl; store('nivelSteag',flevel); syncChips(); next(); });
 $('repeat').onclick=()=>{ if(!locked||document.body.classList.contains('waiting')) speakLocked(question()); };
 $('mute').onclick=()=>{ voiceOn=!voiceOn; if(!voiceOn&&synth) synth.cancel();
   $('mute').textContent=voiceOn?T().on:T().off; $('mute').setAttribute('aria-pressed',!voiceOn);
@@ -2940,6 +2940,8 @@ function showMenu(){ view='menu'; busy=false; storyTok++; $('play').hidden=true;
   MENU.forEach((grp,gi)=>{ m.appendChild(el('div','rd-mhead',R2().groups[gi]));
     grp.forEach(g=>{ const isNew=NEWG.includes(g)&&!NS.is('rd-g-'+g); const b=el('button','rd-card'+(isNew?' new':''),`<span class="ic">${GN(g)[0]}</span><span class="nm">${GN(g)[1]}</span>`); b.id='rd-g-'+g; b.dataset.lk='rd:'+g; if(isNew) b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||((L10N.misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>{ NS.mark('rd-g-'+g); openGame(g); }; m.appendChild(b); }); }); if(window.__comicCard){ const c=window.__comicCard(); m.insertBefore(c,m.children[1]||null); } if(window.__rdHardCard){ try{ const c=window.__rdHardCard(); if(c) m.insertBefore(c,m.children[1]||null); }catch(e){} } }
 /* un exercițiu adăugat din alt modul (ex. „Cuvintele grele”) rulează în același ecran de joc */
+/* „Toate țările” e în versiunea completă: dacă nu e deblocat, revenim la „Ușor” */
+(window.__LR=window.__LR||[]).push(()=>{ try{ if(flevel==='all'&&window.__isLocked&&window.__isLocked('fl','all')){ flevel='easy'; store('nivelSteag',flevel); syncChips(); if(game==='flags') next(); } }catch(e){} });
 window.__rdPlay=(ic,title,run)=>{ game='extra'; view='play'; busy=false; storyTok++; const tok=storyTok; $('menu').hidden=true; $('play').hidden=false; $('title').textContent=ic+' '+title; updTop(); const stg=$('stage'); stg.innerHTML=''; msg('');
   run({stage:stg,setTask,msg,speak,win:(t,after)=>win(t,after),oops,alive:()=>tok===storyTok&&!root.hidden&&view==='play',upper:()=>upper}); };
 function openGame(g){ game=g; view='play'; busy=false; storyTok++; $('menu').hidden=true; $('play').hidden=false; $('title').textContent=GN(g)[0]+' '+GN(g)[1]; updTop(); RUN[g](); }

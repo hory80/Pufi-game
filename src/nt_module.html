@@ -48,7 +48,7 @@ const NT={ro:{recT:'🎙️ Vocea părintelui',recH:'Înregistrează laude cu vo
  en:{recT:'🎙️ Parent’s voice',recH:'Record praise in your own voice. Your child hears it after a success.',slot:i=>`Praise ${i}`,rec:'⏺ Record',stop:'⏹ Done',play:'▶',del:'🗑',
    buyT:'💎 Full version',buy:p=>`Unlock everything ${p||''}`,restore:'Restore purchases',owned:'✅ You have the full version. Thank you!',voice:q=>`Voice: ${q}`,
    mic:'🎤 I read aloud',micHint:'Read out loud! Every word you read turns green. If you don’t know a word, tap it.',micNo:'The microphone is not available. Try “I read myself”.',listenMe:'🔊 Listen to yourself',micRead:n=>`You read ${n} words by yourself!`,listening:'Listening…'}};
-const Y=()=>TR('nt',NT);
+const Y=()=>TR('nt',NT); window.__ntT=Y;
 const PUFI={ro:'Pu-fi',de:'Pufi',en:'Poofy',fr:'Poufi',nl:'Poefie',uk:'Пуфі',ru:'Пуфи'};
 window.__micLabel=()=>Y().mic; window.__premium=undefined; const iapCheck=()=>N.call('iap.status').then(v=>{ if(window.__setPremium) window.__setPremium(v); else window.__premium=!!v; }); iapCheck(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) iapCheck(); });
 let recs=[]; const refreshRecs=()=>N.call('rec.list').then(l=>{ recs=Array.isArray(l)?l:[]; }); refreshRecs();

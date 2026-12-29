@@ -498,7 +498,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
     </div>
     <div class="chips flevels" id="flagLevels" role="group" hidden>
       <button id="fEasy" data-fl="easy"></button>
-      <button id="fAll" data-fl="all"></button>
+      <button id="fAll" data-fl="all" data-lk="fl:all"></button>
     </div>
     <div class="chips langs" role="group" aria-label="Limba / Sprache">
       <button id="lRo" data-lang="ro">🇷🇴 RO</button>
@@ -1519,7 +1519,7 @@ document.querySelectorAll('.langs button').forEach(btn=>btn.onclick=()=>setLang(
 document.querySelectorAll('.levels button').forEach(btn=>btn.onclick=()=>{ max=+btn.dataset.max; store('nivel',max); syncChips(); next(); });
 document.querySelectorAll('#abModes button').forEach(btn=>btn.onclick=()=>{ sbMode=btn.dataset.sb; store('modSoroban',sbMode); syncChips(); next(); });
 document.querySelectorAll('#numModes button').forEach(btn=>btn.onclick=()=>{ mode=btn.dataset.mode; store('mod',mode); syncChips(); next(); });
-document.querySelectorAll('.flevels button').forEach(btn=>btn.onclick=()=>{ flevel=btn.dataset.fl; store('nivelSteag',flevel); syncChips(); next(); });
+document.querySelectorAll('.flevels button').forEach(btn=>btn.onclick=()=>{ if(window.__gate&&window.__gate('fl',btn.dataset.fl)) return; flevel=btn.dataset.fl; store('nivelSteag',flevel); syncChips(); next(); });
 $('repeat').onclick=()=>{ if(!locked||document.body.classList.contains('waiting')) speakLocked(question()); };
 $('mute').onclick=()=>{ voiceOn=!voiceOn; if(!voiceOn&&synth) synth.cancel();
   $('mute').textContent=voiceOn?T().on:T().off; $('mute').setAttribute('aria-pressed',!voiceOn);
@@ -2951,6 +2951,8 @@ function showMenu(){ view='menu'; busy=false; storyTok++; $('play').hidden=true;
   MENU.forEach((grp,gi)=>{ m.appendChild(el('div','rd-mhead',R2().groups[gi]));
     grp.forEach(g=>{ const isNew=NEWG.includes(g)&&!NS.is('rd-g-'+g); const b=el('button','rd-card'+(isNew?' new':''),`<span class="ic">${GN(g)[0]}</span><span class="nm">${GN(g)[1]}</span>`); b.id='rd-g-'+g; b.dataset.lk='rd:'+g; if(isNew) b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||((L10N.misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>{ NS.mark('rd-g-'+g); openGame(g); }; m.appendChild(b); }); }); if(window.__comicCard){ const c=window.__comicCard(); m.insertBefore(c,m.children[1]||null); } if(window.__rdHardCard){ try{ const c=window.__rdHardCard(); if(c) m.insertBefore(c,m.children[1]||null); }catch(e){} } }
 /* un exercițiu adăugat din alt modul (ex. „Cuvintele grele”) rulează în același ecran de joc */
+/* „Toate țările” e în versiunea completă: dacă nu e deblocat, revenim la „Ușor” */
+(window.__LR=window.__LR||[]).push(()=>{ try{ if(flevel==='all'&&window.__isLocked&&window.__isLocked('fl','all')){ flevel='easy'; store('nivelSteag',flevel); syncChips(); if(game==='flags') next(); } }catch(e){} });
 window.__rdPlay=(ic,title,run)=>{ game='extra'; view='play'; busy=false; storyTok++; const tok=storyTok; $('menu').hidden=true; $('play').hidden=false; $('title').textContent=ic+' '+title; updTop(); const stg=$('stage'); stg.innerHTML=''; msg('');
   run({stage:stg,setTask,msg,speak,win:(t,after)=>win(t,after),oops,alive:()=>tok===storyTok&&!root.hidden&&view==='play',upper:()=>upper}); };
 function openGame(g){ game=g; view='play'; busy=false; storyTok++; $('menu').hidden=true; $('play').hidden=false; $('title').textContent=GN(g)[0]+' '+GN(g)[1]; updTop(); RUN[g](); }
@@ -6978,6 +6980,7 @@ for(const lg in ADD){ const o=T[lg]; if(!o) continue; const a=ADD[lg]; Object.as
 .rb-card .n{font-size:.85rem;opacity:.6;font-weight:700}
 .rb-card.lock{opacity:.45;filter:grayscale(.7)} .rb-card.lock::after{content:'🔒';position:absolute;top:6px;right:10px}
 .rb-card.cur{outline:4px solid var(--sun)}
+#rb-root .rb-card.pl-lockx{opacity:.8;filter:saturate(.55)} #rb-root .rb-card.pl-lockx::after{content:'🔒';position:absolute;top:4px;right:6px;font-size:1rem;animation:none}
 .rb-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:12px;align-content:start;padding:4px}
 .rb-cards{flex:1 1 min(420px,100%);align-content:center}
 .rb-cards .rb-card,.rb-grid .rb-card{box-shadow:0 7px 0 var(--zc,#B8C8EC);border-top:6px solid var(--zc,transparent)}
@@ -8774,7 +8777,7 @@ function zoneSeq(z){ const il=(o,pre,fns)=>{ const ks=Object.keys(o), mx=Math.ma
   if(z==='col') return [['tubes',tubesGame,'tubes',0],['shirts',shirtsGame,'shirts',0],['guess',guessGame,'guess',0]];
   return []; }
 function nextMission(){ let best=null; ['prog','mech','circ','sens','col'].forEach((z,zi)=>{ const s=zoneSeq(z), done=s.filter(x=>data.prog[x[0]]>0).length; const nx=s.find(x=>!(data.prog[x[0]]>0)&&(data.all||x[3]===0||(data.prog[x[2]+(x[3]-1)]||0)>0));
-    if(!nx) return; const sc=done/s.length+zi*.001; if(!best||sc<best.sc) best={z,sc,run:nx[1]}; }); return best; }
+    if(!nx) return; const sc=done/s.length+zi*.001; if(!best||sc<best.sc) best={z,sc,run:nx[1],sub:nx[2],li:nx[3]}; }); return best; }
 let hubMode=false;
 /* --- desenul insulei --- */
 function hubSVG(port){ const W=port?600:1000, H=port?980:620;
@@ -8815,7 +8818,7 @@ function home(){
   bolt.insertAdjacentHTML('beforeend',`<span class="rb-bbar"><i style="width:${Math.round(pr*100)}%"></i></span><span>🎁</span>`);
   bar.append(bub,bolt); if(boxesFor()>0){ const g=btn('🎁 '+N_().openBox,'go rb-gift',()=>openBox(()=>home())); bar.append(g); }
   const map=el('div','rb-map'); wrap.append(bar,map);
-  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(window.__gate&&window.__gate('rb',mis.z)) return; blip(); zoneStory(mis.z,()=>{ hubMode=true; mis.run(); hubMode=true; }); });
+  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(rbGate(mis.z,mis.li,mis.sub)) return; blip(); zoneStory(mis.z,()=>{ hubMode=true; mis.run(); hubMode=true; }); });
   if(mis) play.style.setProperty('--zc',ZCOL[mis.z]); else play.hidden=true;
   wrap.append(play); main.appendChild(wrap);
   const draw=()=>{ const r=map.getBoundingClientRect(); const port=r.height>r.width*1.05; const H=hubSVG(port); let s=H.svg;
@@ -8844,12 +8847,26 @@ function openBox(after){ const r=nextReward(); if(!r||boxesFor()<=0){ after&&aft
       const ct=ov.querySelector('.rb-ctrl'); ct.append(btn('👍 '+N_().wear,'go',()=>{ ov.remove(); after&&after(); })); if(boxesFor()>0) ct.append(btn('🎁 '+N_().more,'',()=>{ ov.remove(); openBox(after); })); },650); }; }
 
 /* ================= intrare ================= */
-{ const zw=(k,f)=>(...a)=>{ if(window.__gate&&window.__gate('rb',k)) return home(); return f(...a); }; zoneProg=zw('prog',zoneProg); zoneMech=zw('mech',zoneMech); zoneCirc=zw('circ',zoneCirc); zoneSens=zw('sens',zoneSens); zoneCol=zw('col',zoneCol); garage=zw('gar',garage); }
+function rbLk(z,li,sub){ if(z==='prog'||z==='gar') return false; if(z==='col') return sub==='shirts'||sub==='guess'; return li>0; }
+function rbGate(z,li,sub){ return rbLk(z,li,sub)&&!!(window.__gate&&window.__gate('rb',z)); }
+{ const zw=(k,f)=>(...a)=>{ if(window.__gate&&window.__gate('rb',k)) return home(); return f(...a); }; zoneProg=zw('prog',zoneProg); garage=zw('gar',garage);
+  /* versiunea gratuită: în Circuite, Mecanisme și Senzori primul nivel din fiecare joc e gratuit; la Culori primul joc */
+  circLevel=(f=>li=>{ if(rbGate('circ',li)) return zoneCirc(); return f(li); })(circLevel);
+  Object.keys(MFN).forEach(k=>{ const f=MFN[k]; MFN[k]=li=>{ if(rbGate('mech',li)) return mechGrid(k); return f(li); }; });
+  Object.keys(SFN).forEach(k=>{ const f=SFN[k]; SFN[k]=li=>{ if(rbGate('sens',li)) return sensGrid(k,SENS[k](),SFN[k]); return f(li); }; });
+  shirtsGame=(f=>()=>{ if(rbGate('col',0,'shirts')) return zoneCol(); return f(); })(shirtsGame);
+  guessGame=(f=>()=>{ if(rbGate('col',0,'guess')) return zoneCol(); return f(); })(guessGame);
+  /* lăcățel pe nivelurile din versiunea completă */
+  const mark=(z,sel)=>{ const lk=!!(window.__isLocked&&window.__isLocked('rb',z)); main.querySelectorAll(sel).forEach((c,i)=>c.classList.toggle('pl-lockx',lk&&i>0)); };
+  const after=(f,z,sel)=>(...a)=>{ const r=f(...a); try{ mark(z,sel); }catch(e){} return r; };
+  levelGrid=(f=>(list,keyP,openFn,titleKey)=>{ const r=f(list,keyP,openFn,titleKey); if(titleKey!=='prog') try{ mark(titleKey,'.rb-grid .rb-card'); }catch(e){} return r; })(levelGrid);
+  mechGrid=after(mechGrid,'mech','.rb-grid .rb-card'); sensGrid=after(sensGrid,'sens','.rb-grid .rb-card'); zoneCol=after(zoneCol,'col','.rb-cards .rb-card'); }
 (window.__LR=window.__LR||[]).push(()=>{ if(root.hidden) return; const Z={home,prog:zoneProg,mech:zoneMech,sens:zoneSens,circ:zoneCirc,col:zoneCol}; if(Z[view]) Z[view](); else if(view==='gar'&&typeof garage==='function') garage(); else if(curRestart) curRestart(); else home(); });
 window.openRobo=()=>{ root.hidden=false; home(); };
 try{ const tabs=document.querySelector('.tabs'); if(tabs&&!document.getElementById('gRobo')){ const b=document.createElement('button'); b.id='gRobo'; b.className='pufiTab'; b.textContent='🤖 RoboPufi'; b.onclick=()=>{ try{ if(synth) synth.cancel(); }catch(e){} window.openRobo(); };
   const ref=document.getElementById('gRead'); if(ref&&ref.nextSibling) tabs.insertBefore(b,ref.nextSibling); else tabs.appendChild(b); } }catch(e){}
-window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks,zones:{prog:()=>zoneProg(),circ:()=>zoneCirc(),mech:()=>zoneMech(),sens:()=>zoneSens(),col:()=>zoneCol()}};
+(window.__lkNames=window.__lkNames||{}).rb=z=>{ const q=(X().zones||{})[z]; return q?q[0]+' '+q[1]:''; };
+window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks,MFN,SFN,circLevel:li=>circLevel(li),shirts:()=>shirtsGame(),nextMission:()=>nextMission(),zones:{prog:()=>zoneProg(),circ:()=>zoneCirc(),mech:()=>zoneMech(),sens:()=>zoneSens(),col:()=>zoneCol()}};
 })();
 </script>
 
@@ -12003,7 +12020,7 @@ const NT={ro:{recT:'🎙️ Vocea părintelui',recH:'Înregistrează laude cu vo
  en:{recT:'🎙️ Parent’s voice',recH:'Record praise in your own voice. Your child hears it after a success.',slot:i=>`Praise ${i}`,rec:'⏺ Record',stop:'⏹ Done',play:'▶',del:'🗑',
    buyT:'💎 Full version',buy:p=>`Unlock everything ${p||''}`,restore:'Restore purchases',owned:'✅ You have the full version. Thank you!',voice:q=>`Voice: ${q}`,
    mic:'🎤 I read aloud',micHint:'Read out loud! Every word you read turns green. If you don’t know a word, tap it.',micNo:'The microphone is not available. Try “I read myself”.',listenMe:'🔊 Listen to yourself',micRead:n=>`You read ${n} words by yourself!`,listening:'Listening…'}};
-const Y=()=>TR('nt',NT);
+const Y=()=>TR('nt',NT); window.__ntT=Y;
 const PUFI={ro:'Pu-fi',de:'Pufi',en:'Poofy',fr:'Poufi',nl:'Poefie',uk:'Пуфі',ru:'Пуфи'};
 window.__micLabel=()=>Y().mic; window.__premium=undefined; const iapCheck=()=>N.call('iap.status').then(v=>{ if(window.__setPremium) window.__setPremium(v); else window.__premium=!!v; }); iapCheck(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) iapCheck(); });
 let recs=[]; const refreshRecs=()=>N.call('rec.list').then(l=>{ recs=Array.isArray(l)?l:[]; }); refreshRecs();
@@ -15284,6 +15301,12 @@ const hl=document.getElementById('hm-langs'); if(hl) new MutationObserver(paint)
 .pl-box p{margin:0;font-size:1.1rem;line-height:1.35}
 .pl-box button{font:inherit;font-weight:800;font-size:1.05rem;border:3px solid #24325f;background:#fff;color:#24325f;border-radius:999px;padding:8px 18px;cursor:pointer}
 .pl-box button.go{background:#3ecf8e;border-color:#2bb57a;color:#fff}
+.pl-val{display:flex;flex-direction:column;gap:5px;text-align:left;background:#F2F6FF;border-radius:16px;padding:12px 16px;font-size:1rem;width:100%;box-sizing:border-box}
+.pl-val b{font-size:1.05rem;margin-bottom:2px}.pl-val span{font-weight:700}
+[data-lk].pl-today{position:relative}
+[data-lk].pl-today::after{content:attr(data-today);position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#FFD43B;color:#24325f;border:2px solid #FF9F1C;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:900;line-height:1.2;z-index:3;filter:none;pointer-events:none}
+.pl-lockx{position:relative;filter:saturate(.55);opacity:.8}
+.pl-lockx::after{content:'🔒';position:absolute;top:4px;right:6px;font-size:1rem;line-height:1;filter:none}
 .pl-box .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 <script>
@@ -15292,24 +15315,36 @@ const hl=document.getElementById('hm-langs'); if(hl) new MutationObserver(paint)
    true = totul deblocat (cumpărat, perioada gratuită de lansare sau instalat înainte de data-limită). */
 (()=>{
 const FREE={mw:['add','cmp','sb','ten'],tm:['explore','balloon','cuckoo','pizza','wake','order'],rd:['alpha','fish','hunt','read','story','my'],ch:['learn','stars','daily'],cg:['easy','two'],
-  gm:['geo','tan'],rb:['prog','gar'],sa:['w0','sprint','g0','g1','g2','g3','g4'],pq:['0','1'],nt:[]};
-const TXT={ro:{msg:'Jocul acesta e în versiunea completă.',ask:'Roagă un părinte să te ajute.',par:'👨‍👩‍👧 Pentru părinți',close:'✖ Închide'},
- de:{msg:'Dieses Spiel gehört zur Vollversion.',ask:'Frag einen Erwachsenen um Hilfe.',par:'👨‍👩‍👧 Für Eltern',close:'✖ Schließen'},
- en:{msg:'This game is part of the full version.',ask:'Ask a grown-up to help you.',par:'👨‍👩‍👧 For parents',close:'✖ Close'},
- fr:{msg:'Ce jeu fait partie de la version complète.',ask:'Demande à un adulte de t’aider.',par:'👨‍👩‍👧 Pour les parents',close:'✖ Fermer'},
- it:{msg:'Questo gioco fa parte della versione completa.',ask:'Chiedi aiuto a un adulto.',par:'👨‍👩‍👧 Per i genitori',close:'✖ Chiudi'},
- es:{msg:'Este juego es parte de la versión completa.',ask:'Pide ayuda a un adulto.',par:'👨‍👩‍👧 Para los padres',close:'✖ Cerrar'},
- pt:{msg:'Este jogo faz parte da versão completa.',ask:'Peça ajuda a um adulto.',par:'👨‍👩‍👧 Para os pais',close:'✖ Fechar'},
- nl:{msg:'Dit spel hoort bij de volledige versie.',ask:'Vraag een volwassene om hulp.',par:'👨‍👩‍👧 Voor ouders',close:'✖ Sluiten'},
- pl:{msg:'Ta gra jest w pełnej wersji.',ask:'Poproś dorosłego o pomoc.',par:'👨‍👩‍👧 Dla rodziców',close:'✖ Zamknij'},
- hu:{msg:'Ez a játék a teljes verzió része.',ask:'Kérj segítséget egy felnőttől.',par:'👨‍👩‍👧 Szülőknek',close:'✖ Bezárás'},
- uk:{msg:'Ця гра є в повній версії.',ask:'Попроси дорослого допомогти.',par:'👨‍👩‍👧 Для батьків',close:'✖ Закрити'},
- ru:{msg:'Эта игра есть в полной версии.',ask:'Попроси взрослого помочь.',par:'👨‍👩‍👧 Для родителей',close:'✖ Закрыть'}};
+  gm:['geo','tan'],rb:['prog','gar'],sa:['w0','sprint','g0','g1','g2','g3','g4'],pq:['0','1','2'],nt:[],
+  /* primul episod din fiecare serie de benzi desenate e gratuit */
+  cm:['lib','ep1','ep5'],
+  /* steaguri: „Ușor” gratuit, „Toate țările” în versiunea completă */
+  fl:['easy']};
+/* „Jocul zilei”: în fiecare zi un joc din versiunea completă se poate juca gratuit (același toată ziua) */
+const POOL=['mw:box','tm:calm','gm:cube','rd:bubble','ch:capture','cm:ep2','rb:circ','mw:dot','tm:dayclk','gm:hunt','rd:build','ch:defend','cm:ep6','rb:mech',
+  'mw:nb','tm:dress','gm:meas','rd:pos','ch:escape','cm:ep3','rb:sens','mw:ord','tm:memo','gm:mirror','rd:train','ch:mate','cm:ep7','rb:col',
+  'tm:moments','gm:pat','rd:twins','ch:mini','cm:ep4','tm:months','rd:write','ch:pawns','cm:ep8','tm:oven','ch:rmate','cm:ep9','tm:sort','ch:seen','cm:ep10','tm:station','tm:tree','tm:week','tm:ytm','fl:all','cg:mid'];
+const dayNo=()=>{ const d=new Date(); return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5); };
+const daily=()=>POOL[(dayNo()*37)%POOL.length];
+window.__dailyKey=daily;
+const TXT={ro:{msg:'Jocul acesta e în versiunea completă.',ask:'Roagă un părinte să te ajute.',par:'👨‍👩‍👧 Pentru părinți',close:'✖ Închide',today:"🎁 Azi gratis",valT:"Ce primește copilul:",val:["🎮 Toate jocurile din cele 8 lumi", "💬 Toate benzile desenate", "🦊 Toate cele 12 niveluri cu Pufi", "✨ Și jocurile noi din actualizări", "🚫 Fără reclame · fără abonament · o singură plată"]},
+ de:{msg:'Dieses Spiel gehört zur Vollversion.',ask:'Frag einen Erwachsenen um Hilfe.',par:'👨‍👩‍👧 Für Eltern',close:'✖ Schließen',today:"🎁 Heute gratis",valT:"Das bekommt Ihr Kind:",val:["🎮 Alle Spiele aus den 8 Welten", "💬 Alle Comics", "🦊 Alle 12 Pufi-Level", "✨ Und neue Spiele aus Updates", "🚫 Keine Werbung · kein Abo · einmal zahlen"]},
+ en:{msg:'This game is part of the full version.',ask:'Ask a grown-up to help you.',par:'👨‍👩‍👧 For parents',close:'✖ Close',today:"🎁 Free today",valT:"What your child gets:",val:["🎮 Every game in all 8 worlds", "💬 All the comics", "🦊 All 12 Pufi levels", "✨ Plus new games from updates", "🚫 No ads · no subscription · pay once"]},
+ fr:{msg:'Ce jeu fait partie de la version complète.',ask:'Demande à un adulte de t’aider.',par:'👨‍👩‍👧 Pour les parents',close:'✖ Fermer',today:"🎁 Gratuit aujourd’hui",valT:"Ce que reçoit votre enfant :",val:["🎮 Tous les jeux des 8 mondes", "💬 Toutes les bandes dessinées", "🦊 Les 12 niveaux de Pufi", "✨ Et les nouveaux jeux des mises à jour", "🚫 Sans pub · sans abonnement · un seul paiement"]},
+ it:{msg:'Questo gioco fa parte della versione completa.',ask:'Chiedi aiuto a un adulto.',par:'👨‍👩‍👧 Per i genitori',close:'✖ Chiudi',today:"🎁 Gratis oggi",valT:"Cosa riceve tuo figlio:",val:["🎮 Tutti i giochi degli 8 mondi", "💬 Tutti i fumetti", "🦊 Tutti i 12 livelli di Pufi", "✨ E i nuovi giochi degli aggiornamenti", "🚫 Niente pubblicità · niente abbonamento · un solo pagamento"]},
+ es:{msg:'Este juego es parte de la versión completa.',ask:'Pide ayuda a un adulto.',par:'👨‍👩‍👧 Para los padres',close:'✖ Cerrar',today:"🎁 Gratis hoy",valT:"Lo que recibe tu hijo:",val:["🎮 Todos los juegos de los 8 mundos", "💬 Todos los cómics", "🦊 Los 12 niveles de Pufi", "✨ Y los juegos nuevos de las actualizaciones", "🚫 Sin anuncios · sin suscripción · un solo pago"]},
+ pt:{msg:'Este jogo faz parte da versão completa.',ask:'Peça ajuda a um adulto.',par:'👨‍👩‍👧 Para os pais',close:'✖ Fechar',today:"🎁 Grátis hoje",valT:"O que seu filho ganha:",val:["🎮 Todos os jogos dos 8 mundos", "💬 Todos os quadrinhos", "🦊 Os 12 níveis do Pufi", "✨ E os jogos novos das atualizações", "🚫 Sem anúncios · sem assinatura · pagamento único"]},
+ nl:{msg:'Dit spel hoort bij de volledige versie.',ask:'Vraag een volwassene om hulp.',par:'👨‍👩‍👧 Voor ouders',close:'✖ Sluiten',today:"🎁 Vandaag gratis",valT:"Dit krijgt je kind:",val:["🎮 Alle spellen uit de 8 werelden", "💬 Alle strips", "🦊 Alle 12 Pufi-levels", "✨ En nieuwe spellen uit updates", "🚫 Geen reclame · geen abonnement · één keer betalen"]},
+ pl:{msg:'Ta gra jest w pełnej wersji.',ask:'Poproś dorosłego o pomoc.',par:'👨‍👩‍👧 Dla rodziców',close:'✖ Zamknij',today:"🎁 Dziś za darmo",valT:"Co dostaje dziecko:",val:["🎮 Wszystkie gry z 8 światów", "💬 Wszystkie komiksy", "🦊 Wszystkie 12 poziomów Pufiego", "✨ I nowe gry z aktualizacji", "🚫 Bez reklam · bez subskrypcji · jedna płatność"]},
+ hu:{msg:'Ez a játék a teljes verzió része.',ask:'Kérj segítséget egy felnőttől.',par:'👨‍👩‍👧 Szülőknek',close:'✖ Bezárás',today:"🎁 Ma ingyen",valT:"Ezt kapja a gyermek:",val:["🎮 Mind a 8 világ összes játéka", "💬 Az összes képregény", "🦊 Pufi mind a 12 pályája", "✨ És a frissítések új játékai", "🚫 Reklám nélkül · előfizetés nélkül · egyszeri fizetés"]},
+ uk:{msg:'Ця гра є в повній версії.',ask:'Попроси дорослого допомогти.',par:'👨‍👩‍👧 Для батьків',close:'✖ Закрити',today:"🎁 Сьогодні безкоштовно",valT:"Що отримає дитина:",val:["🎮 Усі ігри з 8 світів", "💬 Усі комікси", "🦊 Усі 12 рівнів Пуфі", "✨ І нові ігри з оновлень", "🚫 Без реклами · без підписки · одна оплата"]},
+ ru:{msg:'Эта игра есть в полной версии.',ask:'Попроси взрослого помочь.',par:'👨‍👩‍👧 Для родителей',close:'✖ Закрыть',today:"🎁 Сегодня бесплатно",valT:"Что получит ребёнок:",val:["🎮 Все игры из 8 миров", "💬 Все комиксы", "🦊 Все 12 уровней Пуфи", "✨ И новые игры из обновлений", "🚫 Без рекламы · без подписки · одна оплата"]}};
 const T=()=>TXT[lang]||TXT.en;
-const NT=()=>((window.L10N||{}).nt||{})[lang]||((window.L10N||{}).nt||{}).en||{};
-const isLocked=(mod,key)=>!!window.native&&window.__premium===false&&!(FREE[mod]||[]).includes(String(key));
+const NT=()=>(window.__ntT&&window.__ntT())||((window.L10N||{}).nt||{})[lang]||((window.L10N||{}).nt||{}).en||{};
+const isLocked=(mod,key)=>!!window.native&&window.__premium===false&&!(FREE[mod]||[]).includes(String(key))&&mod+':'+key!==daily();
+const limited=()=>!!window.native&&window.__premium===false;
 window.__isLocked=isLocked;
-function paint(){ document.querySelectorAll('[data-lk]').forEach(e=>{ const [m,k]=e.dataset.lk.split(':'); e.classList.toggle('pl-lock',isLocked(m,k)); }); }
+function paint(){ const dk=daily(), lim=limited(); document.querySelectorAll('[data-lk]').forEach(e=>{ const [m,k]=e.dataset.lk.split(':'); e.classList.toggle('pl-lock',isLocked(m,k)); const td=lim&&e.dataset.lk===dk; e.classList.toggle('pl-today',td); if(td&&e.dataset.today!==T().today) e.dataset.today=T().today; }); }
 window.__lkPaint=paint;
 let pt=0; new MutationObserver(()=>{ if(pt) return; pt=requestAnimationFrame(()=>{ pt=0; paint(); }); }).observe(document.body,{childList:true,subtree:true});
 function paywall(){
@@ -15319,7 +15354,7 @@ function paywall(){
   const base=()=>{ b.innerHTML=`<div class="big">🔒</div><p>${T().msg}</p><p style="font-weight:600">${T().ask}</p><div class="row"><button class="go" data-a="par">${T().par}</button><button data-a="x">${T().close}</button></div>`;
     b.querySelector('[data-a=x]').onclick=()=>ov.remove();
     b.querySelector('[data-a=par]').onclick=async()=>{ const ok=window.native?await window.native.call('gate',{lang}):true; if(ok) buy(); }; };
-  const buy=async()=>{ b.innerHTML=`<div class="big">💎</div><p>${NT().buyT||''}</p><div class="row"></div><button data-a="x">${T().close}</button>`;
+  const buy=async()=>{ b.innerHTML=`<div class="big">💎</div><p>${NT().buyT||''}</p><div class="pl-val"><b>${T().valT}</b>${T().val.map(v=>`<span>${v}</span>`).join('')}</div><div class="row"></div><button data-a="x">${T().close}</button>`;
     b.querySelector('[data-a=x]').onclick=()=>ov.remove(); const row=b.querySelector('.row');
     const price=await window.native.call('iap.price'); const bb=document.createElement('button'); bb.className='go'; bb.textContent=NT().buy?NT().buy(price):'Unlock';
     bb.onclick=async()=>{ window.__setPremium(!!await window.native.call('iap.buy')); if(window.__premium) ov.remove(); };
@@ -15330,7 +15365,20 @@ function paywall(){
   try{ typeof say==='function'&&say(T().msg+' '+T().ask); }catch(e){}
 }
 window.__paywall=paywall;
-window.__gate=(mod,key)=>{ if(!isLocked(mod,key)) return false; paywall(); return true; };
+/* pentru raportul părinților: ce a încercat copilul să deschidă (doar local, pe dispozitiv) */
+let lastName=''; document.addEventListener('click',ev=>{ const c=ev.target.closest&&ev.target.closest('[data-lk],.rb-card,.pq-lv'); if(c) lastName=(c.querySelector('.t,.nm,b,h3')||c).textContent.replace(/[⭐★☆✓🔒]|\d+\s*\/\s*\d+/g,'').replace(/\s+/g,' ').trim().slice(0,40); },true);
+const HK='pufi_lockhits';
+function hit(mod,key){ try{ const o=JSON.parse(localStorage.getItem(HK)||'{}'), d=dayNo(), k=mod+':'+key; const e=o[k]||(o[k]={n:0}); e.n++; e.d=d; const rn=window.__lkNames&&window.__lkNames[mod]; const nm=(rn&&rn(key))||lastName; if(nm) e.nm=nm; lastName='';
+  Object.keys(o).forEach(x=>{ if(d-(o[x].d||0)>30) delete o[x]; }); localStorage.setItem(HK,JSON.stringify(o)); }catch(e){} }
+window.__lockHits=(days=7)=>{ try{ const o=JSON.parse(localStorage.getItem(HK)||'{}'), d=dayNo(); return Object.entries(o).filter(([k,v])=>d-(v.d||0)<days).map(([k,v])=>({k,n:v.n,nm:v.nm||k})).sort((a,b)=>b.n-a.n); }catch(e){ return []; } };
+window.__isLimited=limited;
+const RT={"ro": {"h": "🔒 A încercat din versiunea completă", "n": "De {n} ori în ultimele 7 zile copilul a vrut să deschidă un joc din versiunea completă.", "d": "🎁 În fiecare zi, un joc din versiunea completă se poate juca gratuit („Azi gratis”)."}, "de": {"h": "🔒 Aus der Vollversion versucht", "n": "In den letzten 7 Tagen wollte Ihr Kind {n}-mal ein Spiel der Vollversion öffnen.", "d": "🎁 Jeden Tag ist ein Spiel der Vollversion gratis spielbar („Heute gratis“)."}, "en": {"h": "🔒 Tried from the full version", "n": "In the last 7 days your child tried {n} times to open a full-version game.", "d": "🎁 Every day one full-version game can be played for free (“Free today”)."}, "fr": {"h": "🔒 Essayé dans la version complète", "n": "Ces 7 derniers jours, votre enfant a voulu ouvrir {n} fois un jeu de la version complète.", "d": "🎁 Chaque jour, un jeu de la version complète est jouable gratuitement (« Gratuit aujourd’hui »)."}, "it": {"h": "🔒 Provato dalla versione completa", "n": "Negli ultimi 7 giorni tuo figlio ha provato {n} volte ad aprire un gioco della versione completa.", "d": "🎁 Ogni giorno un gioco della versione completa si può giocare gratis („Gratis oggi”)."}, "es": {"h": "🔒 Intentó en la versión completa", "n": "En los últimos 7 días tu hijo intentó {n} veces abrir un juego de la versión completa.", "d": "🎁 Cada día se puede jugar gratis un juego de la versión completa («Gratis hoy»)."}, "pt": {"h": "🔒 Tentou na versão completa", "n": "Nos últimos 7 dias seu filho tentou {n} vezes abrir um jogo da versão completa.", "d": "🎁 Todo dia um jogo da versão completa pode ser jogado de graça (“Grátis hoje”)."}, "nl": {"h": "🔒 Geprobeerd uit de volledige versie", "n": "De afgelopen 7 dagen wilde je kind {n} keer een spel uit de volledige versie openen.", "d": "🎁 Elke dag is één spel uit de volledige versie gratis te spelen („Vandaag gratis”)."}, "pl": {"h": "🔒 Próbował z pełnej wersji", "n": "W ostatnich 7 dniach dziecko {n} razy chciało otworzyć grę z pełnej wersji.", "d": "🎁 Codziennie jedna gra z pełnej wersji jest za darmo („Dziś za darmo”)."}, "hu": {"h": "🔒 Próbálta a teljes verzióból", "n": "Az elmúlt 7 napban a gyermek {n} alkalommal próbált megnyitni egy játékot a teljes verzióból.", "d": "🎁 Minden nap egy játék a teljes verzióból ingyen játszható („Ma ingyen”)."}, "uk": {"h": "🔒 Спроби з повної версії", "n": "Спроб відкрити гру з повної версії за останні 7 днів: {n}.", "d": "🎁 Щодня одну гру з повної версії можна грати безкоштовно («Сьогодні безкоштовно»)."}, "ru": {"h": "🔒 Попытки из полной версии", "n": "Попыток открыть игру из полной версии за последние 7 дней: {n}.", "d": "🎁 Каждый день одну игру из полной версии можно играть бесплатно («Сегодня бесплатно»)."}};
+window.__lockReport=()=>{ if(!limited()) return ''; const t=RT[lang]||RT.en, e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const hs=window.__lockHits(7), n=hs.reduce((a,b)=>a+b.n,0); let h=`<div class="rp-h">${e(t.h)}</div>`;
+  if(n){ h+=`<div class="rp-rec">${e(t.n.replace('{n}',n))}</div><ul class="rp-list">`+hs.slice(0,5).map(x=>`<li>${e(x.nm)} — ${x.n}×</li>`).join('')+`</ul>`; }
+  return h+`<div class="rp-rec">${e(t.d)}</div>`; };
+
+window.__gate=(mod,key)=>{ if(!isLocked(mod,key)) return false; hit(mod,key); paywall(); return true; };
 /* starea vine de la aplicația nativă; la schimbare reafișăm ecranele */
 window.__setPremium=v=>{ const was=window.__premium; window.__premium=!!v; paint(); if(was!==window.__premium) (window.__LR||[]).forEach(f=>{ try{ f(); }catch(e){} }); };
 paint();
@@ -16486,6 +16534,7 @@ function renderReport(box){ const t=T(), W=week(), H=(window.__hmT&&window.__hmT
   if(W.per.some(p=>p[1]>=50*60)&&!(LS.get('pufi_limit',0))) recs.push(t.recLong);
   if(recs.length) h+=`<div class="rp-h">${esc(t.recs)}</div>`+recs.slice(0,4).map(r=>`<div class="rp-rec">${esc(r)}</div>`).join('');
   if(window.__rdReport){ try{ h+=window.__rdReport(); }catch(e){} }
+  if(window.__lockReport){ try{ h+=window.__lockReport(); }catch(e){} }
   h+=`<p class="pa-muted">🔒 ${esc(t.local)}</p>`; box.innerHTML=h; }
 window.__reportWeek=week;
 

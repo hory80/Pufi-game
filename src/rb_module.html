@@ -17,6 +17,7 @@
 .rb-card .n{font-size:.85rem;opacity:.6;font-weight:700}
 .rb-card.lock{opacity:.45;filter:grayscale(.7)} .rb-card.lock::after{content:'🔒';position:absolute;top:6px;right:10px}
 .rb-card.cur{outline:4px solid var(--sun)}
+#rb-root .rb-card.pl-lockx{opacity:.8;filter:saturate(.55)} #rb-root .rb-card.pl-lockx::after{content:'🔒';position:absolute;top:4px;right:6px;font-size:1rem;animation:none}
 .rb-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:12px;align-content:start;padding:4px}
 .rb-cards{flex:1 1 min(420px,100%);align-content:center}
 .rb-cards .rb-card,.rb-grid .rb-card{box-shadow:0 7px 0 var(--zc,#B8C8EC);border-top:6px solid var(--zc,transparent)}
@@ -1813,7 +1814,7 @@ function zoneSeq(z){ const il=(o,pre,fns)=>{ const ks=Object.keys(o), mx=Math.ma
   if(z==='col') return [['tubes',tubesGame,'tubes',0],['shirts',shirtsGame,'shirts',0],['guess',guessGame,'guess',0]];
   return []; }
 function nextMission(){ let best=null; ['prog','mech','circ','sens','col'].forEach((z,zi)=>{ const s=zoneSeq(z), done=s.filter(x=>data.prog[x[0]]>0).length; const nx=s.find(x=>!(data.prog[x[0]]>0)&&(data.all||x[3]===0||(data.prog[x[2]+(x[3]-1)]||0)>0));
-    if(!nx) return; const sc=done/s.length+zi*.001; if(!best||sc<best.sc) best={z,sc,run:nx[1]}; }); return best; }
+    if(!nx) return; const sc=done/s.length+zi*.001; if(!best||sc<best.sc) best={z,sc,run:nx[1],sub:nx[2],li:nx[3]}; }); return best; }
 let hubMode=false;
 /* --- desenul insulei --- */
 function hubSVG(port){ const W=port?600:1000, H=port?980:620;
@@ -1854,7 +1855,7 @@ function home(){
   bolt.insertAdjacentHTML('beforeend',`<span class="rb-bbar"><i style="width:${Math.round(pr*100)}%"></i></span><span>🎁</span>`);
   bar.append(bub,bolt); if(boxesFor()>0){ const g=btn('🎁 '+N_().openBox,'go rb-gift',()=>openBox(()=>home())); bar.append(g); }
   const map=el('div','rb-map'); wrap.append(bar,map);
-  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(window.__gate&&window.__gate('rb',mis.z)) return; blip(); zoneStory(mis.z,()=>{ hubMode=true; mis.run(); hubMode=true; }); });
+  const play=btn(`▶ ${N_().play}`+(mis?` <span class="zi">${X().zones[mis.z][0]}</span>`:''),'go rb-play',()=>{ if(!mis) return; if(rbGate(mis.z,mis.li,mis.sub)) return; blip(); zoneStory(mis.z,()=>{ hubMode=true; mis.run(); hubMode=true; }); });
   if(mis) play.style.setProperty('--zc',ZCOL[mis.z]); else play.hidden=true;
   wrap.append(play); main.appendChild(wrap);
   const draw=()=>{ const r=map.getBoundingClientRect(); const port=r.height>r.width*1.05; const H=hubSVG(port); let s=H.svg;
@@ -1883,11 +1884,25 @@ function openBox(after){ const r=nextReward(); if(!r||boxesFor()<=0){ after&&aft
       const ct=ov.querySelector('.rb-ctrl'); ct.append(btn('👍 '+N_().wear,'go',()=>{ ov.remove(); after&&after(); })); if(boxesFor()>0) ct.append(btn('🎁 '+N_().more,'',()=>{ ov.remove(); openBox(after); })); },650); }; }
 
 /* ================= intrare ================= */
-{ const zw=(k,f)=>(...a)=>{ if(window.__gate&&window.__gate('rb',k)) return home(); return f(...a); }; zoneProg=zw('prog',zoneProg); zoneMech=zw('mech',zoneMech); zoneCirc=zw('circ',zoneCirc); zoneSens=zw('sens',zoneSens); zoneCol=zw('col',zoneCol); garage=zw('gar',garage); }
+function rbLk(z,li,sub){ if(z==='prog'||z==='gar') return false; if(z==='col') return sub==='shirts'||sub==='guess'; return li>0; }
+function rbGate(z,li,sub){ return rbLk(z,li,sub)&&!!(window.__gate&&window.__gate('rb',z)); }
+{ const zw=(k,f)=>(...a)=>{ if(window.__gate&&window.__gate('rb',k)) return home(); return f(...a); }; zoneProg=zw('prog',zoneProg); garage=zw('gar',garage);
+  /* versiunea gratuită: în Circuite, Mecanisme și Senzori primul nivel din fiecare joc e gratuit; la Culori primul joc */
+  circLevel=(f=>li=>{ if(rbGate('circ',li)) return zoneCirc(); return f(li); })(circLevel);
+  Object.keys(MFN).forEach(k=>{ const f=MFN[k]; MFN[k]=li=>{ if(rbGate('mech',li)) return mechGrid(k); return f(li); }; });
+  Object.keys(SFN).forEach(k=>{ const f=SFN[k]; SFN[k]=li=>{ if(rbGate('sens',li)) return sensGrid(k,SENS[k](),SFN[k]); return f(li); }; });
+  shirtsGame=(f=>()=>{ if(rbGate('col',0,'shirts')) return zoneCol(); return f(); })(shirtsGame);
+  guessGame=(f=>()=>{ if(rbGate('col',0,'guess')) return zoneCol(); return f(); })(guessGame);
+  /* lăcățel pe nivelurile din versiunea completă */
+  const mark=(z,sel)=>{ const lk=!!(window.__isLocked&&window.__isLocked('rb',z)); main.querySelectorAll(sel).forEach((c,i)=>c.classList.toggle('pl-lockx',lk&&i>0)); };
+  const after=(f,z,sel)=>(...a)=>{ const r=f(...a); try{ mark(z,sel); }catch(e){} return r; };
+  levelGrid=(f=>(list,keyP,openFn,titleKey)=>{ const r=f(list,keyP,openFn,titleKey); if(titleKey!=='prog') try{ mark(titleKey,'.rb-grid .rb-card'); }catch(e){} return r; })(levelGrid);
+  mechGrid=after(mechGrid,'mech','.rb-grid .rb-card'); sensGrid=after(sensGrid,'sens','.rb-grid .rb-card'); zoneCol=after(zoneCol,'col','.rb-cards .rb-card'); }
 (window.__LR=window.__LR||[]).push(()=>{ if(root.hidden) return; const Z={home,prog:zoneProg,mech:zoneMech,sens:zoneSens,circ:zoneCirc,col:zoneCol}; if(Z[view]) Z[view](); else if(view==='gar'&&typeof garage==='function') garage(); else if(curRestart) curRestart(); else home(); });
 window.openRobo=()=>{ root.hidden=false; home(); };
 try{ const tabs=document.querySelector('.tabs'); if(tabs&&!document.getElementById('gRobo')){ const b=document.createElement('button'); b.id='gRobo'; b.className='pufiTab'; b.textContent='🤖 RoboPufi'; b.onclick=()=>{ try{ if(synth) synth.cancel(); }catch(e){} window.openRobo(); };
   const ref=document.getElementById('gRead'); if(ref&&ref.nextSibling) tabs.insertBefore(b,ref.nextSibling); else tabs.appendChild(b); } }catch(e){}
-window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks,zones:{prog:()=>zoneProg(),circ:()=>zoneCirc(),mech:()=>zoneMech(),sens:()=>zoneSens(),col:()=>zoneCol()}};
+(window.__lkNames=window.__lkNames||{}).rb=z=>{ const q=(X().zones||{})[z]; return q?q[0]+' '+q[1]:''; };
+window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks,MFN,SFN,circLevel:li=>circLevel(li),shirts:()=>shirtsGame(),nextMission:()=>nextMission(),zones:{prog:()=>zoneProg(),circ:()=>zoneCirc(),mech:()=>zoneMech(),sens:()=>zoneSens(),col:()=>zoneCol()}};
 })();
 </script>
