@@ -112,6 +112,7 @@ function renderReport(box){ const t=T(), W=week(), H=(window.__hmT&&window.__hmT
   const unplayed=['math','read','time','shapes','world','chess','robo','pufi'].filter(w=>!W.w[w]||W.w[w].t<30); if(unplayed.length&&recs.length<3) recs.push(t.recNew(H[unplayed[0]]||unplayed[0]));
   if(W.per.some(p=>p[1]>=50*60)&&!(LS.get('pufi_limit',0))) recs.push(t.recLong);
   if(recs.length) h+=`<div class="rp-h">${esc(t.recs)}</div>`+recs.slice(0,4).map(r=>`<div class="rp-rec">${esc(r)}</div>`).join('');
+  if(window.__rdReport){ try{ h+=window.__rdReport(); }catch(e){} }
   h+=`<p class="pa-muted">🔒 ${esc(t.local)}</p>`; box.innerHTML=h; }
 window.__reportWeek=week;
 

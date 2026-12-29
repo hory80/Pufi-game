@@ -110,7 +110,7 @@ function advance(toks,W,j){ let t=0; advance.lt=0;
     if(!hit) t++; }
   return j; }
 window.__micAdvance=advance;
-window.__micRead=({spans,row,task,alive,onDone})=>{ const W=spans.map(o=>norm(o.sp.textContent)); let i=0, base=0, last=Date.now(), active=true, done=false;
+window.__micRead=({spans,row,task,alive,onDone})=>{ const W=spans.map(o=>norm(o.sp.textContent)); const helpedW=new Set(); const stuck=k=>{ if(helpedW.has(k)) return; helpedW.add(k); try{ window.__rdWord&&window.__rdWord(spans[k].sp.textContent,'stuck'); }catch(e){} }; let i=0, base=0, last=Date.now(), active=true, done=false;
   const ind=document.createElement('div'); ind.className='nt-mic'; ind.innerHTML=`<i></i>${Y().listening} <span class="nt-heard"></span>`; row.insertBefore(ind,row.firstChild); task.textContent=Y().micHint;
   const mark=()=>spans.forEach((o,j)=>{ o.sp.classList.toggle('hl',j===i); o.sp.classList.toggle('ok',j<i); o.sp.classList.remove('help'); });
   let prevN=0;
@@ -124,13 +124,13 @@ window.__micRead=({spans,row,task,alive,onDone})=>{ const W=spans.map(o=>norm(o.
         let best=0; for(let a=Math.max(0,tail.length-5);a<tail.length;a++){ const acc=tail.slice(a).join(''); if(acc&&(acc===W[j].slice(0,acc.length)||pre(acc,W[j]))){ best=Math.max(best,acc.length); break; } }
         let n=0,len=0; if(best>0) for(const x of sy){ len+=norm(x.textContent).length; if(len<=best+(best>=3?1:0)) n++; else break; }
         sy.forEach((x,k)=>x.classList.toggle('heard',k<n)); if(n) last=Date.now(); } } }catch(e){}
-    if(j>i){ i=j; last=Date.now(); mark(); try{ tick(); }catch(e){} if(i>=W.length) finish(); } };
+    if(j>i){ try{ for(let k=i;k<j;k++) if(!helpedW.has(k)) window.__rdWord&&window.__rdWord(spans[k].sp.textContent,'ok'); }catch(e){} i=j; last=Date.now(); mark(); try{ tick(); }catch(e){} if(i>=W.length) finish(); } };
   const onEnd=()=>{ if(active&&!done&&alive()){ base=i; prevN=0; setTimeout(start,40); } };
   N.on('asr.partial',onPart); N.on('asr.end',onEnd);
   let asked=false, runs=0; /* append: înregistrarea continuă în același fișier după repornirea recunoașterii */
   async function start(){ if(!active||!alive()) return cleanup(); if(!asked){ asked=true; if(window.__micEnsure&&!(await window.__micEnsure())){ task.textContent=Y().micNo; ind.remove(); active=false; return cleanup(); } } const ok=await N.call('asr.start',{lang,words:[...new Set(spans.map(o=>o.sp.textContent.replace(/[.,!?:]/g,'')))],append:runs++>0}); if(!(ok===true||(ok&&ok.ok))){ task.textContent=Y().micNo; ind.remove(); active=false; cleanup(); if(window.__micFail) window.__micFail(ok&&ok.reason); } }
-  spans.forEach((o,j)=>{ o.sp.onclick=async()=>{ if(!active) return; await N.call('asr.stop'); await window.__nativeSay(o.sp.textContent.replace(/[.,!?:]/g,'')); if(j===i){ i++; mark(); if(i>=W.length) return finish(); } base=i; last=Date.now(); start(); }; });
-  const timer=setInterval(()=>{ if(!alive()){ cleanup(); return; } if(active&&Date.now()-last>8000&&spans[i]) spans[i].sp.classList.add('help'); },500);
+  spans.forEach((o,j)=>{ o.sp.onclick=async()=>{ if(!active) return; stuck(j); await N.call('asr.stop'); await window.__nativeSay(o.sp.textContent.replace(/[.,!?:]/g,'')); if(j===i){ i++; mark(); if(i>=W.length) return finish(); } base=i; last=Date.now(); start(); }; });
+  const timer=setInterval(()=>{ if(!alive()){ cleanup(); return; } if(active&&Date.now()-last>8000&&spans[i]){ spans[i].sp.classList.add('help'); stuck(i); } },500);
   function cleanup(){ clearInterval(timer); N.off('asr.partial',onPart); N.off('asr.end',onEnd); if(active){ active=false; N.call('asr.stop'); } }
   function finish(){ if(done) return; done=true; cleanup(); ind.remove(); spans.forEach(o=>o.sp.classList.add('ok')); task.textContent=Y().micRead(W.length);
     const b=document.createElement('button'); b.className='rd-btn'; b.textContent=Y().listenMe; b.onclick=()=>N.call('asr.playLast'); row.insertBefore(b,row.firstChild); onDone(); }

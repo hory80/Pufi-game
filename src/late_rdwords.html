@@ -1,0 +1,94 @@
+<style>
+.rw-box{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:720px;margin:0 auto}
+.rw-dots{display:flex;gap:8px}.rw-dots i{width:14px;height:14px;border-radius:50%;background:#E3E8F3;border:2px solid #C9D5EE}.rw-dots i.on{background:#FFB703;border-color:#E09A00}.rw-dots i.ok{background:#3BC48A;border-color:#24935F}
+.rw-word{font-size:clamp(2.6rem,11vw,5.2rem);font-weight:900;background:#fff;border:4px solid var(--ink);border-radius:28px;padding:10px 34px;box-shadow:0 6px 0 rgba(0,0,0,.12);letter-spacing:.02em}
+.rw-word .sy.s0{color:#2B6FD6}.rw-word .sy.s1{color:#E0384F}
+.rw-word .rd-w.ok .sy{color:#24935F!important}
+.rw-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rp-rd{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0}.rp-rd>div{flex:1;min-width:130px;background:#F4F7FD;border-radius:14px;padding:8px 12px}.rp-rd b{display:block;font-size:1.3rem}.rp-rd span{font-size:.85rem;color:#586982}
+.rp-wl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.rp-wl span{background:#FFF3D6;border:1px solid #F1D48A;border-radius:999px;padding:3px 10px;font-weight:700}
+</style>
+<script>
+/* ===== Cuvintele citite cu voce: ce citește singur, unde se blochează, exersare după câteva zile =====
+   Totul rămâne pe aparat (localStorage „pufi_rdw”). */
+(()=>{
+const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }};
+const LGc=()=>{ try{ return (typeof lang==='string'&&lang)||document.documentElement.lang||'ro'; }catch(e){ return 'ro'; } };
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayN=k=>Math.round(new Date(k+'T12:00:00').getTime()/864e5);
+const norm=w=>String(w||'').replace(/[·.,!?:;„”"«»()…]/g,'').trim();
+let D=LS.get('pufi_rdw',{w:{},d:{}});
+const save=()=>{ const ks=Object.keys(D.d).sort(); while(ks.length>40) delete D.d[ks.shift()];
+  const ws=Object.entries(D.w); if(ws.length>400){ ws.sort((a,b)=>(a[1].lt||'').localeCompare(b[1].lt||'')); ws.slice(0,ws.length-400).forEach(([k])=>delete D.w[k]); } LS.set('pufi_rdw',D); };
+/* kind: 'ok' = citit singur cu microfonul, 'stuck' = a cerut ajutor (a atins cuvântul sau a apărut indiciul) */
+window.__rdWord=(word,kind)=>{ const w=norm(word); if(!w||w.length<2||!/\p{L}/u.test(w)) return; const lg=LGc(), k=lg+':'+w.toLowerCase(), t=dkey();
+  const o=D.w[k]||(D.w[k]={w,ok:0,st:0}); const dd=D.d[t]||(D.d[t]={ok:0,st:0});
+  if(kind==='stuck'){ o.st++; o.ls=t; o.p=0; dd.st++; } else { o.ok++; dd.ok++; } o.lt=t; save(); };
+/* cuvinte de exersat: blocat cel puțin o dată, nu deprins încă (2 reușite la exersare, în zile diferite);
+   prima exersare a doua zi, următoarea după încă 2 zile */
+function due(){ const lg=LGc()+':', today=dayN(dkey());
+  return Object.entries(D.w).filter(([k,o])=>k.startsWith(lg)&&o.st>0&&(o.p||0)<2&&o.ls&&today-dayN(o.ls)>=1&&(!o.pd||today-dayN(o.pd)>=2))
+    .sort((a,b)=>(b[1].st-a[1].st)||(a[1].ls||'').localeCompare(b[1].ls||'')).map(([k,o])=>o); }
+window.__rdDue=due;
+
+const TX={
+ ro:{nm:'Cuvintele grele',intro:'Pufi a păstrat cuvintele care ți-au fost greu de citit. Hai să le citim din nou!',task:'Citește cuvântul cu voce tare.',taskWeb:'Citește cuvântul cu voce tare, apoi apasă „Am citit”.',listen:'🔊 Ascultă',done:'✓ Am citit',good:w=>`Bravo! Ai citit: ${w}.`,all:'Gata! Cuvintele grele devin ușoare. Pufi e mândru de tine!',
+  rH:'📖 Citire cu voce',rOk:'cuvinte citite singur',rSt:'cuvinte cu ajutor',rList:'Cuvinte de exersat',rRec:w=>`Citiți împreună cuvintele: ${w}. Copilul le găsește și la „Cuvintele grele”, în lumea Citirii.`},
+ de:{nm:'Schwere Wörter',intro:'Pufi hat die Wörter aufgehoben, die schwer zu lesen waren. Lesen wir sie noch einmal!',task:'Lies das Wort laut vor.',taskWeb:'Lies das Wort laut vor und drücke dann „Gelesen“.',listen:'🔊 Anhören',done:'✓ Gelesen',good:w=>`Super! Du hast gelesen: ${w}.`,all:'Fertig! Die schweren Wörter werden leicht. Pufi ist stolz auf dich!',
+  rH:'📖 Lautes Lesen',rOk:'Wörter allein gelesen',rSt:'Wörter mit Hilfe',rList:'Wörter zum Üben',rRec:w=>`Lest diese Wörter gemeinsam: ${w}. Das Kind findet sie auch unter „Schwere Wörter“ in der Lesewelt.`},
+ en:{nm:'Tricky words',intro:'Pufi saved the words that were hard to read. Let’s read them again!',task:'Read the word out loud.',taskWeb:'Read the word out loud, then press “I read it”.',listen:'🔊 Listen',done:'✓ I read it',good:w=>`Well done! You read: ${w}.`,all:'All done! Tricky words are getting easy. Pufi is proud of you!',
+  rH:'📖 Reading aloud',rOk:'words read alone',rSt:'words with help',rList:'Words to practise',rRec:w=>`Read these words together: ${w}. Your child also finds them in “Tricky words” in the Reading world.`},
+ fr:{nm:'Mots difficiles',intro:'Pufi a gardé les mots qui étaient difficiles à lire. Lisons-les encore une fois !',task:'Lis le mot à voix haute.',taskWeb:'Lis le mot à voix haute, puis appuie sur « J’ai lu ».',listen:'🔊 Écouter',done:'✓ J’ai lu',good:w=>`Bravo ! Tu as lu : ${w}.`,all:'C’est fini ! Les mots difficiles deviennent faciles. Pufi est fier de toi !',
+  rH:'📖 Lecture à voix haute',rOk:'mots lus seul',rSt:'mots avec aide',rList:'Mots à travailler',rRec:w=>`Lisez ensemble ces mots : ${w}. L’enfant les retrouve aussi dans « Mots difficiles », dans le monde de la lecture.`},
+ es:{nm:'Palabras difíciles',intro:'Pufi guardó las palabras que te costó leer. ¡Vamos a leerlas otra vez!',task:'Lee la palabra en voz alta.',taskWeb:'Lee la palabra en voz alta y luego pulsa «Ya la leí».',listen:'🔊 Escuchar',done:'✓ Ya la leí',good:w=>`¡Muy bien! Leíste: ${w}.`,all:'¡Listo! Las palabras difíciles se vuelven fáciles. ¡Pufi está orgulloso de ti!',
+  rH:'📖 Lectura en voz alta',rOk:'palabras leídas solo',rSt:'palabras con ayuda',rList:'Palabras para practicar',rRec:w=>`Lean juntos estas palabras: ${w}. El niño también las encuentra en «Palabras difíciles», en el mundo de la lectura.`},
+ it:{nm:'Parole difficili',intro:'Pufi ha conservato le parole difficili da leggere. Leggiamole ancora una volta!',task:'Leggi la parola ad alta voce.',taskWeb:'Leggi la parola ad alta voce, poi premi «Ho letto».',listen:'🔊 Ascolta',done:'✓ Ho letto',good:w=>`Bravo! Hai letto: ${w}.`,all:'Finito! Le parole difficili diventano facili. Pufi è fiero di te!',
+  rH:'📖 Lettura ad alta voce',rOk:'parole lette da solo',rSt:'parole con aiuto',rList:'Parole da esercitare',rRec:w=>`Leggete insieme queste parole: ${w}. Il bambino le trova anche in «Parole difficili», nel mondo della lettura.`},
+ pt:{nm:'Palavras difíceis',intro:'O Pufi guardou as palavras que foram difíceis de ler. Vamos ler de novo!',task:'Leia a palavra em voz alta.',taskWeb:'Leia a palavra em voz alta e depois toque em “Já li”.',listen:'🔊 Ouvir',done:'✓ Já li',good:w=>`Muito bem! Você leu: ${w}.`,all:'Pronto! As palavras difíceis estão ficando fáceis. O Pufi está orgulhoso de você!',
+  rH:'📖 Leitura em voz alta',rOk:'palavras lidas sozinho',rSt:'palavras com ajuda',rList:'Palavras para praticar',rRec:w=>`Leiam juntos estas palavras: ${w}. A criança também as encontra em “Palavras difíceis”, no mundo da leitura.`},
+ nl:{nm:'Moeilijke woorden',intro:'Pufi heeft de woorden bewaard die moeilijk te lezen waren. Laten we ze nog eens lezen!',task:'Lees het woord hardop.',taskWeb:'Lees het woord hardop en druk dan op „Gelezen”.',listen:'🔊 Luisteren',done:'✓ Gelezen',good:w=>`Goed zo! Je las: ${w}.`,all:'Klaar! Moeilijke woorden worden makkelijk. Pufi is trots op je!',
+  rH:'📖 Hardop lezen',rOk:'woorden zelf gelezen',rSt:'woorden met hulp',rList:'Woorden om te oefenen',rRec:w=>`Lees deze woorden samen: ${w}. Je kind vindt ze ook bij „Moeilijke woorden” in de leeswereld.`},
+ pl:{nm:'Trudne słowa',intro:'Pufi zachował słowa, które trudno było przeczytać. Przeczytajmy je jeszcze raz!',task:'Przeczytaj słowo na głos.',taskWeb:'Przeczytaj słowo na głos, a potem naciśnij „Przeczytane”.',listen:'🔊 Posłuchaj',done:'✓ Przeczytane',good:w=>`Brawo! Przeczytałeś: ${w}.`,all:'Gotowe! Trudne słowa stają się łatwe. Pufi jest z ciebie dumny!',
+  rH:'📖 Czytanie na głos',rOk:'słów przeczytanych samodzielnie',rSt:'słów z pomocą',rList:'Słowa do ćwiczenia',rRec:w=>`Przeczytajcie razem te słowa: ${w}. Dziecko znajdzie je też w „Trudnych słowach” w świecie czytania.`},
+ uk:{nm:'Складні слова',intro:'Пуфі зберіг слова, які було важко прочитати. Прочитаймо їх ще раз!',task:'Прочитай слово вголос.',taskWeb:'Прочитай слово вголос, а потім натисни «Прочитав».',listen:'🔊 Послухати',done:'✓ Прочитав',good:w=>`Молодець! Ти прочитав: ${w}.`,all:'Готово! Складні слова стають легкими. Пуфі пишається тобою!',
+  rH:'📖 Читання вголос',rOk:'слів прочитано самостійно',rSt:'слів з допомогою',rList:'Слова для вправ',rRec:w=>`Прочитайте разом ці слова: ${w}. Дитина знайде їх і в «Складних словах» у світі читання.`},
+ ru:{nm:'Трудные слова',intro:'Пуфи сохранил слова, которые было трудно прочитать. Давай прочитаем их ещё раз!',task:'Прочитай слово вслух.',taskWeb:'Прочитай слово вслух, а потом нажми «Прочитал».',listen:'🔊 Послушать',done:'✓ Прочитал',good:w=>`Молодец! Ты прочитал: ${w}.`,all:'Готово! Трудные слова становятся лёгкими. Пуфи гордится тобой!',
+  rH:'📖 Чтение вслух',rOk:'слов прочитано самостоятельно',rSt:'слов с помощью',rList:'Слова для упражнений',rRec:w=>`Прочитайте вместе эти слова: ${w}. Ребёнок найдёт их и в «Трудных словах» в мире чтения.`},
+ hu:{nm:'Nehéz szavak',intro:'Pufi eltette azokat a szavakat, amelyeket nehéz volt elolvasni. Olvassuk el őket még egyszer!',task:'Olvasd fel hangosan a szót.',taskWeb:'Olvasd fel hangosan a szót, aztán nyomd meg: „Elolvastam”.',listen:'🔊 Meghallgatom',done:'✓ Elolvastam',good:w=>`Ügyes! Elolvastad: ${w}.`,all:'Kész! A nehéz szavak könnyűvé válnak. Pufi büszke rád!',
+  rH:'📖 Hangos olvasás',rOk:'szó egyedül elolvasva',rSt:'szó segítséggel',rList:'Gyakorlandó szavak',rRec:w=>`Olvassátok el együtt ezeket a szavakat: ${w}. A gyerek a „Nehéz szavak” között is megtalálja őket az olvasás világában.`}
+};
+const X=()=>TX[LGc()]||TX.en;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- secțiunea din raportul săptămânal ---- */
+window.__rdReport=()=>{ const t=X(), lg=LGc()+':'; let ok=0,st=0; for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); const o=D.d[dkey(d)]; if(o){ ok+=o.ok; st+=o.st; } }
+  if(!ok&&!st) return ''; const from=dayN(dkey())-6;
+  const words=Object.entries(D.w).filter(([k,o])=>k.startsWith(lg)&&o.ls&&dayN(o.ls)>=from&&(o.p||0)<2).sort((a,b)=>b[1].st-a[1].st).slice(0,8).map(([k,o])=>o.w);
+  let h=`<div class="rp-h">${esc(t.rH)}</div><div class="rp-rd"><div><b>${ok}</b><span>${esc(t.rOk)}</span></div><div><b>${st}</b><span>${esc(t.rSt)}</span></div></div>`;
+  if(words.length) h+=`<div class="rp-h">${esc(t.rList)}</div><div class="rp-wl">${words.map(w=>`<span>${esc(w)}</span>`).join('')}</div><div class="rp-rec">${esc(t.rRec(words.slice(0,4).join(', ')))}</div>`;
+  return h; };
+
+/* ---- cardul și exercițiul „Cuvintele grele” din lumea Citirii (apare doar când are cuvinte de exersat) ---- */
+window.__rdHardCard=()=>{ const n=due().length; if(!n||!window.__rdPlay) return null; const b=document.createElement('button'); b.className='rd-card new'; b.id='rd-g-hard'; b.dataset.lk='rd:hard'; b.dataset.new=String(Math.min(n,5));
+  b.innerHTML=`<span class="ic">🧠</span><span class="nm">${esc(X().nm)}</span>`; b.onclick=()=>window.__rdPlay('🧠',X().nm,play); return b; };
+function play(api){ const t=X(), list=due().slice(0,5); if(!list.length){ api.setTask(t.all); return; }
+  const box=document.createElement('div'); box.className='rw-box'; api.stage.appendChild(box);
+  const dots=document.createElement('div'); dots.className='rw-dots'; dots.innerHTML=list.map(()=>'<i></i>').join(''); box.appendChild(dots);
+  const wrap=document.createElement('div'); box.appendChild(wrap); const row=document.createElement('div'); row.className='rw-row'; box.appendChild(row);
+  let i=0, first=true;
+  const mic=!!(window.native&&window.__micRead);
+  async function show(){ if(!api.alive()) return; const o=list[i]; [...dots.children].forEach((d,j)=>{ d.className=j<i?'ok':j===i?'on':''; });
+    wrap.innerHTML=''; row.innerHTML=''; let helped=false;
+    const card=document.createElement('div'); card.className='rw-word'; const sp=document.createElement('span'); sp.className='rd-w';
+    const txt=api.upper()?o.w.toUpperCase():o.w; const sy=window.__sylWord?window.__sylWord(txt):[txt];
+    (sy.join('')===txt?sy:[txt]).forEach((x,k)=>{ const s=document.createElement('span'); s.className='sy s'+(k%2); s.textContent=x; sp.appendChild(s); });
+    card.appendChild(sp); wrap.appendChild(card);
+    const ls=document.createElement('button'); ls.className='rd-btn'; ls.textContent=t.listen; ls.onclick=()=>{ helped=true; api.speak(o.w); }; row.appendChild(ls);
+    const ok=async()=>{ if(!api.alive()) return; if(!helped&&o.ls!==dkey()){ o.p=(o.p||0)+1; o.pd=dkey(); } else { o.ls=dkey(); o.p=0; } save();
+      i++; if(i<list.length) api.win(t.good(o.w),show); else { [...dots.children].forEach(d=>d.className='ok'); api.win(t.all,null); } };
+    if(first){ first=false; api.setTask(mic?t.task:t.taskWeb); await api.speak(t.intro); if(!api.alive()) return; } else api.setTask(mic?t.task:t.taskWeb);
+    if(mic){ window.__micRead({spans:[{sp}],row,task:document.createElement('div'),alive:()=>api.alive()&&i<list.length&&wrap.contains(card),onDone:ok}); sp.addEventListener('click',()=>{ helped=true; },true); }
+    else { const d=document.createElement('button'); d.className='rd-btn'; d.textContent=t.done; d.onclick=()=>{ d.disabled=true; ok(); }; row.appendChild(d); } }
+  show(); }
+})();
+</script>
