@@ -332,3 +332,7 @@ Pentru fiecare imn trebuie verificate **separat**: (1) drepturile asupra **compo
 2. **Fotografii negăsite:** le înlocuim cu o fotografie aleasă de pe Commons, cu pagina sursă salvată, sau le scoatem (cardul rămâne cu emoji).
 3. **GFDL-only, licențe neclare (ESA „Attribution”, European Parliament) și „Public domain” fără motiv:** le înlocuim, dacă pagina sursă nu confirmă o licență compatibilă cu o aplicație comercială.
 
+
+## Imagini generate (benzi desenate)
+
+- `benzi/ep01/` … `benzi/ep10/` (copertă + casete, WebP 768 px, ~3,9 MB în total) — ilustrații originale generate de Codex cu generatorul de imagini OpenAI, pe baza prompturilor din `tasks/06-benzi-desenate-imagini.md` și `tasks/14-benzi-supereroi.md`. Personajele sunt originale (Pufi, Echipa Stelelor, Doctor Coțo) și pornesc de la personajele proprii ale jocului din `chars/raw/` și `isl/raw/`. Sursele PNG 1024 px sunt în `benzi/raw/`, care nu este copiat în aplicație (`ios/sync_web.sh` exclude `raw/`). Folosirea comercială se face conform termenilor OpenAI pentru imaginile generate de utilizator.
