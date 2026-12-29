@@ -1887,6 +1887,6 @@ function openBox(after){ const r=nextReward(); if(!r||boxesFor()<=0){ after&&aft
 window.openRobo=()=>{ root.hidden=false; home(); };
 try{ const tabs=document.querySelector('.tabs'); if(tabs&&!document.getElementById('gRobo')){ const b=document.createElement('button'); b.id='gRobo'; b.className='pufiTab'; b.textContent='🤖 RoboPufi'; b.onclick=()=>{ try{ if(synth) synth.cancel(); }catch(e){} window.openRobo(); };
   const ref=document.getElementById('gRead'); if(ref&&ref.nextSibling) tabs.insertBefore(b,ref.nextSibling); else tabs.appendChild(b); } }catch(e){}
-window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks};
+window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks,zones:{prog:()=>zoneProg(),circ:()=>zoneCirc(),mech:()=>zoneMech(),sens:()=>zoneSens(),col:()=>zoneCol()}};
 })();
 </script>

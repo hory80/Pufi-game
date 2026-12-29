@@ -8842,7 +8842,7 @@ function openBox(after){ const r=nextReward(); if(!r||boxesFor()<=0){ after&&aft
 window.openRobo=()=>{ root.hidden=false; home(); };
 try{ const tabs=document.querySelector('.tabs'); if(tabs&&!document.getElementById('gRobo')){ const b=document.createElement('button'); b.id='gRobo'; b.className='pufiTab'; b.textContent='🤖 RoboPufi'; b.onclick=()=>{ try{ if(synth) synth.cancel(); }catch(e){} window.openRobo(); };
   const ref=document.getElementById('gRead'); if(ref&&ref.nextSibling) tabs.insertBefore(b,ref.nextSibling); else tabs.appendChild(b); } }catch(e){}
-window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks};
+window.__rb={PL,parseMap,bfs,CL,solveCircuit,leverTasks,zones:{prog:()=>zoneProg(),circ:()=>zoneCirc(),mech:()=>zoneMech(),sens:()=>zoneSens(),col:()=>zoneCol()}};
 })();
 </script>
 
@@ -16988,7 +16988,7 @@ body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;paddin
 /* hărțile stațiilor: jocurile unei lumi ca stații rotunde pe un drum șerpuit, cu cufere între grupuri */
 .wbg-on .wm-on{display:block!important;position:relative;padding:0!important}
 /* un meniu ascuns (hidden) rămâne ascuns și când e hartă */
-.wbg-on .wm-on{align-content:start!important;justify-content:start!important;flex:1 1 auto;min-height:0;align-self:stretch}
+.wbg-on .wm-on{align-content:start!important;justify-content:start!important;flex:1 1 auto;min-height:0;align-self:stretch;width:100%!important;max-width:100%!important;box-sizing:border-box}
 .wbg-on .wm-on[hidden],.wbg-on .wp-host[hidden]{display:none!important}
 .wbg-on .wm-on>.wm-st{position:absolute!important;margin:0!important;width:var(--wm-s)!important;min-width:0!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;transition:left .35s ease,top .35s ease;animation:wmPop .45s cubic-bezier(.3,1.5,.5,1) both}
 .wbg-on .wm-on>.wm-st .ic{width:var(--wm-s);height:var(--wm-s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F1F4FB);display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--wm-s)*.5)!important;line-height:1;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 5px #fff,0 10px 18px rgba(36,50,95,.25);margin:0!important}
@@ -17151,12 +17151,14 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(
 setTimeout(refresh,60);
 window.__archRefresh=refresh;
 /* ---- interiorul lumilor: fundalul propriu în meniuri, nu și în timpul jocului ---- */
-const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card']];
+const ROOTW=[['mw-root','math','#mw-main .rb-card'],['sa-root','math','.sa-card'],['rd-root','read','.rd-card'],['tm-root','time','#tm-main .rb-card,#tm-main .tm-world'],['gm-root','shapes','#gm-main .rb-card'],['ch-root','chess','.ch-card'],['rb-root','robo','#rb-main .rb-card']];
 const bgURL={};
-function bgFor(w){ if(!(w in bgURL)) bgURL[w]=imgURL('wbg-'+w); return bgURL[w]; }
+/* RoboPufi nu are (încă) o ilustrație de fundal: folosim un fundal desenat din culori (cer, nisip, mare), ca harta cu drum să meargă și acolo */
+const BGCSS={robo:'linear-gradient(180deg,#A8E6F0 0%,#CFF3F6 34%,#FFF1C9 34.5%,#FFE6A8 78%,#7FD3E6 78.5%,#4FB8D6 100%)'};
+function bgFor(w){ if(!(w in bgURL)) bgURL[w]=imgURL('wbg-'+w)||(BGCSS[w]?'css:'+BGCSS[w]:null); return bgURL[w]; }
 function skin(){ ROOTW.forEach(([id,w,sel])=>{ const r=document.getElementById(id); if(!r) return; const u=bgFor(w); if(!u){ r.classList.remove('wbg-on'); return; }
   const vis=!r.hidden&&[...r.querySelectorAll(sel)].some(c=>c.offsetParent!==null);
-  if(vis){ if(!r.classList.contains('wbg-on')){ r.style.backgroundImage=`linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 22%),url(${u})`; r.classList.add('wbg-on'); } }
+  if(vis){ if(!r.classList.contains('wbg-on')){ r.style.backgroundImage=u.startsWith('css:')?u.slice(4):`linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 22%),url(${u})`; r.classList.add('wbg-on'); } }
   else if(r.classList.contains('wbg-on')){ r.classList.remove('wbg-on'); r.style.backgroundImage=''; } });
   /* Steagurile (Lumea) sunt în pagina principală: fundalul portului doar cât e vizibil jocul cu steaguri */
   const fv=document.getElementById('flagView'), u=bgFor('world'), b=document.body, hmr=document.getElementById('hm-root');
