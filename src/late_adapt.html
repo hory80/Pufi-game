@@ -1,0 +1,61 @@
+<style>
+#ad-tip{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 54px);transform:translate(-50%,-180%);z-index:9000;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink,#24325f);border-radius:22px;padding:8px 12px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:min(620px,94vw);transition:transform .35s cubic-bezier(.2,1.4,.4,1);font-family:var(--display,inherit)}
+#ad-tip.on{transform:translate(-50%,0)}
+#ad-tip img{width:56px;height:56px;object-fit:contain;flex:none}
+#ad-tip p{margin:0;font-weight:800;font-size:clamp(.9rem,2.4vw,1.05rem);line-height:1.25;color:var(--ink,#24325f)}
+#ad-tip .bt{display:flex;gap:6px;flex:none}
+#ad-tip button{font:inherit;font-weight:900;border:3px solid var(--ink,#24325f);border-radius:999px;padding:6px 12px;min-height:44px;background:#FFD23F;cursor:pointer;white-space:nowrap}
+#ad-tip button.x{background:#fff;padding:6px 10px}
+@media(max-width:520px){#ad-tip{flex-wrap:wrap;justify-content:center;padding:6px 8px;gap:6px}#ad-tip img{width:36px;height:36px}#ad-tip p{font-size:.85rem;flex:1;min-width:60%}#ad-tip button{min-height:40px;padding:4px 10px}}
+</style>
+<script>
+/* ===== Dificultate adaptivă (pentru jocurile cu liste de niveluri) =====
+   Nu schimbă singur nivelul: Pufi propune.
+   - 3 greșeli la rând → încurajare, pulsează 💡 și propune nivelul anterior („mai ușor”);
+   - 6 răspunsuri corecte la rând, fiecare în sub 5 secunde → propune nivelul următor, dacă e deja deschis. */
+(()=>{
+const TX={
+ ro:{fast:'Ești foarte rapid! Vrei să încerci nivelul următor?',next:'⏭ Nivelul următor',bad:'Nu-i nimic, greșelile ne ajută să învățăm! Apasă pe 💡 pentru un indiciu.',badE:'Nu-i nimic, greșelile ne ajută să învățăm! Apasă pe 💡 pentru un indiciu sau încearcă un nivel mai ușor.',easy:'⏮ Mai ușor'},
+ de:{fast:'Du bist super schnell! Willst du das nächste Level probieren?',next:'⏭ Nächstes Level',bad:'Macht nichts, aus Fehlern lernen wir! Drück auf 💡 für einen Tipp.',badE:'Macht nichts, aus Fehlern lernen wir! Drück auf 💡 für einen Tipp oder probier ein leichteres Level.',easy:'⏮ Leichter'},
+ en:{fast:'You are really fast! Want to try the next level?',next:'⏭ Next level',bad:'That’s okay, mistakes help us learn! Tap 💡 for a hint.',badE:'That’s okay, mistakes help us learn! Tap 💡 for a hint or try an easier level.',easy:'⏮ Easier'},
+ fr:{fast:'Tu es très rapide ! Tu veux essayer le niveau suivant ?',next:'⏭ Niveau suivant',bad:'Ce n’est pas grave, les erreurs nous aident à apprendre ! Appuie sur 💡 pour un indice.',badE:'Ce n’est pas grave, les erreurs nous aident à apprendre ! Appuie sur 💡 pour un indice ou essaie un niveau plus facile.',easy:'⏮ Plus facile'},
+ es:{fast:'¡Eres muy rápido! ¿Quieres probar el siguiente nivel?',next:'⏭ Siguiente nivel',bad:'¡No pasa nada, los errores nos ayudan a aprender! Pulsa 💡 para una pista.',badE:'¡No pasa nada, los errores nos ayudan a aprender! Pulsa 💡 para una pista o prueba un nivel más fácil.',easy:'⏮ Más fácil'},
+ it:{fast:'Sei velocissimo! Vuoi provare il livello successivo?',next:'⏭ Livello successivo',bad:'Non fa niente, gli errori ci aiutano a imparare! Premi 💡 per un aiuto.',badE:'Non fa niente, gli errori ci aiutano a imparare! Premi 💡 per un aiuto o prova un livello più facile.',easy:'⏮ Più facile'},
+ pt:{fast:'Você é muito rápido! Quer tentar o próximo nível?',next:'⏭ Próximo nível',bad:'Tudo bem, os erros ajudam a aprender! Toque em 💡 para uma dica.',badE:'Tudo bem, os erros ajudam a aprender! Toque em 💡 para uma dica ou tente um nível mais fácil.',easy:'⏮ Mais fácil'},
+ nl:{fast:'Je bent heel snel! Wil je het volgende niveau proberen?',next:'⏭ Volgend niveau',bad:'Geeft niks, van fouten leren we! Tik op 💡 voor een hint.',badE:'Geeft niks, van fouten leren we! Tik op 💡 voor een hint of probeer een makkelijker niveau.',easy:'⏮ Makkelijker'},
+ pl:{fast:'Jesteś bardzo szybki! Chcesz spróbować następnego poziomu?',next:'⏭ Następny poziom',bad:'Nic nie szkodzi, na błędach się uczymy! Naciśnij 💡, aby dostać wskazówkę.',badE:'Nic nie szkodzi, na błędach się uczymy! Naciśnij 💡, aby dostać wskazówkę, albo spróbuj łatwiejszego poziomu.',easy:'⏮ Łatwiej'},
+ uk:{fast:'Ти дуже швидкий! Хочеш спробувати наступний рівень?',next:'⏭ Наступний рівень',bad:'Нічого страшного, на помилках ми вчимося! Натисни 💡, щоб отримати підказку.',badE:'Нічого страшного, на помилках ми вчимося! Натисни 💡, щоб отримати підказку, або спробуй легший рівень.',easy:'⏮ Легше'},
+ ru:{fast:'Ты очень быстрый! Хочешь попробовать следующий уровень?',next:'⏭ Следующий уровень',bad:'Ничего страшного, на ошибках мы учимся! Нажми 💡, чтобы получить подсказку.',badE:'Ничего страшного, на ошибках мы учимся! Нажми 💡, чтобы получить подсказку, или попробуй уровень полегче.',easy:'⏮ Полегче'},
+ hu:{fast:'Nagyon gyors vagy! Kipróbálod a következő szintet?',next:'⏭ Következő szint',bad:'Semmi baj, a hibákból tanulunk! Nyomd meg a 💡 gombot egy tippért.',badE:'Semmi baj, a hibákból tanulunk! Nyomd meg a 💡 gombot egy tippért, vagy próbálj egy könnyebb szintet.',easy:'⏮ Könnyebb'}
+};
+const LG=()=>{ try{ return (typeof lang==='string'&&lang)||'ro'; }catch(e){ return 'ro'; } };
+const T=()=>TX[LG()]||TX.en;
+let cur=null; /* {host, idx, ok, bad, fastRun, last, offeredFast, offeredBad} */
+const vis=e=>!!(e&&e.offsetParent!==null);
+document.addEventListener('click',ev=>{ const st=ev.target.closest&&ev.target.closest('.wm-lvl>.wm-st'); if(!st){ return; }
+  const host=st.parentElement; const sts=[...host.querySelectorAll(':scope>.wm-st')]; cur={host,sts,idx:sts.indexOf(st),ok:0,bad:0,fast:0,last:Date.now(),offeredFast:false,offeredBad:false}; hide(); },true);
+/* când lista de niveluri e din nou pe ecran, jocul s-a terminat */
+const listOn=()=>[...document.querySelectorAll('.wm-lvl')].some(vis);
+setInterval(()=>{ if(cur&&listOn()){ cur=null; hide(); } },1500);
+const _b=window.beep; if(typeof _b==='function') window.beep=function(ok){ try{ onAnswer(ok); }catch(e){} return _b.apply(this,arguments); };
+function onAnswer(ok){ if(!cur||listOn()) return; const now=Date.now(), dt=now-cur.last; cur.last=now;
+  if(ok===true){ cur.bad=0; cur.ok++; cur.fast=dt<5000?cur.fast+1:0;
+    if(cur.fast>=6&&!cur.offeredFast){ const nx=station(cur.idx+1); if(nx&&!nx.classList.contains('lock')){ cur.offeredFast=true; show(T().fast,[[T().next,()=>go(cur.idx+1)]]); } } }
+  else if(ok===false){ cur.fast=0; cur.ok=0; cur.bad++;
+    if(cur.bad>=3&&!cur.offeredBad){ cur.offeredBad=true; const pv=station(cur.idx-1); pulseHint(); show(pv?T().badE:T().bad,pv?[[T().easy,()=>go(cur.idx-1)]]:[]); } } }
+function station(i){ if(!cur||i<0) return null; return cur.sts[i]||null; }
+/* butoanele de nivel păstrate funcționează și după ce jocul a reconstruit ecranul */
+function go(i){ const st=station(i), sts=cur.sts; hide(); if(!st) return; try{ speechSynthesis.cancel(); }catch(e){} st.click(); cur={host:st.parentElement,sts,idx:i,ok:0,bad:0,fast:0,last:Date.now(),offeredFast:false,offeredBad:false}; }
+function pulseHint(){ const root=[...document.querySelectorAll('[id$="-root"]')].find(r=>!r.hidden&&r.id!=='hm-root')||document; const h=[...root.querySelectorAll('button')].find(b=>vis(b)&&/💡/.test(b.textContent)); if(h){ h.classList.add('idle-help'); setTimeout(()=>h.classList.remove('idle-help'),6000); } }
+let box=null, tmr=0;
+function hide(){ if(box) box.classList.remove('on'); clearTimeout(tmr); }
+function show(text,btns){ if(!box){ box=document.createElement('div'); box.id='ad-tip'; box.setAttribute('role','status'); document.body.appendChild(box); }
+  const img=window.charImg?window.charImg(btns.length&&btns[0][0]===T().next?'pufi/cheer':'pufi/think'):'';
+  box.innerHTML=(img?`<img src="${img}" alt="">`:'<div style="font-size:44px">🦊</div>')+`<p></p><div class="bt"></div>`; box.querySelector('p').textContent=text;
+  const bt=box.querySelector('.bt'); btns.forEach(([l,f])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.onclick=f; bt.appendChild(b); });
+  const x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='✖'; x.setAttribute('aria-label','✖'); x.onclick=hide; bt.appendChild(x);
+  requestAnimationFrame(()=>box.classList.add('on')); clearTimeout(tmr); tmr=setTimeout(hide,14000);
+  setTimeout(()=>{ try{ if(typeof say==='function') say(text.replace(/💡/g,'')); }catch(e){} },500); }
+if(window.__PUFI_TEST) window.__adaptT={state:()=>cur,show,hide};
+})();
+</script>
