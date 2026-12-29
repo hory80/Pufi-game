@@ -54,6 +54,7 @@ Testele locale nu confirmă încă funcționarea produsului pe serverele App Sto
 `SpeechService.locales`: ro, de, en, fr, it, es, pt, nl, pl, hu, uk, ru. Pentru voce mai bună: pe iPad, Setări → Accesibilitate → Conținut vorbit → Voci → descarcă varianta „Enhanced/Premium” pentru fiecare limbă.
 
 ## De verificat pe aparat
+- Pentru **pronunții IPA și volumul vocilor simple**, vezi [apelul din joc și proba pe iPad](tasks/17-voce-ipa-volum.md).
 - Pentru **română**, verifică `native.call('asr.available',{lang:'ro'})`. Câmpul `available` indică disponibilitatea recunoașterii. Când `onDevice` este `true`, Pufi cere procesare locală. În caz contrar, iOS poate folosi serverele Apple. Urmează [pașii de test pentru citire continuă](tasks/13-asr-continuu.md) pe fiecare aparat.
 - Categoria **Kids**: fără analytics/ads terțe; linkurile externe sunt blocate în `GameWebView`.
 

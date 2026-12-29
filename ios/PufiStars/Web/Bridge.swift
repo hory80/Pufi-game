@@ -37,13 +37,16 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler {
     private func handle(_ cmd: String, _ a: [String: Any], _ id: Int) {
         let lang = a["lang"] as? String ?? "ro"
         switch cmd {
+        case "speak.caps":
+            reply(id, ["ipa": true])
         case "speak":
             let text = a["text"] as? String ?? ""
             let rate = (a["rate"] as? Double).map { Float($0) } ?? 0.9
             let words = a["words"] as? Bool ?? false
             let pitch = a["pitch"] as? Double ?? 1.0
             let pause = a["pause"] as? Bool ?? false
-            speech.speak(text, lang: lang, rate: rate, pitch: pitch, pause: pause,
+            let ipa = (a["ipa"] as? [String: Any])?.compactMapValues { $0 as? String } ?? [:]
+            speech.speak(text, lang: lang, rate: rate, pitch: pitch, pause: pause, ipa: ipa,
                          onWord: words ? { [weak self] range in self?.emit("speak.word", ["loc": range.location, "len": range.length]) } : nil) { [weak self] finished in
                 self?.reply(id, finished)
             }

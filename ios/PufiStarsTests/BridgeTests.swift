@@ -135,6 +135,17 @@ final class BridgeTests: XCTestCase {
         #endif
     }
 
+    func testSpeechCapabilitiesAndIPAKeepWordOffsets() async throws {
+        let caps = try await call("speak.caps") as? [String: Bool]
+        XCTAssertEqual(caps, ["ipa": true])
+        _ = try await js("window.ipaWords=[]; native.on('speak.word',e=>window.ipaWords.push(e))")
+        let args = #"{"text":"din Paris","lang":"ro","ipa":{"Paris":"paˈris"},"words":true}"#
+        let result = try await call("speak", args: args) as? Bool
+        XCTAssertEqual(result, true)
+        let paris = try await js("window.ipaWords.some(e=>e.loc===4 && e.len===5)") as? Bool
+        XCTAssertEqual(paris, true)
+    }
+
     func testNativeSpeechEmitsWordEvents() async throws {
         _ = try await js("window.testWords=[]; native.on('speak.word',e=>window.testWords.push(e))")
         let result = try await call("speak", args: #"{"text":"Hello Pufi","lang":"en","words":true}"#) as? Bool
