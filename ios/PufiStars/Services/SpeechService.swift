@@ -5,6 +5,7 @@ import NaturalLanguage
 @MainActor
 final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
+    private var compact: CompactSpeechPlayer?
     private var completion: ((Bool) -> Void)?
     private var utterances: [ObjectIdentifier: AVSpeechUtterance] = [:]
     private var wordHandlers: [ObjectIdentifier: (NSRange) -> Void] = [:]
@@ -59,6 +60,7 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
     }
 
     func speak(_ text: String, lang: String, rate: Float, pitch: Double = 1.0, pause: Bool = false,
+               ipa: [String: String] = [:],
                onWord: ((NSRange) -> Void)?, completion: @escaping (Bool) -> Void) {
         stop()
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { completion(true); return }
@@ -80,7 +82,11 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
         let selectedPitch = Float(max(0.75, min(1.5, pitch.isFinite ? pitch : 1.0)))
         let queue = parts.enumerated().map { index, part -> AVSpeechUtterance in
             let u: AVSpeechUtterance
-            if let attr = Self.withPronunciation(part, lang: lang) { u = AVSpeechUtterance(attributedString: attr) } else { u = AVSpeechUtterance(string: part) }
+            if let attr = Self.withPronunciation(part, lang: lang, ipa: ipa) {
+                u = AVSpeechUtterance(attributedString: attr)
+            } else {
+                u = AVSpeechUtterance(string: part)
+            }
             u.voice = selectedVoice
             u.rate = AVSpeechUtteranceDefaultSpeechRate * max(0.5, min(1.3, rate))
             u.pitchMultiplier = selectedPitch
@@ -95,9 +101,38 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
             if let onWord { wordHandlers[key] = onWord }
         }
         Self.usePlaybackSession(preserveInput: true)
+        // write() renders ahead of playback. Keep real-time word events on speak().
+        if selectedVoice?.quality == .default && onWord == nil {
+            playCompact(queue[...])
+        } else {
+            playNative(queue[...])
+        }
+    }
+
+    private func playNative(_ queue: ArraySlice<AVSpeechUtterance>) {
         for u in queue {
             guard utterances[ObjectIdentifier(u)] != nil else { break }
             synth.speak(u)
+        }
+    }
+
+    private func playCompact(_ queue: ArraySlice<AVSpeechUtterance>, pause: TimeInterval = 0) {
+        guard let first = queue.first else { return }
+        let player = CompactSpeechPlayer()
+        compact = player
+        player.play(first, after: pause + first.preUtteranceDelay) { [weak self] result in
+            guard let self, self.utterances[ObjectIdentifier(first)] != nil else { return }
+            self.compact = nil
+            switch result {
+            case .played:
+                self.finish(first, true)
+                self.playCompact(queue.dropFirst(), pause: first.postUtteranceDelay)
+            case .unavailable:
+                // The current sentence has not started. Never replay earlier ones.
+                self.playNative(queue)
+            case .interrupted:
+                self.stop()
+            }
         }
     }
 
@@ -106,8 +141,13 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
         "ro": ["ora": "ˈora", "Ora": "ˈora"]
     ]
 
-    static func withPronunciation(_ text: String, lang: String) -> NSAttributedString? {
-        guard let fixes = ipaFixes[lang] else { return nil }
+    static func withPronunciation(_ text: String, lang: String, ipa: [String: String] = [:]) -> NSAttributedString? {
+        var fixes = ipaFixes[lang] ?? [:]
+        for (word, pronunciation) in ipa where !word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !pronunciation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            fixes[word] = pronunciation
+        }
+        guard !fixes.isEmpty else { return nil }
         let attr = NSMutableAttributedString(string: text)
         let ns = text as NSString
         var changed = false
@@ -129,6 +169,8 @@ final class SpeechService: NSObject, @preconcurrency AVSpeechSynthesizerDelegate
         wordHandlers.removeAll()
         // didCancel is not delivered for unspoken utterances or during a delay.
         // Invalidate the whole request before stopping, so late callbacks are ignored.
+        compact?.stop()
+        compact = nil
         if hadUtterances || synth.isSpeaking || synth.isPaused { synth.stopSpeaking(at: .immediate) }
         cancelled?(false)
     }
