@@ -148,7 +148,7 @@ if(window.__PUFI_TEST) window.__cmT={EPS,frame,bubble,main:()=>main};
 $('back').onclick=()=>{ if(cur){ stopAll(); cur=null; library(); return; } stopAll(); root.hidden=true; if(onBack) onBack(); };
 
 /* card în meniul Citire */
-window.__comicCard=()=>{ const b=el('button','rd-card new',`<span class="ic">💬</span><span class="nm">${U().card}</span>`); b.id='rd-g-comic'; b.dataset.lk='cm:lib'; b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||(((window.L10N||{}).misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>open(); return b; };
+window.__comicCard=()=>{ const seen=window.__newSeen&&window.__newSeen.is('rd-g-comic'); const b=el('button','rd-card'+(seen?'':' new'),`<span class="ic">💬</span><span class="nm">${U().card}</span>`); b.id='rd-g-comic'; b.dataset.lk='cm:lib'; b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||(((window.L10N||{}).misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>{ if(window.__newSeen) window.__newSeen.mark('rd-g-comic'); open(); }; return b; };
 
 /* ---------------- biblioteca ---------------- */
 function library(){ cur=null; stopAll(); main.innerHTML=''; main.classList.remove('cm-film'); const p=prog();

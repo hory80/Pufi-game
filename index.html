@@ -2942,8 +2942,12 @@ const MENU=[['alpha','hunt','pos','fish'],['write','build'],['bubble','train','t
 function updTop(){ $('stars').textContent='⭐ '+stars; $('caseBtn').textContent=upper?R().upper+' → '+R().lower:R().lower+' → '+R().upper; $('backBtn').textContent=view==='menu'?R().back:R().menu; }
 function showMenu(){ view='menu'; busy=false; storyTok++; $('play').hidden=true; $('menu').hidden=false; $('title').textContent='📖 '+R().title; updTop();
   const m=$('menu'); m.innerHTML='';
+  /* semnul „NOU” dispare după ce copilul deschide jocul prima dată (ținut minte pe aparat) */
+  if(!window.__newSeen){ const K='pufi_new_seen'; let S; try{ S=new Set(JSON.parse(localStorage.getItem(K)||'[]')); }catch(e){ S=new Set(); }
+    window.__newSeen={is:id=>S.has(id),mark:id=>{ if(S.has(id)) return; S.add(id); try{ localStorage.setItem(K,JSON.stringify([...S])); }catch(e){} const b=document.getElementById(id); if(b) b.classList.remove('new'); }}; }
+  const NS=window.__newSeen;
   MENU.forEach((grp,gi)=>{ m.appendChild(el('div','rd-mhead',R2().groups[gi]));
-    grp.forEach(g=>{ const b=el('button','rd-card'+(NEWG.includes(g)?' new':''),`<span class="ic">${GN(g)[0]}</span><span class="nm">${GN(g)[1]}</span>`); b.id='rd-g-'+g; b.dataset.lk='rd:'+g; if(NEWG.includes(g)) b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||((L10N.misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>openGame(g); m.appendChild(b); }); }); if(window.__comicCard){ const c=window.__comicCard(); m.insertBefore(c,m.children[1]||null); } if(window.__rdHardCard){ try{ const c=window.__rdHardCard(); if(c) m.insertBefore(c,m.children[1]||null); }catch(e){} } }
+    grp.forEach(g=>{ const isNew=NEWG.includes(g)&&!NS.is('rd-g-'+g); const b=el('button','rd-card'+(isNew?' new':''),`<span class="ic">${GN(g)[0]}</span><span class="nm">${GN(g)[1]}</span>`); b.id='rd-g-'+g; b.dataset.lk='rd:'+g; if(isNew) b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||((L10N.misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>{ NS.mark('rd-g-'+g); openGame(g); }; m.appendChild(b); }); }); if(window.__comicCard){ const c=window.__comicCard(); m.insertBefore(c,m.children[1]||null); } if(window.__rdHardCard){ try{ const c=window.__rdHardCard(); if(c) m.insertBefore(c,m.children[1]||null); }catch(e){} } }
 /* un exercițiu adăugat din alt modul (ex. „Cuvintele grele”) rulează în același ecran de joc */
 window.__rdPlay=(ic,title,run)=>{ game='extra'; view='play'; busy=false; storyTok++; const tok=storyTok; $('menu').hidden=true; $('play').hidden=false; $('title').textContent=ic+' '+title; updTop(); const stg=$('stage'); stg.innerHTML=''; msg('');
   run({stage:stg,setTask,msg,speak,win:(t,after)=>win(t,after),oops,alive:()=>tok===storyTok&&!root.hidden&&view==='play',upper:()=>upper}); };
@@ -12681,7 +12685,7 @@ if(window.__PUFI_TEST) window.__cmT={EPS,frame,bubble,main:()=>main};
 $('back').onclick=()=>{ if(cur){ stopAll(); cur=null; library(); return; } stopAll(); root.hidden=true; if(onBack) onBack(); };
 
 /* card în meniul Citire */
-window.__comicCard=()=>{ const b=el('button','rd-card new',`<span class="ic">💬</span><span class="nm">${U().card}</span>`); b.id='rd-g-comic'; b.dataset.lk='cm:lib'; b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||(((window.L10N||{}).misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>open(); return b; };
+window.__comicCard=()=>{ const seen=window.__newSeen&&window.__newSeen.is('rd-g-comic'); const b=el('button','rd-card'+(seen?'':' new'),`<span class="ic">💬</span><span class="nm">${U().card}</span>`); b.id='rd-g-comic'; b.dataset.lk='cm:lib'; b.dataset.new=({ro:'NOU',de:'NEU',en:'NEW'})[lang]||(((window.L10N||{}).misc||{})[lang]||{}).newB||'NEW'; b.onclick=()=>{ if(window.__newSeen) window.__newSeen.mark('rd-g-comic'); open(); }; return b; };
 
 /* ---------------- biblioteca ---------------- */
 function library(){ cur=null; stopAll(); main.innerHTML=''; main.classList.remove('cm-film'); const p=prog();
