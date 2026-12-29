@@ -387,7 +387,15 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .rd-fish2.up{transform:scale(.55) rotate(-25deg)}
 @keyframes rdSwim2{0%{left:2%}50%{left:calc(96% - 7em)}100%{left:2%}}
 @keyframes rdFlip{0%,49.9%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
-.rd-seaTools{position:absolute;right:12px;top:calc(clamp(90px,19%,140px) + 10px);z-index:4;display:flex;gap:8px}
+.rd-seaTools{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;gap:6px}
+.rd-seaTools .rd-btn{font-size:clamp(.8rem,2.2vw,1rem);padding:6px 10px;min-height:44px}
+.rd-fish2 .f{font-size:clamp(3.2rem,min(9.5vw,10.5vh),5.8rem)!important}
+.rd-fish2 .b{font-size:clamp(1.9rem,min(5.4vw,6vh),3.2rem)!important;border:3px solid #24325F}
+.rd-prog{position:absolute;left:14px;top:calc(10px + clamp(1.4rem,3.6vw,2rem) + 22px);display:flex;gap:5px}
+.rd-prog i{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #9CC9E6}.rd-prog i.on{background:#FFB703;border-color:#E09A00}
+.rd-flag.rd-flagword{display:flex;align-items:center;gap:4px;letter-spacing:.04em}
+.rd-wl{display:inline-block;min-width:.7em;text-align:center;color:#7F93B3}
+@media (max-width:600px){.rd-flag{left:auto;right:8px;font-size:clamp(1.5rem,7vw,2.2rem)}.rd-flag.rd-flagword{padding:0 6px}.rd-lvl{top:auto;bottom:4px;right:8px}}.rd-wl.got{color:#24935F}.rd-wl.now{color:var(--berry);animation:rdPop .8s infinite alternate}
 .rd-ripple{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid rgba(255,255,255,.8);animation:rdRip .9s ease-out forwards;pointer-events:none}
 @keyframes rdRip{to{transform:scale(5);opacity:0}}
 .rd-bub.mini{width:8px;height:8px}
@@ -2479,12 +2487,20 @@ function openAqua(sea){
 function gFish(fresh){
   if(fresh!==false) fishS={caught:0,level:1,lastAsk:-1};
   const FT=FISHTX[LG()], A=ALPHA[LG()], lv=fishS.level, stg=$('stage'); stg.innerHTML=''; msg('');
-  const picMode=lv>=2&&Math.random()<.35, cands=picMode?A.filter(x=>x[2].startsWith(x[0])):A, target=cands[__fresh('fish'+LG()+picMode,()=>rnd2(cands.length),Math.min(8,cands.length-3))];
-  const nFish=Math.min(3+lv,7), others=mix(A.filter(x=>x[0]!==target[0])).slice(0,nFish-1), FK=window.RDAQ&&window.RDAQ.force?window.RDAQ.force():null, gold=!FK&&Math.random()<.15;
+  /* un joc nou la fiecare nivel: 1 aceeași literă · 2 imagine→prima literă · 3 literă mare→mică · 4 doar după sunet · 5+ pescuiește un cuvânt */
+  const F2=(window.__FISH2TX||{})[LG()]||(window.__FISH2TX||{}).en||null;
+  if(!fishS.word&&lv>=5&&F2&&Math.random()<.45){ const LS=new Set(A.map(x=>x[0])); const ws=(WORDS[LG()]||[]).map(w=>[w[0],w[1].replace(/-/g,'')]).filter(w=>w[1].length>=3&&w[1].length<=4&&[...w[1]].every(c=>LS.has(c))&&new Set(w[1]).size===w[1].length);
+    if(ws.length){ const w=pick(ws); fishS.word={pic:w[0],w:w[1],i:0}; } }
+  let mode='same'; if(fishS.word) mode='word'; else if(F2){ const pool=lv<=1?['same']:lv===2?['same','pic']:lv===3?['same','pic','case']:['pic','case','sound']; mode=pick(pool); } else if(lv>=2&&Math.random()<.35) mode='pic';
+  const picMode=mode==='pic', cands=picMode?A.filter(x=>x[2].startsWith(x[0])):A;
+  const target=mode==='word'?(A.find(x=>x[0]===fishS.word.w[fishS.word.i])||A[0]):cands[__fresh('fish'+LG()+picMode,()=>rnd2(cands.length),Math.min(8,cands.length-3))];
+  const small=Math.min(innerWidth,innerHeight)<600, nFish=Math.min(3+lv,small?5:6), others=mix(A.filter(x=>x[0]!==target[0])).slice(0,nFish-1), FK=window.RDAQ&&window.RDAQ.force?window.RDAQ.force():null, gold=!FK&&Math.random()<.15;
   const sea=el('div','rd-sea'); sea.id='rd-sea'; stg.appendChild(sea);
   const sky=el('div','rd-sky'); sea.appendChild(sky);
   const boat=el('div','rd-boat','<span class="bt">⛵</span><span class="pf">🦊</span>'); sky.appendChild(boat);
-  const flag=el('button','rd-flag',picMode?target[1]:csL(target[0])+'<span class="rd-flagpic">'+target[1]+'</span>'); flag.id='rd-flag'; flag.title='🔊'; sky.appendChild(flag);
+  const fl=mode==='pic'?target[1]:mode==='sound'?'🔊':mode==='case'?target[0].toUpperCase():mode==='word'?'<span class="rd-flagpic">'+fishS.word.pic+'</span>'+[...fishS.word.w].map((c,k)=>`<span class="rd-wl${k<fishS.word.i?' got':k===fishS.word.i?' now':''}">${k<fishS.word.i?csL(c):'_'}</span>`).join(''):csL(target[0])+'<span class="rd-flagpic">'+target[1]+'</span>';
+  const flag=el('button','rd-flag'+(mode==='word'?' rd-flagword':''),fl); flag.id='rd-flag'; flag.title='🔊'; flag.dataset.mode=mode; sky.appendChild(flag);
+  const prog=el('div','rd-prog',[0,1,2,3,4].map(k=>`<i class="${k<fishS.caught%5?'on':''}"></i>`).join('')); sky.appendChild(prog);
   const buck=el('div','rd-bucket',`🪣 <b id="rd-catch">${fishS.caught}</b>`); sky.appendChild(buck);
   sky.appendChild(el('div','rd-lvl','⭐'.repeat(Math.min(lv,5))));
   const tools=el('div','rd-seaTools'); const T2=AQTX[LG()];
@@ -2503,17 +2519,22 @@ function gFish(fresh){
   const kinds=SEA[Math.min(lv-1,SEA.length-1)], rows=mix([...Array(nFish).keys()]); const KP0=window.RDAQ?window.RDAQ.pool(lv):null, KP=KP0?[...new Set(mix(KP0))]:null;
   const dur=fishSlow?Math.max(11,15-lv*.5):Math.max(7,11-lv*.7);
   mix([target,...others]).forEach((x,i)=>{
-    const isT=x===target, kk=KP?(isT&&gold?'caras':isT&&FK?FK:KP[i%KP.length]):(isT&&gold?'🐠':pick(kinds)), f=el('button','rd-fish2'+(isT?' rd-tgt':'')+(isT&&gold?' gold':''),`<span class="f" data-k="${kk}">${KP?window.RDAQ.iconSVG(kk):kk}</span><span class="b">${csL(x[0])}</span>`); f.id='rd-f'+i;
-    f.style.top=(4+rows[i]*(78/nFish))+'%';
+    const isT=x===target, kk=KP?(isT&&gold?'caras':isT&&FK?FK:KP[i%KP.length]):(isT&&gold?'🐠':pick(kinds)), f=el('button','rd-fish2'+(isT?' rd-tgt':'')+(isT&&gold?' gold':''),`<span class="f" data-k="${kk}">${KP?window.RDAQ.iconSVG(kk):kk}</span><span class="b">${mode==='case'?x[0].toLowerCase():csL(x[0])}</span>`); f.id='rd-f'+i;
+    f.style.top=(3+rows[i]*(70/nFish))+'%';
     const d=(dur*(.85+Math.random()*.4)).toFixed(1)+'s', dl=(-Math.random()*8).toFixed(1)+'s';
     f.style.animationDuration=d; f.style.animationDelay=dl; const fe=f.firstChild; fe.style.animationDuration=d; fe.style.animationDelay=dl;
     f.onclick=()=>{ if(busy) return; isT?catchFish(f,sea,boat,gold):missFish(f,x); };
     water.appendChild(f); });
-  const ask=()=>{ if(picMode) speak(FT.pic(spoken(target[2]))); else { let k; do{ k=rnd2(FT.ask.length); }while(k===fishS.lastAsk&&FT.ask.length>1); fishS.lastAsk=k; speak(FT.ask[k](target[0],spoken(target[2]))); } };
+  const ask=()=>{ if(picMode) speak(FT.pic(spoken(target[2])));
+    else if(mode==='case') speak(F2.case(target[0]));
+    else if(mode==='sound') speak(F2.sound(target[0],spoken(target[2])));
+    else if(mode==='word') speak(fishS.word.i===0?F2.word(spoken(fishS.word.w))+' '+F2.next(target[0]):F2.next(target[0]));
+    else { let k; do{ k=rnd2(FT.ask.length); }while(k===fishS.lastAsk&&FT.ask.length>1); fishS.lastAsk=k; speak(FT.ask[k](target[0],spoken(target[2]))); } };
   flag.onclick=ask;
   $('task').textContent=''; task.say=null;
   const hc=(fresh!==false&&window.RDAQ)?window.RDAQ.hungryCount():0; if(hc){ const T3=window.RDAQ.T(); speak(hc===1?T3.hungry1:T3.hungry(hc)).then(()=>setTimeout(ask,300)); } else setTimeout(ask,250);
 }
+if(window.__PUFI_TEST) window.__fishT={go:(lv,word)=>{ fishS={caught:(lv-1)*5,level:lv,lastAsk:-1}; if(word===false) fishS.word=null; gFish(false); },state:()=>fishS};
 function catchFish(f,sea,boat,gold){
   busy=true; const FT=FISHTX[LG()], sr=sea.getBoundingClientRect(), fr=f.getBoundingClientRect(), br=boat.getBoundingClientRect();
   const fx=fr.left+fr.width/2-sr.left, fy=fr.top+fr.height/2-sr.top, bx=br.left+br.width*.62-sr.left, by=br.top+br.height*.55-sr.top;
@@ -2527,8 +2548,9 @@ function catchFish(f,sea,boat,gold){
   const kind=f.querySelector('.f').dataset.k; let aqRes=null; if(window.RDAQ) aqRes=window.RDAQ.add(kind); else { aqua[kind]=(aqua[kind]||0)+1; store('rd_aqua',JSON.stringify(aqua)); }
   setTimeout(()=>{ f.remove(); line.remove(); fishS.caught++; const c=document.getElementById('rd-catch'); if(c){ c.textContent=fishS.caught; c.parentNode.classList.remove('rd-pop'); void c.offsetWidth; c.parentNode.classList.add('rd-pop'); }
     if(gold){ stars+=2; }
+    let wDone=''; if(fishS.word){ fishS.word.i++; if(fishS.word.i>=fishS.word.w.length){ const F2=(window.__FISH2TX||{})[LG()]||window.__FISH2TX.en; wDone=F2.done(spoken(fishS.word.w)); stars+=1; fishS.word=null; try{ confetti(24); }catch(e){} } }
     const lvUp=fishS.caught%5===0; if(lvUp) fishS.level++;
-    const txt=(gold?FT.gold:(lvUp?pick(FT.ok)+' '+FT.lvl(fishS.level):pick(FT.ok)))+(aqRes?' '+aqRes.say:'');
+    const txt=(wDone?wDone+' ':'')+(gold?FT.gold:(lvUp?pick(FT.ok)+' '+FT.lvl(fishS.level):pick(FT.ok)))+(aqRes?' '+aqRes.say:'');
     win(txt,()=>{ if(lvUp&&window.RDAQ){ busy=true; window.RDAQ.open({onClose:()=>{ busy=false; if(view==='play') gFish(false); }}); } else gFish(false); }); if(lvUp) try{ confetti(30); }catch(e){} },1050);
 }
 function missFish(f,x){
@@ -12740,6 +12762,23 @@ const prev=window.__parentsExtra; window.__parentsExtra=async box=>{ if(prev) tr
   for(const k in A.SP){ const s=A.SP[k], v=NM[k]; if(!v) continue; if(s.n) s.n[i]=v[0]; if(s.N) s.N[i]=v[1]; if(s.fact) s.fact[i]=v[2]; }
   const FD={alg:'las algas',worm:'los gusanos',ins:'los insectos',plev:'los pececitos'}; for(const k in A.FOOD) A.FOOD[k].n[i]=FD[k];
 })();
+</script>
+<script>
+/* „Pescuiește litera” — texte pentru jocurile noi de la nivelurile 3–5 (literă mare→mică, doar după sunet, pescuiește cuvântul) */
+window.__FISH2TX={
+ ro:{case:L=>`Prinde litera mică pentru ${L}!`,sound:(l,w)=>`Ascultă bine: ${l}, ca în ${w}. Unde e?`,word:w=>`Pescuiește cuvântul ${w}, literă cu literă!`,next:l=>`Acum litera ${l}!`,done:w=>`Ai pescuit cuvântul ${w}! O stea în plus!`},
+ de:{case:L=>`Fang den kleinen Buchstaben zu ${L}!`,sound:(l,w)=>`Hör gut zu: ${l} wie ${w}. Wo ist er?`,word:w=>`Angle das Wort ${w}, Buchstabe für Buchstabe!`,next:l=>`Jetzt das ${l}!`,done:w=>`Du hast das Wort ${w} geangelt! Ein Extrastern!`},
+ en:{case:L=>`Catch the small letter for ${L}!`,sound:(l,w)=>`Listen carefully: ${l}, as in ${w}. Where is it?`,word:w=>`Fish the word ${w}, letter by letter!`,next:l=>`Now the letter ${l}!`,done:w=>`You fished the word ${w}! An extra star!`},
+ fr:{case:L=>`Attrape la petite lettre du ${L} !`,sound:(l,w)=>`Écoute bien : ${l}, comme dans ${w}. Où est-elle ?`,word:w=>`Pêche le mot ${w}, lettre par lettre !`,next:l=>`Maintenant la lettre ${l} !`,done:w=>`Tu as pêché le mot ${w} ! Une étoile en plus !`},
+ es:{case:L=>`¡Atrapa la letra minúscula de la ${L}!`,sound:(l,w)=>`Escucha bien: ${l}, de ${w}. ¿Dónde está?`,word:w=>`¡Pesca la palabra ${w}, letra por letra!`,next:l=>`¡Ahora la letra ${l}!`,done:w=>`¡Pescaste la palabra ${w}! ¡Una estrella extra!`},
+ it:{case:L=>`Prendi la lettera minuscola della ${L}!`,sound:(l,w)=>`Ascolta bene: ${l}, come ${w}. Dov’è?`,word:w=>`Pesca la parola ${w}, lettera per lettera!`,next:l=>`Ora la lettera ${l}!`,done:w=>`Hai pescato la parola ${w}! Una stella in più!`},
+ pt:{case:L=>`Pegue a letra minúscula do ${L}!`,sound:(l,w)=>`Escute bem: ${l}, de ${w}. Onde está?`,word:w=>`Pesque a palavra ${w}, letra por letra!`,next:l=>`Agora a letra ${l}!`,done:w=>`Você pescou a palavra ${w}! Uma estrela a mais!`},
+ nl:{case:L=>`Vang de kleine letter van ${L}!`,sound:(l,w)=>`Luister goed: ${l}, van ${w}. Waar is hij?`,word:w=>`Vis het woord ${w}, letter voor letter!`,next:l=>`Nu de letter ${l}!`,done:w=>`Je hebt het woord ${w} gevist! Een extra ster!`},
+ pl:{case:L=>`Złap małą literę ${L}!`,sound:(l,w)=>`Posłuchaj uważnie: ${l}, jak ${w}. Gdzie jest?`,word:w=>`Złów słowo ${w}, litera po literze!`,next:l=>`Teraz litera ${l}!`,done:w=>`Złowiłeś słowo ${w}! Dodatkowa gwiazdka!`},
+ uk:{case:L=>`Злови маленьку літеру ${L}!`,sound:(l,w)=>`Слухай уважно: ${l}, як у слові ${w}. Де вона?`,word:w=>`Злови слово ${w}, літера за літерою!`,next:l=>`Тепер літера ${l}!`,done:w=>`Ти зловив слово ${w}! Ще одна зірочка!`},
+ ru:{case:L=>`Поймай маленькую букву ${L}!`,sound:(l,w)=>`Слушай внимательно: ${l}, как в слове ${w}. Где она?`,word:w=>`Поймай слово ${w}, букву за буквой!`,next:l=>`Теперь буква ${l}!`,done:w=>`Ты поймал слово ${w}! Ещё одна звёздочка!`},
+ hu:{case:L=>`Fogd ki a kis ${L} betűt!`,sound:(l,w)=>`Figyelj jól: ${l}, mint ${w}. Hol van?`,word:w=>`Horgászd ki ezt a szót: ${w}, betűről betűre!`,next:l=>`Most jön: ${l}!`,done:w=>`Kifogtad a szót: ${w}! Egy extra csillag!`}
+};
 </script>
 <script>
 /* Français — date din modulele încărcate după pachete (acvariu) */

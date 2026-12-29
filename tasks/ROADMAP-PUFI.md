@@ -58,3 +58,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Curățenie: `rbgames.cjs` și `comic.cjs` nu picau (afișează „ERR” urmat de lista goală de erori); consum procesor verificat din nou (`cpu.cjs`: 2–4%).
 - 🟡 De probat pe iPad: colorarea pe silabe cu microfonul real.
 - ✅ Benzi desenate „Echipa Stelelor”: 6 episoade noi × 10 casete (PR #24) + imagini pentru ep03/ep04; texte în 12 limbi; WebP (~3,9 MB pentru toate cele 10 episoade); serie separată, cu ordinea ei; baloanele folosesc toată lățimea (`cmfit.cjs`: toate replicile în treimea de sus).
+- ✅ Pescuiește litera: un joc nou pe nivel (aceeași literă → imagine → literă mare/mică → doar după sunet → pescuiește un cuvânt), litere și pești mai mari, butoanele mutate jos ca să nu acopere apa, bară cu 5 puncte până la nivelul următor; 12 limbi (`fish2.cjs`).
