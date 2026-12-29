@@ -49,3 +49,11 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Citire cu voce (aplicație): ascultare continuă și înregistrare completă — PR #23 (merge 28.12); local când e posibil, altfel prin Apple. 🟡 De probat pe iPad real.
 - ✅ Baterie: buclele de desenare ale jocurilor cu platforme (Pufi, Aventura) rulau 60 de cadre/s și când erau ascunse, ceea ce forța recalcularea animațiilor tot timpul. Acum se opresc cât jocul nu e pe ecran și pornesc la deschidere (`cpu.cjs`: procesor ~40–52% → ~1–2% pe ecranele obișnuite).
 - ✅ Hărți: fără spațiu gol deasupra (meniul centra titlul pe verticală și împingea harta în jos); mărimea stațiilor se alege ca harta să încapă pe ecran; lista „Povești” e și ea hartă; ultimul cufăr stă lângă ultima stație (`mapfit.cjs`: iPad și telefon vertical fără derulare).
+
+## 29.12 — îmbunătățiri citire și adaptare
+- ✅ Silabe: colorare silabă cu silabă la citirea cu microfonul; silabe colorate în baloanele din benzi desenate; despărțire automată pentru copii în 12 limbi (`late_syl.html`, `sylacc.cjs`: 89–99% față de textele despărțite de mână; maghiara are acum despărțire).
+- ✅ Raport: secțiunea „📖 Citire cu voce” (cuvinte citite singur, cu ajutor, cuvinte de exersat) — `late_rdwords.html`, `rdwords.cjs`.
+- ✅ „🧠 Cuvintele grele”: cuvintele la care s-a blocat revin a doua zi, apoi după 2 zile, până la 2 reușite fără ajutor.
+- ✅ Dificultate adaptivă: Pufi propune nivelul mai ușor după 3 greșeli și nivelul următor după 6 răspunsuri rapide corecte (`late_adapt.html`, `adapt.cjs`). Nu schimbă nimic singur.
+- ✅ Curățenie: `rbgames.cjs` și `comic.cjs` nu picau (afișează „ERR” urmat de lista goală de erori); consum procesor verificat din nou (`cpu.cjs`: 2–4%).
+- 🟡 De probat pe iPad: colorarea pe silabe cu microfonul real.
