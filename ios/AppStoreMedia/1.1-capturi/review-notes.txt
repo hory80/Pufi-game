@@ -1,0 +1,15 @@
+Pufi 1.1 (build 6) runs on iPhone and iPad. No Pufi account or sign-in is required. Choose English from the language selector on the home screen if needed.
+
+First launch and activities
+Follow the introductory tour or skip it to reach the island map. Open Comics and select the first story. Pufi narrates the story and the child can read the dialogue. Reading also includes letter fishing and an aquarium. Chess includes a free daily puzzle.
+
+Purchase and restore
+From the home screen, open Parents, solve the parental gate and find Full version. On a device without full access, tap Unlock everything to see the StoreKit purchase sheet for unlock_all. It is a one-time, non-consumable purchase. Restore purchases is in the same section. Existing eligible users see their full access instead of a second purchase offer. Free activities remain available without buying. One additional activity is free each day. Some lessons and stories require completing earlier ones, even with full access.
+
+Parents
+The weekly report shows activity from the last seven days. Play a few activities to populate it on a new installation. The daily play limit is optional. Parents can also replay the introductory tour. The report in the screenshots uses demonstration data.
+
+Voice and privacy
+In Comics, use the microphone on a reading prompt and allow microphone and speech recognition access to read aloud and listen back. In Stories, dictation for creating a story is behind a parental gate. Voice features are optional. Recognition availability depends on device and language. When supported, the app requests on-device recognition. Otherwise Apple Speech may send speech audio and recognition context to Apple for transcription, which may require internet access. Pufi does not send recordings or transcripts to our servers.
+
+Progress, reports, time limits, custom stories, saved reading clips and recorded parental praise are stored locally. There is no advertising or third-party tracking. External web navigation is blocked.
