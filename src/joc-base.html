@@ -697,7 +697,9 @@ function fixRoFem(t){ const SG={stele:'stea',mutări:'mutare',silabe:'silabă',b
    deci evidențierea cuvintelor rămâne exactă. Pe aplicațiile vechi se folosesc scrierile ajutătoare din fixSpeech. */
 const IPA={ro:(()=>{ const o={}; const add=(w,i)=>{ o[w]=i; o[w[0].toUpperCase()+w.slice(1)]=i; };
   [['pion','piˈon'],['pionul','piˈonul'],['pionule','piˈonule'],['pionului','piˈonuluj'],['pioni','piˈonʲ'],['pionii','piˈonij'],['pionilor','piˈonilor']].forEach(([w,i])=>add(w,i));
-  o.Paris='paˈris'; o.Parisul='paˈrisul'; o.Parisului='paˈrisuluj'; return o; })()};
+  o.Paris='paˈris'; o.Parisul='paˈrisul'; o.Parisului='paˈrisuluj';
+  /* „Canada” se citea „Canădă”: accent pe primul „a”, toate trei „a” deschise */
+  o.Canada='ˈkanada'; o.Canadei='ˈkanadej'; return o; })()};
 window.__ipaFor=(t,lg)=>{ if(!window.__ipaOK) return null; const D=IPA[lg]; if(!D) return null; const r={}; let n=0;
   for(const w of String(t).match(/\p{L}+/gu)||[]) if(D[w]&&!r[w]){ r[w]=D[w]; n++; } return n?r:null; };
 function fixSpeech(t){ const f=SAYFIX[lang]||{}; for(const k in f) t=t.split(k).join(f[k]); if(lang==='ro') t=fixRoFem(t);
@@ -705,6 +707,7 @@ function fixSpeech(t){ const f=SAYFIX[lang]||{}; for(const k in f) t=t.split(k).
   if(lang==='ro'&&!window.__ipaOK) t=t.replace(/(^|[^\p{L}])([Pp])ion(ul|ule|ului|ii|ilor|i)?(?![\p{L}])/gu,(m,a,p,e)=>a+p+'i-on'+(e||''));
   /* vocea română citește „Paris” englezește („Peris”); despărțit se aude românește */
   if(lang==='ro'&&!window.__ipaOK) t=t.replace(/(^|[^\p{L}])Paris(ul|ului)?(?![\p{L}])/gu,(m,a,e)=>a+'Pa-ris'+(e||''));
+  if(lang==='ro'&&!window.__ipaOK) t=t.replace(/(^|[^\p{L}])Canad(a|ei)(?![\p{L}])/gu,(m,a,e)=>a+'Ca-na-d'+e);
   if(lang==='de') t=t.replace(/\b\d{1,2}\b/g,m=>deNum(+m));
   return t; }
 /* carte poștală: [simboluri, română, germană (acuzativ)] */
