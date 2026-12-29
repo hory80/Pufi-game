@@ -58,6 +58,7 @@ Pentru `foto/` (monumente) și `imn/` nu a fost găsit niciun script de descărc
 
 - **Steagurile** sunt emoji de sistem (🇷🇴 etc.), afișate cu fontul Apple al dispozitivului, nu imagini incluse în aplicație.
 - **Harta lumii** (`MAP_BG`, `MAP_C` în `index.html`) e un contur SVG inclus în cod. **Sursa datelor geografice nu e documentată.** Dacă provine din Natural Earth, care e domeniu public, trebuie confirmat. Altfel, harta trebuie regenerată dintr-o sursă documentată.
+- **Decorurile acvariului** (`aq/raw/`, puse în joc ca webp în `src/late_aq_img.html`) au fost generate pentru proiect cu Codex, după prompturile din `tasks/16-acvariu-decoruri.md`.
 - **Imaginile Insulei lui Pufi** (`isl/raw/`) au fost generate pentru proiect cu Codex, după prompturile din `tasks/02-…` și `tasks/03-…`.
 - **Fontul Baloo 2** e inclus în cod, cu licența SIL Open Font License 1.1, care permite includerea în aplicații.
 - **Biblioteca de despărțire în silabe** (`hyphen`, Yevhen Tiurin) are licență ISC. Modelele de despărțire pentru fiecare limbă vin împreună cu ea, iar licențele lor trebuie listate din pachet.

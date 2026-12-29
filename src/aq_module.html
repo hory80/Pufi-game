@@ -12,6 +12,14 @@
 .aq-food{font:inherit;font-weight:800;font-size:clamp(1rem,2.6vw,1.3rem);background:#fff;color:#24325F;border:none;border-radius:16px;padding:6px 12px;min-height:56px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .aq-food .ic{font-size:1.7em;line-height:1}
 .aq-food:disabled{opacity:.4}
+/* telefon ținut orizontal: butoane mai mici pe un singur rând, ca să rămână loc pentru acvariu */
+@media (max-height:520px){ .aq-ov{gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)}
+  .aq-top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px} .aq-top::-webkit-scrollbar{display:none}
+  .aq-top[style*="center"]{justify-content:flex-start!important}
+  .aq-top h3{font-size:1.1rem;flex:1 1 auto;white-space:nowrap}
+  .aq-b{font-size:.85rem;min-height:36px;padding:2px 10px;border-width:2px;white-space:nowrap;flex:0 0 auto}
+  .aq-msg{min-height:0;font-size:.95rem}
+  .aq-food{min-height:42px;font-size:.9rem;padding:3px 9px} .aq-food .ic{font-size:1.3em} }
 .aq-card{position:absolute;inset:0;background:rgba(14,42,68,.7);display:flex;align-items:center;justify-content:center;z-index:5}
 .aq-card>div{background:#fff;color:#24325F;border-radius:24px;padding:16px 20px;max-width:min(520px,92%);text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
 .aq-card h4{margin:0;font-size:clamp(1.6rem,5vw,2.4rem)}
@@ -121,7 +129,12 @@ const hungryCount=()=>D.fish.filter(f=>hunger(f)>=1).length;
 
 
 /* ---------- îmbunătățiri: decorațiuni cu stele, joacă cu degetul, nume, pui, stea zilnică ---------- */
-const DECO={log:{em:'🪵',pr:10,sz:70},shell:{em:'🐚',pr:10,sz:48},lily:{em:'🪷',pr:15,sz:60,top:1},bubbler:{em:'🫧',pr:20,sz:56},amphora:{em:'🏺',pr:30,sz:72},castle:{em:'🏰',pr:40,sz:120},ship:{em:'⚓',pr:50,sz:96,tilt:-18}};
+const DECO={log:{em:'🪵',pr:10,sz:70,im:'d-log',ih:92},shell:{em:'🐚',pr:10,sz:48,im:'d-shell',ih:78},lily:{em:'🪷',pr:15,sz:60,top:1,im:'d-lily',ih:86},bubbler:{em:'🫧',pr:20,sz:56,im:'d-bubbler',ih:110},amphora:{em:'🏺',pr:30,sz:72,im:'d-amphora',ih:96},castle:{em:'🏰',pr:40,sz:120,im:'d-castle',ih:190},ship:{em:'⚓',pr:50,sz:96,tilt:-18,im:'d-anchor',ih:135}};
+/* imaginile desenate (late_aq_img.html); dacă lipsesc, rămân emoji */
+const AQU={};
+function aqImg(k){ if(AQU[k]) return AQU[k]; const o=(window.__AQIMG||{})['aq-'+k]; if(!o) return null; try{ const bin=atob(o.d), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); AQU[k]={u:URL.createObjectURL(new Blob([u],{type:'image/webp'})),w:o.w,h:o.h}; }catch(e){ return null; } return AQU[k]; }
+function imgAt(k,x,yb,h,ex){ const o=aqImg(k); if(!o) return ''; const w=h*o.w/o.h; return `<image href="${o.u}" x="${(x-w/2).toFixed(1)}" y="${(yb-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" ${ex||''}/>`; }
+function decoIcon(k){ const o=aqImg(DECO[k].im); return o?`<img src="${o.u}" alt="" style="height:1.9em;width:auto;display:block;margin:auto">`:DECO[k].em; }
 const DMAX=3, dOwn=k=>(D.deco||[]).filter(d=>d.k===k).length, dPrice=k=>DECO[k].pr*(dOwn(k)+1);
 const AQ2={
  ro:{deco:'🏰 Decorează',play:'🫳 Joacă-te',playOn:'🫳 Joacă: DA',playSay:'Mișcă degetul prin apă! Peștii vin după tine.',decoT:'Decorează acvariul',place:'Atinge nisipul unde vrei să-l pui.',need:n=>`Îți mai trebuie ${n} stele.`,name:'✏️ Dă-i un nume',nameSay:n=>`Mă cheamă ${n}!`,baby:x=>`S-a născut un pui de ${x}!`,reward:'Toți peștii sunt sătui! Primești o stea!',
@@ -151,9 +164,10 @@ const AQ2={
 };
 const T2=()=>AQ2[lang]||AQ2.en;
 let playOn=false, playP=null, placing=null;
-function decoSVG(){ return (D.deco||[]).map(d=>{ const o=DECO[d.k]; if(!o) return ''; const y=o.top?40:452; return `<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"><animate attributeName="cy" from="420" to="-10" dur="${2.4+i*.4}s" begin="-${i*.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${d.x};${d.x+8};${d.x-6};${d.x}" dur="1.6s" repeatCount="indefinite"/></circle>`).join(''):''); }).join(''); }
+function decoSVG(){ return (D.deco||[]).map(d=>{ const o=DECO[d.k]; if(!o) return ''; const y=o.top?40:452; const pic=aqImg(o.im)?imgAt(o.im,d.x,o.top?o.ih-6:468,o.ih):'';
+  return (pic||`<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`)+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"><animate attributeName="cy" from="420" to="-10" dur="${2.4+i*.4}s" begin="-${i*.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${d.x};${d.x+8};${d.x-6};${d.x}" dur="1.6s" repeatCount="indefinite"/></circle>`).join(''):''); }).join(''); }
 function decoShop(){ const host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card'; const st=(typeof stars==='number')?stars:0;
-  c.innerHTML=`<div><h4>${T2().decoT}</h4><p>⭐ ${st}</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.keys(DECO).map(k=>{ const full=dOwn(k)>=DMAX, pr=dPrice(k); return `<button class="aq-food" data-k="${k}" style="flex-direction:column;min-width:96px;${full?'opacity:.5':''}"><span class="ic" style="font-size:2.2em">${DECO[k].em}</span><span>${T2().it[k]}</span><b>${full?'✓':'⭐ '+pr}</b>${dOwn(k)?`<small>×${dOwn(k)}</small>`:''}</button>`; }).join('')}</div><div class="row"><button class="rb-b go" id="aq-dok">👍</button></div></div>`;
+  c.innerHTML=`<div><h4>${T2().decoT}</h4><p>⭐ ${st}</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.keys(DECO).map(k=>{ const full=dOwn(k)>=DMAX, pr=dPrice(k); return `<button class="aq-food" data-k="${k}" style="flex-direction:column;min-width:96px;${full?'opacity:.5':''}"><span class="ic" style="font-size:2.2em">${decoIcon(k)}</span><span>${T2().it[k]}</span><b>${full?'✓':'⭐ '+pr}</b>${dOwn(k)?`<small>×${dOwn(k)}</small>`:''}</button>`; }).join('')}</div><div class="row"><button class="rb-b go" id="aq-dok">👍</button></div></div>`;
   host.appendChild(c); c.querySelector('#aq-dok').onclick=()=>c.remove(); sp(T2().decoT);
   c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(dOwn(k)>=DMAX){ sp(T2().it[k]); return; } const pr=dPrice(k), have=(typeof stars==='number')?stars:0;
     if(have<pr){ snd(200,.12,'square',.06); sp(T2().it[k]+'. '+T2().need(pr-have)); return; }
@@ -192,8 +206,14 @@ function pantry(){ const p=ov.querySelector('#aq-pantry'); p.innerHTML=''; const
 const W=900,H=480;
 function build(){ cancelAnimationFrame(raf); labels(); parts=[];
   const host=ov.querySelector('#aq-tank'); let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="aq-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tank==='main'?'#7FD6F2':'#5BA9C9'}"/><stop offset="1" stop-color="${tank==='main'?'#1F7FB8':'#18516F'}"/></linearGradient></defs>`;
-  s+=`<rect width="${W}" height="${H}" fill="url(#aq-w)"/><path d="M0 440 Q 200 420 450 440 T 900 435 L900 480 L0 480Z" fill="#E7D3A1"/>`;
-  [[60,'🌿'],[150,'🪨'],[300,'🌿'],[520,'🪸'],[690,'🌿'],[830,'🪨']].forEach(([x,e],i)=>s+=`<text x="${x}" y="${470-(i%2)*6}" font-size="${e==='🪨'?50:70}" opacity=".95">${tank==='pred'&&e==='🪸'?'🌿':e}</text>`);
+  const bgI=aqImg(tank==='main'?'bg-main':'bg-pred');
+  if(bgI){ s+=`<rect width="${W}" height="${H}" fill="url(#aq-w)"/><image href="${bgI.u}" x="0" y="${H-600}" width="${W}" height="600" preserveAspectRatio="xMidYMax slice"/>`;
+    /* plantele și pietrele de pe fund (desenate) */
+    const base=tank==='main'?[['plant-tall',70,472,128],['rock',175,474,62],['plant-round',330,474,74],['weed-red',560,474,112],['plant-tall',730,472,118],['rock',850,474,58]]
+                            :[['plant-tall',60,472,120],['rock',190,474,70],['plant-tall',420,472,104],['rock',640,474,58],['plant-round',760,474,70],['plant-tall',870,472,128]];
+    base.forEach(([k,x,yb,h])=>s+=imgAt(k,x,yb,h)); }
+  else { s+=`<rect width="${W}" height="${H}" fill="url(#aq-w)"/><path d="M0 440 Q 200 420 450 440 T 900 435 L900 480 L0 480Z" fill="#E7D3A1"/>`;
+  [[60,'🌿'],[150,'🪨'],[300,'🌿'],[520,'🪸'],[690,'🌿'],[830,'🪨']].forEach(([x,e],i)=>s+=`<text x="${x}" y="${470-(i%2)*6}" font-size="${e==='🪨'?50:70}" opacity=".95">${tank==='pred'&&e==='🪸'?'🌿':e}</text>`); }
   for(let i=0;i<10;i++) s+=`<circle cx="${R(W)}" cy="${R(H)}" r="${2+R(5)}" fill="rgba(255,255,255,.35)"><animate attributeName="cy" from="${H}" to="-10" dur="${4+R(6)}s" begin="-${R(6)}s" repeatCount="indefinite"/></circle>`;
   if(tank==='main') s+=decoSVG();
   s+=`<g id="aq-parts"></g><g id="aq-fish"></g><rect id="aq-nightr" width="${W}" height="${H}" fill="#0A1430" opacity="0" pointer-events="none" style="transition:opacity .8s"/><g id="aq-ripple" pointer-events="none"></g><g id="aq-dirt" pointer-events="none"></g></svg>`; host.innerHTML=s;
