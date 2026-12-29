@@ -105,6 +105,8 @@ A deeper, darker freshwater river pool for big hunting fish: teal-green water fa
 
 ## Raport (completează Codex)
 
-- Instrument folosit:
-- Transparență reală:
-- Imagini regenerate sau nereușite:
+- **Instrument folosit** — Am generat cele 13 imagini cu generatorul de imagini integrat în Codex. Am preluat fiecare prompt direct din acest fișier și am adăugat blocul de stil corespunzător. La fiecare generare am atașat `d-fountain.png`, `d-treehouse.png` și `bg-day.png` din `isl/raw/`.
+- **Transparență reală** — Toate cele 11 obiecte sunt PNG RGBA de 1024 × 1024. La export am păstrat proporțiile, am centrat obiectele și am aliniat bazele, cu excepția nufărului plutitor. Am adus valorile alfa de 1–4 din 255 la zero. Am verificat cu `sips` și prin citirea pixelilor că marginile sunt complet transparente, inclusiv deschiderile din buștean și castel. Cele două fundaluri sunt PNG RGB de 1536 × 1024, fără canal alfa.
+- **Imagini regenerate sau nereușite** — Am regenerat o dată `d-lily.png` din cauza unui halou albastru sub frunză și o dată `d-anchor.png` din cauza unei stele de mare. Ambele variante finale au trecut verificarea. Nicio imagine lipsă.
+- **Control vizual** — [Planșa](../aq/raw/_sheet.png) prezintă cele 13 imagini și două exemple pe apă la scară redusă. Am verificat încadrarea, lipsa textului, a siglelor și a animalelor, precum și spațiul liber pentru pești.
+- **Aplicație** — Am compilat și am verificat pornirea jocului existent pe simulatoarele de iPhone și iPad. Decorurile sunt livrate separat pentru optimizare și integrare de către Claude. Nu am modificat codul jocului.
