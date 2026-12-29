@@ -65,3 +65,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ Acvariu: decorațiuni cumpărate cu stele (buștean, scoică, nufăr, bule, amforă, castel, ancoră; până la 3 din fiecare, preț în trepte), „🫳 Joacă-te” (peștii vin după deget), nume pentru pești, pui (doi pești mari din aceeași specie hrăniți azi, cel mult unul pe zi), o stea pe zi când toți peștii sunt sătui; 12 limbi (`aq2.cjs`).
 - 🔄 Acvariu: decoruri desenate (4 plante/pietre de bază, 7 decorațiuni, 2 fundaluri) — task Codex `tasks/16-acvariu-decoruri.md`; integrarea o face Claude după PR.
 - ✅ Semnul „NOU” (jocurile noi din Citire, benzile desenate) dispare după prima deschidere, ținut minte pe aparat (`newbadge.cjs`).
+- ✅ Voce română: „Paris” se citește „Pa-ris”, nu englezește. 🔄 Pronunții IPA trimise din joc + volum egal pentru vocile simple ale altor limbi: task Codex `tasks/17-voce-pronuntie-volum.md`.

@@ -707,6 +707,8 @@ function fixRoFem(t){ const SG={stele:'stea',mutări:'mutare',silabe:'silabă',b
 function fixSpeech(t){ const f=SAYFIX[lang]||{}; for(const k in f) t=t.split(k).join(f[k]); if(lang==='ro') t=fixRoFem(t);
   /* vocea română spune „pion” ca „pyon”, cu i-ul înghițit. Despărțit „pi-on”, i-ul se aude, iar accentul rămâne corect pe „o” (pi-ÓN, pi-Ó-nul); „campion” nu e atins */
   if(lang==='ro') t=t.replace(/(^|[^\p{L}])([Pp])ion(ul|ule|ului|ii|ilor|i)?(?![\p{L}])/gu,(m,a,p,e)=>a+p+'i-on'+(e||''));
+  /* vocea română citește „Paris” englezește („Peris”); despărțit se aude românește */
+  if(lang==='ro') t=t.replace(/(^|[^\p{L}])Paris(ul|ului)?(?![\p{L}])/gu,(m,a,e)=>a+'Pa-ris'+(e||''));
   if(lang==='de') t=t.replace(/\b\d{1,2}\b/g,m=>deNum(+m));
   return t; }
 /* carte poștală: [simboluri, română, germană (acuzativ)] */
