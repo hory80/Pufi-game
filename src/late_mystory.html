@@ -62,10 +62,11 @@ function syllRo(w){ const V='aeiouăâîAEIOUĂÂÎ', isV=c=>V.includes(c); if(w
 const HY={};
 function prep(text){ let t=text.replace(/\r/g,'').replace(/[<>]/g,'').replace(/\n+/g,'. ').replace(/\s+/g,' ').replace(/\.\s*\./g,'.').trim(); if(!t) return '';
   if(!/[.!?]$/.test(t)) t+='.';
-  const PN={de:'De1996',en:'EnUs',fr:'Fr',it:'It',es:'Es',pt:'Pt',nl:'Nl',pl:'Pl',uk:'Uk',ru:'Ru'}[lang];
-  if(PN&&window.createHyphenator&&window['hyphenationPatterns'+PN]){ try{ HY[lang]=HY[lang]||window.createHyphenator(window['hyphenationPatterns'+PN],{hyphenChar:'·',minWordLength:4}); return HY[lang](t); }catch(e){} }
-  if(lang==='ro') t=t.split(' ').map(w=>{ const m=w.match(/^([^\p{L}]*)([\p{L}-]+)([^\p{L}]*)$/u); return m?m[1]+syllRo(m[2])+m[3]:w; }).join(' ');
-  return t; }
+  return t.split(' ').map(w=>{ const m=w.match(/^([^\p{L}]*)([\p{L}]+)([^\p{L}]*)$/u); if(!m) return w; const sy=window.__sylWord(m[2],lang); return m[1]+(sy.join('')===m[2]?sy.join('·'):m[2])+m[3]; }).join(' '); }
+/* despărțirea unui cuvânt după tiparele tipografice (îmbunătățită apoi în late_syl.html) */
+window.__sylWord=(w,lg)=>{ lg=lg||lang; try{ const PN={de:'De1996',en:'EnUs',fr:'Fr',it:'It',es:'Es',pt:'Pt',nl:'Nl',pl:'Pl',uk:'Uk',ru:'Ru'}[lg];
+    if(PN&&window.createHyphenator&&window['hyphenationPatterns'+PN]){ HY[lg]=HY[lg]||window.createHyphenator(window['hyphenationPatterns'+PN],{hyphenChar:'·',minWordLength:4}); return HY[lg](w).split('·'); }
+    if(lg==='ro') return syllRo(w).split('·'); }catch(e){} return [w]; };
 async function gate(){ try{ if(window.__parentsGate&&window.native) return !!(await window.__parentsGate()); }catch(e){} return true; }
 let openStoryRef=null;
 window.__rdMy=(grid,openStory)=>{ openStoryRef=openStory;

@@ -11828,6 +11828,8 @@ window.__pq={start:startLevel,get P(){return P},get W(){return W},get state(){re
 .nt-rec span{font-weight:800;min-width:9em;text-align:right}
 .nt-rec button{font:inherit;font-weight:800;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:2px 12px;cursor:pointer;min-height:40px}
 .nt-rec button.on{background:#FF5D7A;color:#fff;animation:rdPulse 1s infinite}
+.rd-w .sy.heard,.cm-w .sy.heard{color:#24935F!important;text-decoration:underline 3px #7BD8A6;text-underline-offset:4px}
+.cm-bub .sy.s0{color:#2B6FD6}.cm-bub .sy.s1{color:#E0384F}.cm-bub.done .sy{color:inherit}
 .rd-w.ok{background:#D7F5E6}.rd-w.ok .sy{color:#24935F!important;opacity:1!important}
 .hm-par>div{max-height:92vh;overflow:auto}
 /* Setări pentru adulți: card IAP distinct, secțiuni restrânse și derulare proprie. */
@@ -11917,12 +11919,14 @@ const near=(a,b)=>{ if(a===b) return true; if(NAMES.has(b)) return a.length>=2; 
 /* potrivirea a ce s-a auzit cu textul: acceptă citirea pe silabe („ca… sa” = „casa”), silaba repetată („ca ca sa”),
    două cuvinte lipite de recunoaștere („dela” = „de la”) și cuvinte sărite de recunoaștere când copilul citește repede */
 const pre=(acc,w)=>acc.length<w.length&&lev(acc,w.slice(0,acc.length))<=(acc.length>=4?1:0);
-function advance(toks,W,j){ let t=0;
+function advance(toks,W,j){ let t=0; advance.lt=0;
   while(t<toks.length&&j<W.length){ let hit=false;
     for(let k=j;k<Math.min(W.length,j+4)&&!hit;k++){ const skip=k>j;
       let acc='';
       for(let m=0;m<5&&t+m<toks.length;m++){ acc+=toks[t+m];
-        if(near(acc,W[k])&&(!skip||acc.length>=3)){ j=k+1; t+=m+1; hit=true; break; }
+        /* început exact de cuvânt căruia îi lipsesc silabe („elefan” din „elefantul”): așteptăm restul */
+        const partial=acc.length<W[k].length-1&&W[k].startsWith(acc)&&acc.length>=2;
+        if(!partial&&near(acc,W[k])&&(!skip||acc.length>=3)){ j=k+1; t+=m+1; hit=true; advance.lt=t; break; }
         if(!pre(acc,W[k])) break; }
       if(!hit&&k+1<W.length&&toks[t].length>=4&&toks[t]===W[k]+W[k+1]){ j=k+2; t++; hit=true; } }
     if(!hit) t++; }
@@ -11937,6 +11941,11 @@ window.__micRead=({spans,row,task,alive,onDone})=>{ const W=spans.map(o=>norm(o.
     if(toks.length<prevN-1) base=i; prevN=toks.length;
     const j=advance(toks,W,base);
     if(p.final){ base=Math.max(base,j); prevN=0; }
+    /* silabă cu silabă: ce s-a auzit după ultimul cuvânt recunoscut colorează începutul cuvântului curent */
+    try{ const cw=spans[j]; if(cw){ const sy=[...cw.sp.querySelectorAll('.sy')]; if(sy.length>1){ const tail=toks.slice(j===base&&advance.lt===0?0:advance.lt);
+        let best=0; for(let a=Math.max(0,tail.length-5);a<tail.length;a++){ const acc=tail.slice(a).join(''); if(acc&&(acc===W[j].slice(0,acc.length)||pre(acc,W[j]))){ best=Math.max(best,acc.length); break; } }
+        let n=0,len=0; if(best>0) for(const x of sy){ len+=norm(x.textContent).length; if(len<=best+(best>=3?1:0)) n++; else break; }
+        sy.forEach((x,k)=>x.classList.toggle('heard',k<n)); if(n) last=Date.now(); } } }catch(e){}
     if(j>i){ i=j; last=Date.now(); mark(); try{ tick(); }catch(e){} if(i>=W.length) finish(); } };
   const onEnd=()=>{ if(active&&!done&&alive()){ base=i; prevN=0; setTimeout(start,40); } };
   N.on('asr.partial',onPart); N.on('asr.end',onEnd);
@@ -12529,11 +12538,14 @@ function library(){ cur=null; stopAll(); main.innerHTML=''; main.classList.remov
 function frame(e,i){ const f=el('div','cm-frame'); const ph=el('div','cm-ph',e.ph[i]); ph.style.background=`linear-gradient(${e.bg} 0 36%,#FFF8E6 36%)`; f.append(ph);
   const im=new Image(); im.alt=''; im.onload=()=>{ ph.remove(); f.prepend(im); }; im.src=img(e,'p'+(i+1)); return f; }
 /* balonul îl citește copilul în întregime (1–3 cuvinte); fiecare cuvânt e un span, pentru recunoașterea vocii */
+const sylOn=()=>{ try{ return localStorage.getItem('rd_syl')!=='0'; }catch(e){ return true; } };
 function bubble(e,i,state){ const txt=ET(e)[1][i][1].replace(/\*/g,''); const b=el('div','cm-bub '+(upperOn()?'cm-uc':'cm-lc')+(state?' '+state:''));
   const pos=(e.pos||[])[i]||'c'; if(pos==='l'){ b.style.left='3%'; b.style.transform='none'; b.style.setProperty('--bx','0px'); b.style.maxWidth='46%'; }
   requestAnimationFrame(()=>{ try{ const pr=b.parentNode.getBoundingClientRect(), br=b.getBoundingClientRect(); const target=(e.sx?e.sx[i]:50)/100*pr.width; const rel=Math.max(22,Math.min(br.width-22,target-(br.left-pr.left))); b.style.setProperty('--tx',rel+'px'); }catch(err){} });
   const spans=[]; txt.split(/(\s+)/).forEach(part=>{ if(!part) return; if(/^\s+$/.test(part)){ b.append(' '); return; }
-    const m=part.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u); if(m[1]) b.append(m[1]); if(m[2]){ const w=el('span','cm-w'); w.textContent=m[2]; spans.push({sp:w}); b.append(w); } if(m[3]) b.append(m[3]); });
+    const m=part.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u); if(m[1]) b.append(m[1]); if(m[2]){ const w=el('span','cm-w'); const sy=sylOn()&&window.__sylWord?window.__sylWord(m[2]):[m[2]];
+      if(sy.length>1&&sy.join('')===m[2]) sy.forEach((x,k)=>{ const s=el('span','sy s'+(k%2)); s.textContent=x; w.append(s); }); else w.textContent=m[2];
+      spans.push({sp:w}); b.append(w); } if(m[3]) b.append(m[3]); });
   return {b,spans,txt}; }
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 
@@ -15414,10 +15426,11 @@ function syllRo(w){ const V='aeiouăâîAEIOUĂÂÎ', isV=c=>V.includes(c); if(w
 const HY={};
 function prep(text){ let t=text.replace(/\r/g,'').replace(/[<>]/g,'').replace(/\n+/g,'. ').replace(/\s+/g,' ').replace(/\.\s*\./g,'.').trim(); if(!t) return '';
   if(!/[.!?]$/.test(t)) t+='.';
-  const PN={de:'De1996',en:'EnUs',fr:'Fr',it:'It',es:'Es',pt:'Pt',nl:'Nl',pl:'Pl',uk:'Uk',ru:'Ru'}[lang];
-  if(PN&&window.createHyphenator&&window['hyphenationPatterns'+PN]){ try{ HY[lang]=HY[lang]||window.createHyphenator(window['hyphenationPatterns'+PN],{hyphenChar:'·',minWordLength:4}); return HY[lang](t); }catch(e){} }
-  if(lang==='ro') t=t.split(' ').map(w=>{ const m=w.match(/^([^\p{L}]*)([\p{L}-]+)([^\p{L}]*)$/u); return m?m[1]+syllRo(m[2])+m[3]:w; }).join(' ');
-  return t; }
+  return t.split(' ').map(w=>{ const m=w.match(/^([^\p{L}]*)([\p{L}]+)([^\p{L}]*)$/u); if(!m) return w; const sy=window.__sylWord(m[2],lang); return m[1]+(sy.join('')===m[2]?sy.join('·'):m[2])+m[3]; }).join(' '); }
+/* despărțirea unui cuvânt după tiparele tipografice (îmbunătățită apoi în late_syl.html) */
+window.__sylWord=(w,lg)=>{ lg=lg||lang; try{ const PN={de:'De1996',en:'EnUs',fr:'Fr',it:'It',es:'Es',pt:'Pt',nl:'Nl',pl:'Pl',uk:'Uk',ru:'Ru'}[lg];
+    if(PN&&window.createHyphenator&&window['hyphenationPatterns'+PN]){ HY[lg]=HY[lg]||window.createHyphenator(window['hyphenationPatterns'+PN],{hyphenChar:'·',minWordLength:4}); return HY[lg](w).split('·'); }
+    if(lg==='ro') return syllRo(w).split('·'); }catch(e){} return [w]; };
 async function gate(){ try{ if(window.__parentsGate&&window.native) return !!(await window.__parentsGate()); }catch(e){} return true; }
 let openStoryRef=null;
 window.__rdMy=(grid,openStory)=>{ openStoryRef=openStory;
@@ -16445,6 +16458,57 @@ hu:{lStars:'Gyűjtsd össze az összes csillagot, aztán vidd a töltőhöz.',lS
 const R=(window.L10N&&L10N.rb)||{}, T=window.__rbTX||{};
 for(const l in M){ const o=T[l]||R[l]; if(!o||!o.sx) continue; const x=o.sx, m=M[l];
   for(const k in m){ const v=m[k]; if(Array.isArray(v)&&Array.isArray(x[k])) v.forEach((s,i)=>{ if(s!=null) x[k][i]=s; }); else if(v&&typeof v==='object'&&!Array.isArray(v)&&typeof v!=='function'&&x[k]) Object.assign(x[k],v); else x[k]=v; } }
+})();
+</script>
+<script>
+/* ===== Despărțirea în silabe pentru copii (poveștile proprii, baloanele din benzi desenate) =====
+   Copiii care încep să citească despart și silabele de o singură vocală („a·re”, „u·na”, „O·ma”),
+   pe care tiparele de despărțire tipografică le lasă lipite. Algoritm pe vocale, cu reguli pe limbă. */
+(()=>{
+const C={
+ ro:{v:'aeiouăâîy',d:['ea','oa','ia','ie','io','ii','ua','uă','ai','ei','oi','ui','au','ău','îi','âi','eu','ou','iu','eau','oai','iau'],h:[/i(?=e)/,/i(?=o)/,/u(?=a|ă)/,/a(?=u.)/,/o(?=u)/,/i(?=u[aăe])/],cl:/^([bcdfghkptv][lr]|ch|gh)$/},
+ hu:{v:'aáeéiíoóöőuúüű',d:[],dg:['dzs','cs','dz','gy','ly','ny','sz','ty','zs']},
+ fr:{v:'aàâeéèêëiîïoôuùûüyœæ',d:['eau','oeu','œu','ai','ei','au','eu','ou','oi','ui','ie','iè','ié','ia','io','ay','oy','ey','œ'],dg:['ch','ph','gn','qu','gu','th'],cl:/^([bcdfgkptv][lr]|ch|ph|gn|th)$/},
+ es:{v:'aáeéiíoóuúü',d:['ue','ie','ia','io','ua','uo','ai','ei','oi','au','eu','iu','ui','ay','ey','oy','uy'],dg:['ch','ll','rr','qu','gu'],cl:/^([bcdfgkpt][lr]|ch|ll|rr)$/},
+ it:{v:'aàeèéiìíoòóuùú',d:['ie','ia','io','iu','ue','ua','uo','ai','ei','oi','au','eu','ui'],dg:['ch','gh','gl','gn','sc','qu','gu'],cl:/^([bcdfgkptv][lr]|ch|gh|gn|sc|s[bcdfgklmnpqtv])$/},
+ pt:{v:'aáâãàeéêiíoóôõuúü',d:['ai','ei','oi','ui','au','eu','iu','ou','ão','ãe','õe','ua','ue','uo'],dg:['ch','lh','nh','qu','gu','rr','ss'],cl:/^([bcdfgkptv][lr]|ch|lh|nh)$/}
+};
+const isV=(cfg,ch)=>cfg.v.includes(ch.toLowerCase());
+function gen(w,lg){ const cfg=C[lg]; if(!cfg) return null; const L=[...w], lo=w.toLowerCase(), n=L.length;
+  /* 1. nucleele: șiruri de vocale, împărțite în diftongi / hiat */
+  const nuc=[]; let i=0;
+  while(i<n){ if(!isV(cfg,L[i])||(lg!=='hu'&&(lo.slice(i-1,i+1)==='qu'||lo.slice(i-1,i+1)==='gu')&&i+1<n&&isV(cfg,L[i+1])&&/[eiéíèê]/.test(lo[i+1]))){ i++; continue; }
+    let j=i; while(j<n&&isV(cfg,L[j])) j++;
+    let a=i; while(a<j){ let take=1;
+      for(const d of (cfg.d||[]).slice().sort((x,y)=>y.length-x.length)){ if(lo.startsWith(d,a)&&a+d.length<=j){ take=d.length; break; } }
+      if(take>1&&cfg.h&&lg==='ro'){ const rest=lo.slice(a); if(cfg.h.some(r=>{ const m=rest.match(r); return m&&m.index===0; })&&(a>0&&(!isV(cfg,L[a-1])||lo[a]==='u')||(a===0&&lo[a]==='a'))) take=1; }
+      nuc.push([a,a+take]); a+=take; }
+    i=j; }
+  /* „i” final nesilabic în română (mulți, lumânări, pomi) */
+  /* „i” final nesilabic în română: după două consoane (mulți, flori), după ț/ș/r (lumânări) sau în „-eni” (prieteni); „Pufi”, „Azi”, „Mimi” rămân cu două silabe */
+  if(lg==='ro'&&nuc.length>1){ const last=nuc[nuc.length-1]; if(last[0]===n-1&&lo[n-1]==='i'&&!isV(cfg,L[n-2])&&(!isV(cfg,L[n-3]||'a')||/[țşșr]/.test(lo[n-2])||lo.slice(n-3)==='eni')) nuc.pop(); }
+  if(lg==='fr'&&nuc.length>1){ const last=nuc[nuc.length-1]; const tail=lo.slice(last[0]); if(/^e(s|nt)?$/.test(tail)&&!isV(cfg,L[last[0]-1])){} }
+  if(nuc.length<2) return [w];
+  /* 2. granițele între nuclee */
+  const cuts=[];
+  for(let k=0;k<nuc.length-1;k++){ const s=nuc[k][1], e=nuc[k+1][0]; if(e===s){ cuts.push(s); continue; }
+    const cons=lo.slice(s,e); const units=[]; let q=0; while(q<cons.length){ const dg=(cfg.dg||[]).find(x=>cons.startsWith(x,q)&&!(x.length===2&&x[0]===x[1]&&lg!=='es'&&lg!=='pt')); const u=dg||cons[q]; units.push(u); q+=u.length; }
+    if(units.length===1){ cuts.push(s); continue; }
+    const two=units.slice(-2).join('');
+    if(cfg.cl&&units.length>=2&&cfg.cl.test(two)) cuts.push(e-two.length);
+    else cuts.push(e-units[units.length-1].length); }
+  const out=[]; let p=0; for(const c of cuts){ if(c>p){ out.push(w.slice(p,c)); p=c; } } out.push(w.slice(p));
+  return out.filter(Boolean); }
+/* pentru limbile cu tipare de despărțire: desparte și silaba de o vocală de la început („Oma” → „O·ma”) */
+function fixStart(parts,lg){ const V=/[aeiouyäöüàâéèêëîïôûùáíóúąęóуеыаоэяиюёєії]/i; if(!parts.length) return parts; const f=parts[0];
+  if(f.length>=3&&V.test(f[0])&&!V.test(f[1])&&V.test(f.slice(2))){ const m=f.match(/^(.)([^aeiouyäöüàâéèêëîïôûùáíóúąęуеыаоэяиюёєії]+)(.*)$/i); if(m&&m[3]){ const cons=m[2]; if(cons.length===1) return [m[1],cons+m[3],...parts.slice(1)]; } }
+  if(parts.length===1&&f.length>=3&&V.test(f[0])&&!V.test(f[1])&&f.length>2){ const m=f.match(/^(.)([^aeiouyäöüàâéèêëîïôûùáíóúąęуеыаоэяиюёєії])(.*[aeiouyäöüàâéèêëîïôûùáíóúąęуеыаоэяиюёєії].*)$/i); if(m) return [m[1],m[2]+m[3]]; }
+  return parts; }
+const prevSyl=window.__sylWord;
+window.__sylWord=(w,lg)=>{ lg=lg||(typeof LG==='function'?LG():'ro'); if(!w||w.length<2) return [w];
+  try{ if(C[lg]){ const g=gen(w,lg); if(g&&g.join('')===w) return g; }
+    const base=prevSyl?prevSyl(w,lg):[w]; const f=fixStart(base,lg); return f.join('')===w?f:base; }catch(e){ return [w]; } };
+window.__sylTest=gen;
 })();
 </script>
 <!-- Turul cu Pufi la prima pornire (arhipelag) și 💡 care pulsează după 12 s fără atingere într-un joc. -->

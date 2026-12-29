@@ -6,6 +6,8 @@
 .nt-rec span{font-weight:800;min-width:9em;text-align:right}
 .nt-rec button{font:inherit;font-weight:800;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:2px 12px;cursor:pointer;min-height:40px}
 .nt-rec button.on{background:#FF5D7A;color:#fff;animation:rdPulse 1s infinite}
+.rd-w .sy.heard,.cm-w .sy.heard{color:#24935F!important;text-decoration:underline 3px #7BD8A6;text-underline-offset:4px}
+.cm-bub .sy.s0{color:#2B6FD6}.cm-bub .sy.s1{color:#E0384F}.cm-bub.done .sy{color:inherit}
 .rd-w.ok{background:#D7F5E6}.rd-w.ok .sy{color:#24935F!important;opacity:1!important}
 .hm-par>div{max-height:92vh;overflow:auto}
 /* Setări pentru adulți: card IAP distinct, secțiuni restrânse și derulare proprie. */
@@ -95,12 +97,14 @@ const near=(a,b)=>{ if(a===b) return true; if(NAMES.has(b)) return a.length>=2; 
 /* potrivirea a ce s-a auzit cu textul: acceptă citirea pe silabe („ca… sa” = „casa”), silaba repetată („ca ca sa”),
    două cuvinte lipite de recunoaștere („dela” = „de la”) și cuvinte sărite de recunoaștere când copilul citește repede */
 const pre=(acc,w)=>acc.length<w.length&&lev(acc,w.slice(0,acc.length))<=(acc.length>=4?1:0);
-function advance(toks,W,j){ let t=0;
+function advance(toks,W,j){ let t=0; advance.lt=0;
   while(t<toks.length&&j<W.length){ let hit=false;
     for(let k=j;k<Math.min(W.length,j+4)&&!hit;k++){ const skip=k>j;
       let acc='';
       for(let m=0;m<5&&t+m<toks.length;m++){ acc+=toks[t+m];
-        if(near(acc,W[k])&&(!skip||acc.length>=3)){ j=k+1; t+=m+1; hit=true; break; }
+        /* început exact de cuvânt căruia îi lipsesc silabe („elefan” din „elefantul”): așteptăm restul */
+        const partial=acc.length<W[k].length-1&&W[k].startsWith(acc)&&acc.length>=2;
+        if(!partial&&near(acc,W[k])&&(!skip||acc.length>=3)){ j=k+1; t+=m+1; hit=true; advance.lt=t; break; }
         if(!pre(acc,W[k])) break; }
       if(!hit&&k+1<W.length&&toks[t].length>=4&&toks[t]===W[k]+W[k+1]){ j=k+2; t++; hit=true; } }
     if(!hit) t++; }
@@ -115,6 +119,11 @@ window.__micRead=({spans,row,task,alive,onDone})=>{ const W=spans.map(o=>norm(o.
     if(toks.length<prevN-1) base=i; prevN=toks.length;
     const j=advance(toks,W,base);
     if(p.final){ base=Math.max(base,j); prevN=0; }
+    /* silabă cu silabă: ce s-a auzit după ultimul cuvânt recunoscut colorează începutul cuvântului curent */
+    try{ const cw=spans[j]; if(cw){ const sy=[...cw.sp.querySelectorAll('.sy')]; if(sy.length>1){ const tail=toks.slice(j===base&&advance.lt===0?0:advance.lt);
+        let best=0; for(let a=Math.max(0,tail.length-5);a<tail.length;a++){ const acc=tail.slice(a).join(''); if(acc&&(acc===W[j].slice(0,acc.length)||pre(acc,W[j]))){ best=Math.max(best,acc.length); break; } }
+        let n=0,len=0; if(best>0) for(const x of sy){ len+=norm(x.textContent).length; if(len<=best+(best>=3?1:0)) n++; else break; }
+        sy.forEach((x,k)=>x.classList.toggle('heard',k<n)); if(n) last=Date.now(); } } }catch(e){}
     if(j>i){ i=j; last=Date.now(); mark(); try{ tick(); }catch(e){} if(i>=W.length) finish(); } };
   const onEnd=()=>{ if(active&&!done&&alive()){ base=i; prevN=0; setTimeout(start,40); } };
   N.on('asr.partial',onPart); N.on('asr.end',onEnd);

@@ -1,0 +1,51 @@
+<script>
+/* ===== Despărțirea în silabe pentru copii (poveștile proprii, baloanele din benzi desenate) =====
+   Copiii care încep să citească despart și silabele de o singură vocală („a·re”, „u·na”, „O·ma”),
+   pe care tiparele de despărțire tipografică le lasă lipite. Algoritm pe vocale, cu reguli pe limbă. */
+(()=>{
+const C={
+ ro:{v:'aeiouăâîy',d:['ea','oa','ia','ie','io','ii','ua','uă','ai','ei','oi','ui','au','ău','îi','âi','eu','ou','iu','eau','oai','iau'],h:[/i(?=e)/,/i(?=o)/,/u(?=a|ă)/,/a(?=u.)/,/o(?=u)/,/i(?=u[aăe])/],cl:/^([bcdfghkptv][lr]|ch|gh)$/},
+ hu:{v:'aáeéiíoóöőuúüű',d:[],dg:['dzs','cs','dz','gy','ly','ny','sz','ty','zs']},
+ fr:{v:'aàâeéèêëiîïoôuùûüyœæ',d:['eau','oeu','œu','ai','ei','au','eu','ou','oi','ui','ie','iè','ié','ia','io','ay','oy','ey','œ'],dg:['ch','ph','gn','qu','gu','th'],cl:/^([bcdfgkptv][lr]|ch|ph|gn|th)$/},
+ es:{v:'aáeéiíoóuúü',d:['ue','ie','ia','io','ua','uo','ai','ei','oi','au','eu','iu','ui','ay','ey','oy','uy'],dg:['ch','ll','rr','qu','gu'],cl:/^([bcdfgkpt][lr]|ch|ll|rr)$/},
+ it:{v:'aàeèéiìíoòóuùú',d:['ie','ia','io','iu','ue','ua','uo','ai','ei','oi','au','eu','ui'],dg:['ch','gh','gl','gn','sc','qu','gu'],cl:/^([bcdfgkptv][lr]|ch|gh|gn|sc|s[bcdfgklmnpqtv])$/},
+ pt:{v:'aáâãàeéêiíoóôõuúü',d:['ai','ei','oi','ui','au','eu','iu','ou','ão','ãe','õe','ua','ue','uo'],dg:['ch','lh','nh','qu','gu','rr','ss'],cl:/^([bcdfgkptv][lr]|ch|lh|nh)$/}
+};
+const isV=(cfg,ch)=>cfg.v.includes(ch.toLowerCase());
+function gen(w,lg){ const cfg=C[lg]; if(!cfg) return null; const L=[...w], lo=w.toLowerCase(), n=L.length;
+  /* 1. nucleele: șiruri de vocale, împărțite în diftongi / hiat */
+  const nuc=[]; let i=0;
+  while(i<n){ if(!isV(cfg,L[i])||(lg!=='hu'&&(lo.slice(i-1,i+1)==='qu'||lo.slice(i-1,i+1)==='gu')&&i+1<n&&isV(cfg,L[i+1])&&/[eiéíèê]/.test(lo[i+1]))){ i++; continue; }
+    let j=i; while(j<n&&isV(cfg,L[j])) j++;
+    let a=i; while(a<j){ let take=1;
+      for(const d of (cfg.d||[]).slice().sort((x,y)=>y.length-x.length)){ if(lo.startsWith(d,a)&&a+d.length<=j){ take=d.length; break; } }
+      if(take>1&&cfg.h&&lg==='ro'){ const rest=lo.slice(a); if(cfg.h.some(r=>{ const m=rest.match(r); return m&&m.index===0; })&&(a>0&&(!isV(cfg,L[a-1])||lo[a]==='u')||(a===0&&lo[a]==='a'))) take=1; }
+      nuc.push([a,a+take]); a+=take; }
+    i=j; }
+  /* „i” final nesilabic în română (mulți, lumânări, pomi) */
+  /* „i” final nesilabic în română: după două consoane (mulți, flori), după ț/ș/r (lumânări) sau în „-eni” (prieteni); „Pufi”, „Azi”, „Mimi” rămân cu două silabe */
+  if(lg==='ro'&&nuc.length>1){ const last=nuc[nuc.length-1]; if(last[0]===n-1&&lo[n-1]==='i'&&!isV(cfg,L[n-2])&&(!isV(cfg,L[n-3]||'a')||/[țşșr]/.test(lo[n-2])||lo.slice(n-3)==='eni')) nuc.pop(); }
+  if(lg==='fr'&&nuc.length>1){ const last=nuc[nuc.length-1]; const tail=lo.slice(last[0]); if(/^e(s|nt)?$/.test(tail)&&!isV(cfg,L[last[0]-1])){} }
+  if(nuc.length<2) return [w];
+  /* 2. granițele între nuclee */
+  const cuts=[];
+  for(let k=0;k<nuc.length-1;k++){ const s=nuc[k][1], e=nuc[k+1][0]; if(e===s){ cuts.push(s); continue; }
+    const cons=lo.slice(s,e); const units=[]; let q=0; while(q<cons.length){ const dg=(cfg.dg||[]).find(x=>cons.startsWith(x,q)&&!(x.length===2&&x[0]===x[1]&&lg!=='es'&&lg!=='pt')); const u=dg||cons[q]; units.push(u); q+=u.length; }
+    if(units.length===1){ cuts.push(s); continue; }
+    const two=units.slice(-2).join('');
+    if(cfg.cl&&units.length>=2&&cfg.cl.test(two)) cuts.push(e-two.length);
+    else cuts.push(e-units[units.length-1].length); }
+  const out=[]; let p=0; for(const c of cuts){ if(c>p){ out.push(w.slice(p,c)); p=c; } } out.push(w.slice(p));
+  return out.filter(Boolean); }
+/* pentru limbile cu tipare de despărțire: desparte și silaba de o vocală de la început („Oma” → „O·ma”) */
+function fixStart(parts,lg){ const V=/[aeiouyäöüàâéèêëîïôûùáíóúąęóуеыаоэяиюёєії]/i; if(!parts.length) return parts; const f=parts[0];
+  if(f.length>=3&&V.test(f[0])&&!V.test(f[1])&&V.test(f.slice(2))){ const m=f.match(/^(.)([^aeiouyäöüàâéèêëîïôûùáíóúąęуеыаоэяиюёєії]+)(.*)$/i); if(m&&m[3]){ const cons=m[2]; if(cons.length===1) return [m[1],cons+m[3],...parts.slice(1)]; } }
+  if(parts.length===1&&f.length>=3&&V.test(f[0])&&!V.test(f[1])&&f.length>2){ const m=f.match(/^(.)([^aeiouyäöüàâéèêëîïôûùáíóúąęуеыаоэяиюёєії])(.*[aeiouyäöüàâéèêëîïôûùáíóúąęуеыаоэяиюёєії].*)$/i); if(m) return [m[1],m[2]+m[3]]; }
+  return parts; }
+const prevSyl=window.__sylWord;
+window.__sylWord=(w,lg)=>{ lg=lg||(typeof LG==='function'?LG():'ro'); if(!w||w.length<2) return [w];
+  try{ if(C[lg]){ const g=gen(w,lg); if(g&&g.join('')===w) return g; }
+    const base=prevSyl?prevSyl(w,lg):[w]; const f=fixStart(base,lg); return f.join('')===w?f:base; }catch(e){ return [w]; } };
+window.__sylTest=gen;
+})();
+</script>

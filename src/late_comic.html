@@ -146,11 +146,14 @@ function library(){ cur=null; stopAll(); main.innerHTML=''; main.classList.remov
 function frame(e,i){ const f=el('div','cm-frame'); const ph=el('div','cm-ph',e.ph[i]); ph.style.background=`linear-gradient(${e.bg} 0 36%,#FFF8E6 36%)`; f.append(ph);
   const im=new Image(); im.alt=''; im.onload=()=>{ ph.remove(); f.prepend(im); }; im.src=img(e,'p'+(i+1)); return f; }
 /* balonul îl citește copilul în întregime (1–3 cuvinte); fiecare cuvânt e un span, pentru recunoașterea vocii */
+const sylOn=()=>{ try{ return localStorage.getItem('rd_syl')!=='0'; }catch(e){ return true; } };
 function bubble(e,i,state){ const txt=ET(e)[1][i][1].replace(/\*/g,''); const b=el('div','cm-bub '+(upperOn()?'cm-uc':'cm-lc')+(state?' '+state:''));
   const pos=(e.pos||[])[i]||'c'; if(pos==='l'){ b.style.left='3%'; b.style.transform='none'; b.style.setProperty('--bx','0px'); b.style.maxWidth='46%'; }
   requestAnimationFrame(()=>{ try{ const pr=b.parentNode.getBoundingClientRect(), br=b.getBoundingClientRect(); const target=(e.sx?e.sx[i]:50)/100*pr.width; const rel=Math.max(22,Math.min(br.width-22,target-(br.left-pr.left))); b.style.setProperty('--tx',rel+'px'); }catch(err){} });
   const spans=[]; txt.split(/(\s+)/).forEach(part=>{ if(!part) return; if(/^\s+$/.test(part)){ b.append(' '); return; }
-    const m=part.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u); if(m[1]) b.append(m[1]); if(m[2]){ const w=el('span','cm-w'); w.textContent=m[2]; spans.push({sp:w}); b.append(w); } if(m[3]) b.append(m[3]); });
+    const m=part.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u); if(m[1]) b.append(m[1]); if(m[2]){ const w=el('span','cm-w'); const sy=sylOn()&&window.__sylWord?window.__sylWord(m[2]):[m[2]];
+      if(sy.length>1&&sy.join('')===m[2]) sy.forEach((x,k)=>{ const s=el('span','sy s'+(k%2)); s.textContent=x; w.append(s); }); else w.textContent=m[2];
+      spans.push({sp:w}); b.append(w); } if(m[3]) b.append(m[3]); });
   return {b,spans,txt}; }
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 
