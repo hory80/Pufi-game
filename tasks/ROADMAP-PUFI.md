@@ -63,3 +63,4 @@ Fluxul de lucru: sursele web sunt în `src/`; build cu `python3 src/build.py`; t
 - ✅ RoboPufi: zonele (Programare, Circuite, Mecanisme, Senzori, Laboratorul de culori) au hartă cu drum pentru jocuri și niveluri, ca celelalte lumi; cu fundalul propriu `worlds/raw/bg-robo.png` din task 10 (WebP 60 KB) (`rbmap.cjs`).
 - ✅ RoboPufi: Rețeaua electrică are hartă cu drum pentru cele 8 niveluri; drumul de pe insulă trece și pe la Garaj.
 - ✅ Acvariu: decorațiuni cumpărate cu stele (buștean, scoică, nufăr, bule, amforă, castel, ancoră; până la 3 din fiecare, preț în trepte), „🫳 Joacă-te” (peștii vin după deget), nume pentru pești, pui (doi pești mari din aceeași specie hrăniți azi, cel mult unul pe zi), o stea pe zi când toți peștii sunt sătui; 12 limbi (`aq2.cjs`).
+- 🔄 Acvariu: decoruri desenate (4 plante/pietre de bază, 7 decorațiuni, 2 fundaluri) — task Codex `tasks/16-acvariu-decoruri.md`; integrarea o face Claude după PR.
