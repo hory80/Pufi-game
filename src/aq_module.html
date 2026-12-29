@@ -119,23 +119,72 @@ function add(k){ D.catches=(D.catches||0)+1; D.sincePred=SP[k]&&SP[k].pred?0:(D.
   D.fish.push({id:D.nid++,sp:k,grow:0,fed:today(),tank:'main'}); if(!D.seen.includes(k)) D.seen.push(k); save(); return {food:false,say:T().newFish(SP[k].N[li()])}; }
 const hungryCount=()=>D.fish.filter(f=>hunger(f)>=1).length;
 
+
+/* ---------- îmbunătățiri: decorațiuni cu stele, joacă cu degetul, nume, pui, stea zilnică ---------- */
+const DECO={log:{em:'🪵',pr:10,sz:70},shell:{em:'🐚',pr:10,sz:48},lily:{em:'🪷',pr:15,sz:60,top:1},bubbler:{em:'🫧',pr:20,sz:56},amphora:{em:'🏺',pr:30,sz:72},castle:{em:'🏰',pr:40,sz:120},ship:{em:'⚓',pr:50,sz:96,tilt:-18}};
+const DMAX=3, dOwn=k=>(D.deco||[]).filter(d=>d.k===k).length, dPrice=k=>DECO[k].pr*(dOwn(k)+1);
+const AQ2={
+ ro:{deco:'🏰 Decorează',play:'🫳 Joacă-te',playOn:'🫳 Joacă: DA',playSay:'Mișcă degetul prin apă! Peștii vin după tine.',decoT:'Decorează acvariul',place:'Atinge nisipul unde vrei să-l pui.',need:n=>`Îți mai trebuie ${n} stele.`,name:'✏️ Dă-i un nume',nameSay:n=>`Mă cheamă ${n}!`,baby:x=>`S-a născut un pui de ${x}!`,reward:'Toți peștii sunt sătui! Primești o stea!',
+  it:{log:'Buștean',shell:'Scoică',lily:'Nufăr',bubbler:'Bule',amphora:'Amforă',castle:'Castel',ship:'Ancoră'},names:['Bubu','Stropi','Fulga','Zbanghiu','Mustăcioară','Sclipici','Codiță','Bulbuc','Perluța','Năzdrăvan']},
+ de:{deco:'🏰 Dekorieren',play:'🫳 Spielen',playOn:'🫳 Spielen: JA',playSay:'Beweg den Finger durchs Wasser! Die Fische folgen dir.',decoT:'Aquarium dekorieren',place:'Tippe auf den Sand, wo es hin soll.',need:n=>`Dir fehlen noch ${n} Sterne.`,name:'✏️ Gib ihm einen Namen',nameSay:n=>`Ich heiße ${n}!`,baby:x=>`Ein Baby ist geschlüpft: ${x}!`,reward:'Alle Fische sind satt! Du bekommst einen Stern!',
+  it:{log:'Baumstamm',shell:'Muschel',lily:'Seerose',bubbler:'Blubberstein',amphora:'Amphore',castle:'Schloss',ship:'Anker'},names:['Blubb','Flitzi','Glitzer','Schnurri','Flossi','Perle','Wuschel','Kringel','Tupfi','Spritzi']},
+ en:{deco:'🏰 Decorate',play:'🫳 Play',playOn:'🫳 Play: ON',playSay:'Move your finger through the water! The fish follow you.',decoT:'Decorate the aquarium',place:'Tap the sand where you want to put it.',need:n=>`You need ${n} more stars.`,name:'✏️ Give it a name',nameSay:n=>`My name is ${n}!`,baby:x=>`A baby ${x} was born!`,reward:'All the fish are full! You get a star!',
+  it:{log:'Log',shell:'Shell',lily:'Water lily',bubbler:'Bubbles',amphora:'Old vase',castle:'Castle',ship:'Anchor'},names:['Bubbles','Splash','Sparkle','Wiggles','Whiskers','Pebble','Finn','Nibbles','Pearl','Zippy']},
+ fr:{deco:'🏰 Décorer',play:'🫳 Jouer',playOn:'🫳 Jouer : OUI',playSay:'Bouge ton doigt dans l’eau ! Les poissons te suivent.',decoT:'Décore l’aquarium',place:'Touche le sable là où tu veux le poser.',need:n=>`Il te manque ${n} étoiles.`,name:'✏️ Donne-lui un nom',nameSay:n=>`Je m’appelle ${n} !`,baby:x=>`Un bébé est né : ${x} !`,reward:'Tous les poissons sont rassasiés ! Tu gagnes une étoile !',
+  it:{log:'Tronc',shell:'Coquillage',lily:'Nénuphar',bubbler:'Bulles',amphora:'Amphore',castle:'Château',ship:'Ancre'},names:['Bulle','Plouf','Paillette','Frétille','Moustache','Galet','Nageoire','Grignote','Perle','Zébulon']},
+ es:{deco:'🏰 Decorar',play:'🫳 Jugar',playOn:'🫳 Jugar: SÍ',playSay:'¡Mueve el dedo por el agua! Los peces te siguen.',decoT:'Decora el acuario',place:'Toca la arena donde lo quieres poner.',need:n=>`Te faltan ${n} estrellas.`,name:'✏️ Ponle un nombre',nameSay:n=>`¡Me llamo ${n}!`,baby:x=>`¡Nació una cría: ${x}!`,reward:'¡Todos los peces están llenos! ¡Ganas una estrella!',
+  it:{log:'Tronco',shell:'Concha',lily:'Nenúfar',bubbles:'Burbujas',bubbler:'Burbujas',amphora:'Ánfora',castle:'Castillo',ship:'Ancla'},names:['Burbuja','Chapuzón','Brillito','Meneíto','Bigotes','Piedrita','Aletas','Mordisquito','Perla','Rayito']},
+ it:{deco:'🏰 Decora',play:'🫳 Gioca',playOn:'🫳 Gioca: SÌ',playSay:'Muovi il dito nell’acqua! I pesci ti seguono.',decoT:'Decora l’acquario',place:'Tocca la sabbia dove vuoi metterlo.',need:n=>`Ti mancano ${n} stelle.`,name:'✏️ Dagli un nome',nameSay:n=>`Mi chiamo ${n}!`,baby:x=>`È nato un piccolo: ${x}!`,reward:'Tutti i pesci sono sazi! Ricevi una stella!',
+  it:{log:'Tronco',shell:'Conchiglia',lily:'Ninfea',bubbler:'Bolle',amphora:'Anfora',castle:'Castello',ship:'Ancora'},names:['Bollicina','Splash','Brillo','Guizzo','Baffetto','Sassolino','Pinna','Sgranocchio','Perla','Fulmine']},
+ pt:{deco:'🏰 Decorar',play:'🫳 Brincar',playOn:'🫳 Brincar: SIM',playSay:'Mexa o dedo na água! Os peixes seguem você.',decoT:'Decore o aquário',place:'Toque na areia onde quer colocar.',need:n=>`Faltam ${n} estrelas.`,name:'✏️ Dê um nome',nameSay:n=>`Meu nome é ${n}!`,baby:x=>`Nasceu um filhote: ${x}!`,reward:'Todos os peixes estão satisfeitos! Você ganha uma estrela!',
+  it:{log:'Tronco',shell:'Concha',lily:'Vitória-régia',bubbler:'Bolhas',amphora:'Ânfora',castle:'Castelo',ship:'Âncora'},names:['Bolinha','Tchibum','Brilho','Mexidinho','Bigode','Pedrinha','Barbatana','Beliscão','Pérola','Raio']},
+ nl:{deco:'🏰 Versieren',play:'🫳 Spelen',playOn:'🫳 Spelen: AAN',playSay:'Beweeg je vinger door het water! De vissen volgen je.',decoT:'Versier het aquarium',place:'Tik op het zand waar je het wilt zetten.',need:n=>`Je hebt nog ${n} sterren nodig.`,name:'✏️ Geef een naam',nameSay:n=>`Ik heet ${n}!`,baby:x=>`Er is een baby geboren: ${x}!`,reward:'Alle vissen zijn vol! Je krijgt een ster!',
+  it:{log:'Boomstam',shell:'Schelp',lily:'Waterlelie',bubbler:'Bubbels',amphora:'Oude kruik',castle:'Kasteel',ship:'Anker'},names:['Bubbel','Plons','Glitter','Kronkel','Snorretje','Steentje','Vinnie','Knabbel','Parel','Flits']},
+ pl:{deco:'🏰 Ozdabiaj',play:'🫳 Baw się',playOn:'🫳 Zabawa: TAK',playSay:'Ruszaj palcem w wodzie! Rybki płyną za tobą.',decoT:'Ozdób akwarium',place:'Dotknij piasku, gdzie chcesz to postawić.',need:n=>`Brakuje ci ${n} gwiazdek.`,name:'✏️ Nadaj imię',nameSay:n=>`Mam na imię ${n}!`,baby:x=>`Urodził się maluch: ${x}!`,reward:'Wszystkie rybki są najedzone! Dostajesz gwiazdkę!',
+  it:{log:'Pień',shell:'Muszelka',lily:'Lilia wodna',bubbler:'Bąbelki',amphora:'Amfora',castle:'Zamek',ship:'Kotwica'},names:['Bąbel','Plusk','Iskierka','Wiercipięta','Wąsik','Kamyczek','Płetwa','Chrupek','Perełka','Śmigacz']},
+ uk:{deco:'🏰 Прикрасити',play:'🫳 Гратися',playOn:'🫳 Гра: ТАК',playSay:'Води пальцем у воді! Рибки пливуть за тобою.',decoT:'Прикрась акваріум',place:'Торкнися піску, куди хочеш це поставити.',need:n=>`Тобі бракує ${n} зірочок.`,name:'✏️ Дай ім’я',nameSay:n=>`Мене звати ${n}!`,baby:x=>`Народилося маля: ${x}!`,reward:'Усі рибки ситі! Ти отримуєш зірочку!',
+  it:{log:'Колода',shell:'Мушля',lily:'Латаття',bubbler:'Бульбашки',amphora:'Амфора',castle:'Замок',ship:'Якір'},names:['Бульбасик','Хлюп','Блискітка','Вертун','Вусик','Камінчик','Плавчик','Хрумчик','Перлинка','Швидко']},
+ ru:{deco:'🏰 Украсить',play:'🫳 Играть',playOn:'🫳 Игра: ДА',playSay:'Води пальцем по воде! Рыбки плывут за тобой.',decoT:'Укрась аквариум',place:'Нажми на песок, куда хочешь это поставить.',need:n=>`Тебе не хватает ${n} звёздочек.`,name:'✏️ Дай имя',nameSay:n=>`Меня зовут ${n}!`,baby:x=>`Родился малыш: ${x}!`,reward:'Все рыбки сыты! Ты получаешь звёздочку!',
+  it:{log:'Бревно',shell:'Ракушка',lily:'Кувшинка',bubbler:'Пузырьки',amphora:'Амфора',castle:'Замок',ship:'Якорь'},names:['Пузырёк','Плюх','Блёстка','Вертушка','Усик','Камушек','Плавничок','Хрумка','Жемчужинка','Шустрик']},
+ hu:{deco:'🏰 Díszítés',play:'🫳 Játék',playOn:'🫳 Játék: BE',playSay:'Mozgasd az ujjad a vízben! A halak követnek.',decoT:'Díszítsd az akváriumot',place:'Koppints a homokra, ahová tenni szeretnéd.',need:n=>`Még ${n} csillag kell.`,name:'✏️ Adj neki nevet',nameSay:n=>`A nevem ${n}!`,baby:x=>`Megszületett egy kicsi: ${x}!`,reward:'Minden hal jóllakott! Kapsz egy csillagot!',
+  it:{log:'Farönk',shell:'Kagyló',lily:'Tavirózsa',bubbler:'Buborékok',amphora:'Amfora',castle:'Kastély',ship:'Horgony'},names:['Buborék','Csobbanás','Csillám','Fickó','Bajszos','Kavics','Uszony','Rágcsi','Gyöngyi','Villám']}
+};
+const T2=()=>AQ2[lang]||AQ2.en;
+let playOn=false, playP=null, placing=null;
+function decoSVG(){ return (D.deco||[]).map(d=>{ const o=DECO[d.k]; if(!o) return ''; const y=o.top?40:452; return `<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"><animate attributeName="cy" from="420" to="-10" dur="${2.4+i*.4}s" begin="-${i*.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${d.x};${d.x+8};${d.x-6};${d.x}" dur="1.6s" repeatCount="indefinite"/></circle>`).join(''):''); }).join(''); }
+function decoShop(){ const host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card'; const st=(typeof stars==='number')?stars:0;
+  c.innerHTML=`<div><h4>${T2().decoT}</h4><p>⭐ ${st}</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.keys(DECO).map(k=>{ const full=dOwn(k)>=DMAX, pr=dPrice(k); return `<button class="aq-food" data-k="${k}" style="flex-direction:column;min-width:96px;${full?'opacity:.5':''}"><span class="ic" style="font-size:2.2em">${DECO[k].em}</span><span>${T2().it[k]}</span><b>${full?'✓':'⭐ '+pr}</b>${dOwn(k)?`<small>×${dOwn(k)}</small>`:''}</button>`; }).join('')}</div><div class="row"><button class="rb-b go" id="aq-dok">👍</button></div></div>`;
+  host.appendChild(c); c.querySelector('#aq-dok').onclick=()=>c.remove(); sp(T2().decoT);
+  c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(dOwn(k)>=DMAX){ sp(T2().it[k]); return; } const pr=dPrice(k), have=(typeof stars==='number')?stars:0;
+    if(have<pr){ snd(200,.12,'square',.06); sp(T2().it[k]+'. '+T2().need(pr-have)); return; }
+    stars-=pr; try{ renderBar(); }catch(e){} snd(880,.1); c.remove(); placing=k; say1(T2().place); }); }
+function placeAt(p){ const k=placing; placing=null; D.deco=D.deco||[]; D.deco.push({k,x:Math.round(clamp2(p.x,40,W-40))}); save(); [660,880,1100].forEach((f,i)=>setTimeout(()=>snd(f,.12,'sine',.1),i*90)); try{ confetti(14); }catch(e){} build(); say1('✨ '+T2().it[k]+'!'); }
+function nameCard(f,parent){ const used=new Set(D.fish.map(x=>x.nm).filter(Boolean)); const pool=T2().names.filter(n=>!used.has(n)); const opts=[]; while(opts.length<4&&pool.length) opts.push(pool.splice(R(pool.length),1)[0]);
+  const box=document.createElement('div'); box.className='row'; box.innerHTML=opts.map(n=>`<button class="rb-b" data-n="${n}">${n}</button>`).join(''); parent.appendChild(box);
+  box.querySelectorAll('[data-n]').forEach(b=>{ b.onclick=()=>{ f.nm=b.dataset.n; save(); sp(T2().nameSay(f.nm)); const h=parent.querySelector('h4'); if(h) h.innerHTML=`<b>${f.nm[0]}</b>${f.nm.slice(1)}`; box.remove(); build(); }; }); }
+function afterFeed(f){ /* pui: doi pești mari din aceeași specie, hrăniți azi, în același bazin — cel mult un pui pe zi */
+  if(D.baby!==today()){ const mates=D.fish.filter(x=>x.sp===f.sp&&x.tank===f.tank&&stage(x)===2&&x.fed===today()); if(mates.length>=2&&!SP[f.sp].pred&&D.fish.length<30){ D.baby=today(); D.fish.push({id:D.nid++,sp:f.sp,grow:0,fed:today(),tank:f.tank}); save(); setTimeout(()=>{ if(!ov) return; [523,659,784,1046].forEach((q,i)=>setTimeout(()=>snd(q,.14,'triangle',.1),i*110)); try{ confetti(20); }catch(e){} build(); say1('🥚 '+T2().baby(SP[f.sp].N[li()].toLowerCase())); },900); } }
+  /* o stea pe zi când toți peștii sunt sătui */
+  if(D.rew!==today()&&D.fish.length&&hungryCount()===0){ D.rew=today(); save(); setTimeout(()=>{ try{ stars++; renderBar(); }catch(e){} snd(1320,.18,'sine',.12); say1('⭐ '+T2().reward); },1600); } }
+
 /* ---------- acvariul ---------- */
 let ov=null, raf=0, tank='main', parts=[], actors=[], warned=false, msgT=0, night=false, dirt=[], saidDirt=false;
 let onDone=null;
 function open(o){ close(); onDone=o&&o.onClose||null; D.newN=0; save(); tank='main'; warned=false; ov=document.createElement('div'); ov.className='aq-ov';
   ov.innerHTML=`<div class="aq-top"><button class="aq-b" id="aq-close"></button><h3 id="aq-title"></h3><button class="aq-b" id="aq-eat"></button></div>
-   <div class="aq-top" style="justify-content:center"><button class="aq-b" id="aq-tmain"></button><button class="aq-b" id="aq-tpred"></button><button class="aq-b" id="aq-night"></button><button class="aq-b" id="aq-album"></button></div>
+   <div class="aq-top" style="justify-content:center"><button class="aq-b" id="aq-tmain"></button><button class="aq-b" id="aq-tpred"></button><button class="aq-b" id="aq-night"></button><button class="aq-b" id="aq-album"></button><button class="aq-b" id="aq-deco"></button><button class="aq-b" id="aq-play"></button></div>
    <div class="aq-tank" id="aq-tank"></div><div class="aq-msg" id="aq-msg"></div><div class="aq-pantry" id="aq-pantry"></div>`;
   document.body.appendChild(ov); const q=id=>ov.querySelector('#'+id);
   q('aq-close').onclick=close; q('aq-tmain').onclick=()=>{ tank='main'; build(); }; q('aq-tpred').onclick=()=>{ tank='pred'; build(); };
   q('aq-eat').onclick=()=>{ D.eat=!D.eat; save(); labels(); snd(600,.08); };
   q('aq-night').onclick=()=>{ night=!night; labels(); setNight(); say1(night?T().nightSay:T().daySay); };
-  q('aq-album').onclick=album;
+  q('aq-album').onclick=album; q('aq-deco').onclick=decoShop;
+  q('aq-play').onclick=()=>{ playOn=!playOn; playP=null; labels(); if(playOn) say1(T2().playSay); };
   night=false; saidDirt=false; build(); const h=hungryCount(); if(h) sp(h===1?T().hungry1:T().hungry(h)); else if(!D.fish.length) sp(T().empty); else if(dirt.length){ saidDirt=true; sp(T().dirty); } }
 function close(){ cancelAnimationFrame(raf); raf=0; if(ov){ ov.remove(); ov=null; } const f=onDone; onDone=null; if(f) try{ f(); }catch(e){} }
 function labels(){ const q=id=>ov.querySelector('#'+id); q('aq-close').textContent=T().close; q('aq-title').textContent=T().title; q('aq-eat').textContent=D.eat?T().eatOn:T().eatOff; q('aq-eat').classList.toggle('on',D.eat);
   q('aq-tmain').textContent=T().main+' ('+D.fish.filter(f=>f.tank==='main').length+')'; q('aq-tpred').textContent=T().pred+' ('+D.fish.filter(f=>f.tank==='pred').length+')';
-  q('aq-night').textContent=night?T().day:T().night; q('aq-album').textContent=T().album+' '+D.seen.length+'/'+KINDS.length; q('aq-tmain').classList.toggle('on',tank==='main'); q('aq-tpred').classList.toggle('on',tank==='pred'); pantry(); }
+  q('aq-night').textContent=night?T().day:T().night; q('aq-album').textContent=T().album+' '+D.seen.length+'/'+KINDS.length; q('aq-deco').textContent=T2().deco; q('aq-play').textContent=playOn?T2().playOn:T2().play; q('aq-play').classList.toggle('on',playOn); q('aq-tmain').classList.toggle('on',tank==='main'); q('aq-tpred').classList.toggle('on',tank==='pred'); pantry(); }
 function say1(t){ const m=ov&&ov.querySelector('#aq-msg'); if(m){ m.textContent=t; clearTimeout(msgT); msgT=setTimeout(()=>{ if(m) m.textContent=''; },5000); } sp(t); }
 function pantry(){ const p=ov.querySelector('#aq-pantry'); p.innerHTML=''; const lab=document.createElement('div'); lab.style.cssText='align-self:center;font-weight:800'; lab.textContent='🧺 '+T().pantry+':'; p.appendChild(lab);
   ['alg','worm','ins','plev'].forEach(k=>{ const b=document.createElement('button'); b.className='aq-food'; b.innerHTML=`<span class="ic">${k==='plev'?`<svg viewBox="-50 -30 100 60" style="width:1.3em;height:.8em">${fishSVG('plev')}</svg>`:FOOD[k].em}</span>${FOOD[k].n[li()]} <b>${D.food[k]||0}</b>`;
@@ -146,13 +195,14 @@ function build(){ cancelAnimationFrame(raf); labels(); parts=[];
   s+=`<rect width="${W}" height="${H}" fill="url(#aq-w)"/><path d="M0 440 Q 200 420 450 440 T 900 435 L900 480 L0 480Z" fill="#E7D3A1"/>`;
   [[60,'🌿'],[150,'🪨'],[300,'🌿'],[520,'🪸'],[690,'🌿'],[830,'🪨']].forEach(([x,e],i)=>s+=`<text x="${x}" y="${470-(i%2)*6}" font-size="${e==='🪨'?50:70}" opacity=".95">${tank==='pred'&&e==='🪸'?'🌿':e}</text>`);
   for(let i=0;i<10;i++) s+=`<circle cx="${R(W)}" cy="${R(H)}" r="${2+R(5)}" fill="rgba(255,255,255,.35)"><animate attributeName="cy" from="${H}" to="-10" dur="${4+R(6)}s" begin="-${R(6)}s" repeatCount="indefinite"/></circle>`;
+  if(tank==='main') s+=decoSVG();
   s+=`<g id="aq-parts"></g><g id="aq-fish"></g><rect id="aq-nightr" width="${W}" height="${H}" fill="#0A1430" opacity="0" pointer-events="none" style="transition:opacity .8s"/><g id="aq-ripple" pointer-events="none"></g><g id="aq-dirt" pointer-events="none"></g></svg>`; host.innerHTML=s;
   makeDirt(); setNight(); bindTank(host.querySelector('svg'));
   const g=host.querySelector('#aq-fish'), list=D.fish.filter(f=>f.tank===tank), show=list.slice(0,18);
   if(list.length>18){ host.insertAdjacentHTML('beforeend',`<div style="position:absolute;right:12px;top:10px;font-weight:800">${T().more(list.length-18)}</div>`); }
   if(!D.fish.length) host.insertAdjacentHTML('beforeend',`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;text-align:center;padding:20px">${T().empty}</div>`);
   actors=show.map(f=>{ const s=SP[f.sp]; const el=document.createElementNS('http://www.w3.org/2000/svg','g'); el.style.cursor='pointer';
-    el.innerHTML=`<g class="aq-body">${fishSVG(f.sp)}</g><text class="aq-th" x="0" y="-38" font-size="26" text-anchor="middle"></text>`; g.appendChild(el);
+    el.innerHTML=`<g class="aq-body">${fishSVG(f.sp)}</g><text class="aq-th" x="0" y="-38" font-size="26" text-anchor="middle"></text>${f.nm?`<text x="0" y="44" font-size="20" font-weight="800" text-anchor="middle" fill="#fff" stroke="#0E2A44" stroke-width="4" paint-order="stroke">${f.nm}</text>`:''}`; g.appendChild(el);
     const a={f,el,x:60+R(W-120),y:s.bottom?400+R(30):60+R(320),tx:0,ty:0,v:30+R(30),dir:1,flee:0,pause:0}; pickT(a); el.onclick=()=>card(a); return a; });
   let last=performance.now(); const loop=now=>{ const dt=Math.min(.12,(now-last)/1000); last=now; step(dt,now); raf=requestAnimationFrame(loop); }; raf=requestAnimationFrame(loop); }
 function setNight(){ const r=ov&&ov.querySelector('#aq-nightr'); if(r) r.setAttribute('opacity',night?.55:0); }
@@ -160,7 +210,9 @@ function makeDirt(){ const lvl=Math.min(3,days(D.clean||today(),today())); dirt=
   for(let i=0;i<lvl*7;i++){ const d={x:40+R(W-80),y:30+R(H-90),r:18+R(26),o:.55}; const c=document.createElementNS('http://www.w3.org/2000/svg','ellipse'); c.setAttribute('cx',d.x); c.setAttribute('cy',d.y); c.setAttribute('rx',d.r); c.setAttribute('ry',d.r*.75); c.setAttribute('fill',['#6E8F3A','#8A7A3A','#5E7F45'][i%3]); c.setAttribute('opacity',d.o); d.el=c; g.appendChild(c); dirt.push(d); } }
 function bindTank(svg){ let down=null, moved=false;
   const P=e=>{ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
-  svg.addEventListener('pointerdown',e=>{ if(e.target.closest('#aq-fish g')) return; down=P(e); moved=false; });
+  svg.addEventListener('pointerdown',e=>{ if(placing){ placeAt(P(e)); return; } if(playOn){ playP=P(e); return; } if(e.target.closest('#aq-fish g')) return; down=P(e); moved=false; });
+  svg.addEventListener('pointermove',e=>{ if(playOn&&(e.buttons||e.pointerType==='mouse')) playP=P(e); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>svg.addEventListener(ev,()=>{ if(playOn) playP=null; }));
   let lastP=null; svg.addEventListener('pointermove',e=>{ if(!down||!e.buttons) return; const p=P(e); if(Math.hypot(p.x-down.x,p.y-down.y)>10) moved=true; if(!moved) return; const q=lastP||down; const n=Math.max(1,Math.ceil(Math.hypot(p.x-q.x,p.y-q.y)/25)); for(let i=1;i<=n;i++) wipe({x:q.x+(p.x-q.x)*i/n,y:q.y+(p.y-q.y)*i/n}); lastP=p; });
   svg.addEventListener('pointerdown',()=>{ lastP=null; });
   svg.addEventListener('pointerup',e=>{ if(!down) return; const p=P(e); if(!moved) tapGlass(p); down=null; }); }
@@ -191,7 +243,7 @@ function drawParts(){ const g=ov&&ov.querySelector('#aq-parts'); if(!g) return;
   [...g.children].forEach(c=>{ if(!parts.some(p=>p.el===c)) c.remove(); }); }
 const bites=f=>f.bd===today()?(f.bn||0):0;
 function feed(a){ const f=a.f; if(f.fed!==today()){ f.grow=(f.grow||0)+1; } f.fed=today(); if(f.bd!==today()){ f.bd=today(); f.bn=0; } f.bn++; save(); a.excited=0; a.chomp=.4; snd(880,.08,'triangle',.08); setTimeout(()=>snd(1180,.08,'triangle',.08),90);
-  a.el.querySelector('.aq-th').textContent='❤️'; setTimeout(()=>{ if(a.el) a.el.querySelector('.aq-th').textContent=''; },1500); }
+  a.el.querySelector('.aq-th').textContent='❤️'; setTimeout(()=>{ if(a.el) a.el.querySelector('.aq-th').textContent=''; },1500); afterFeed(f); }
 const small=f=>!SP[f.sp].pred&&!SP[f.sp].em&&stage(f)===0;
 function step(dt,now){ if(!ov) return;
   parts.forEach(p=>{ if(p.live){ const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy); if(d<10){ p.tx=40+R(W-80); p.ty=60+R(320); } else { p.x+=dx/d*45*dt; p.y+=dy/d*45*dt; } } else if(p.y<445) p.y+=p.vy*dt; });
@@ -205,6 +257,7 @@ function step(dt,now){ if(!ov) return;
         tx=best.x; ty=best.y; v=D.eat?85:55; best.flee=1.5; best.fx=a.x; best.fy=a.y;
         if(!warned){ warned=true; say1(T().warn(SP[a.f.sp].N[li()])); }
         if(D.eat&&bd<26){ D.fish=D.fish.filter(f=>f!==best.f); actors=actors.filter(b=>b!==best); best.el.remove(); feed(a); say1(T().ate(SP[a.f.sp].N[li()],SP[best.f.sp].n[li()])); labels(); } } }
+    if(playOn&&playP&&!(s.bottom&&s.em)){ const ang=a.f.id*1.7; tx=playP.x+Math.cos(ang)*50; ty=clamp2(playP.y+Math.sin(ang)*30,40,420); v=140; if(Math.random()<.004){ const t=a.el.querySelector('.aq-th'); t.textContent='😄'; setTimeout(()=>{ if(t.textContent==='😄') t.textContent=''; },900); } }
     if(a.flee>0){ a.flee-=dt; const ax=a.x-(a.fx||0), ay=a.y-(a.fy||0), d=Math.hypot(ax,ay)||1; tx=a.x+ax/d*120; ty=clamp2(a.y+ay/d*60,40,420); v=110; }
     if(night){ if(a.f.sp==='somn') v*=1.6; else if(!parts.length) v*=.3; }
     const dx=tx-a.x, dy=ty-a.y, d=Math.hypot(dx,dy); if(d<8&&tx===a.tx){ pickT(a); }
@@ -217,14 +270,15 @@ function step(dt,now){ if(!ov) return;
   drawParts(); }
 const clamp2=(v,a,b)=>Math.max(a,Math.min(b,v));
 function card(a){ const f=a.f, s=SP[f.sp], hg=hunger(f), host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card';
-  const name=s.N[li()]; const dietStr=(s.diet||[]).map(k=>k==='plev'?'🐟':FOOD[k].em).join(' ');
+  const name=f.nm?f.nm+' · '+s.N[li()]:s.N[li()]; const dietStr=(s.diet||[]).map(k=>k==='plev'?'🐟':FOOD[k].em).join(' ');
   c.innerHTML=`<div><svg viewBox="-80 -55 160 110" style="width:min(260px,60vw);height:auto">${s.em?`<text x="0" y="22" font-size="80" text-anchor="middle">${s.em}</text>`:fishSVG(f.sp)}</svg>
     <h4><b>${name[0]}</b>${name.slice(1)}</h4><p>${s.fact[li()]}</p><p>${T().diet} ${dietStr}</p><p>${hg>=1?'🍽️ '+T().hungryS:'😊 '+T().happy} · 📏 ${T().size[stage(f)]}</p>
-    <div class="row"><button class="rb-b" id="aq-mv">${f.tank==='main'?T().move2pred:T().move2main}</button><button class="rb-b go" id="aq-ok">${T().ok}</button></div></div>`;
+    <div class="row"><button class="rb-b" id="aq-nm">${T2().name}</button><button class="rb-b" id="aq-mv">${f.tank==='main'?T().move2pred:T().move2main}</button><button class="rb-b go" id="aq-ok">${T().ok}</button></div></div>`;
   host.appendChild(c); sp(name+'. '+s.fact[li()]);
   c.querySelector('#aq-ok').onclick=()=>c.remove(); c.onclick=e=>{ if(e.target===c) c.remove(); };
+  c.querySelector('#aq-nm').onclick=e=>{ e.target.remove(); nameCard(f,c.firstElementChild); };
   c.querySelector('#aq-mv').onclick=()=>{ f.tank=f.tank==='main'?'pred':'main'; save(); c.remove(); snd(400,.15); build(); }; }
-window.RDAQ={open,close,add,pool,force,newCount,iconSVG,hungryCount,T:()=>T(),SP,fishSVG};
+window.RDAQ={open,close,add,pool,force,newCount,iconSVG,hungryCount,T:()=>T(),SP,fishSVG,_D:()=>D};
 (window.__LR=window.__LR||[]).push(()=>{ if(ov) try{ labels(); }catch(e){} });
 })();
 </script>
