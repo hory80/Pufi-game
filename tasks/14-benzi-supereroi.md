@@ -489,7 +489,16 @@ The open chest is full of books and cookies; Pufi shares a cookie with the happy
 
 ## Raport (completează Codex)
 
-- Instrument folosit:
-- Transparență reală sau magenta:
-- Etape terminate:
-- Imagini regenerate sau nereușite:
+- Am generat ilustrațiile cu generatorul de imagini OpenAI, folosind fiecare prompt urmat de „Stil comun”. De la `p2` încolo am inclus caseta precedentă în toate cele 64 de cazuri. Pentru scenele cu multe personaje am grupat fișe pe planșe temporare, ca să încapă în limita de cinci referințe. Unele personaje secundare au apărut prin continuitatea cu decorul sau caseta precedentă, fără fișă separată, de exemplu Super Pufi în `ep05/p6`.
+- Toate cele 10 fișe de personaj au fundal transparent real, fără magenta. Am verificat canalul alfa și conturul vizibil. Cele două locuri, cele opt coperte și cele 72 de casete au fundal plin. Toate cele 92 de PNG-uri au 1024 × 1024 px, verificat cu `sips`.
+- Am terminat etapele 1–4 în ordinea cerută. Fiecare dintre cele opt planșe `_sheet.png` are coperta în stânga și casetele în ordine, pe două rânduri. Am verificat vizual imaginile și planșele. Nu am observat text, litere, cifre, baloane de dialog, sigle sau rame. Balonul roșu din `ep06/p1` este obiectul din poveste.
+- Am regenerat următoarele imagini, de cel mult trei ori fiecare. Nu lipsește niciun fișier.
+  - Fișele `giant-toy-robot`, `goat-kid`, `city` și `hq`.
+  - `ep05` — p3, p6, p9, p10. `ep06` — p1, p3, p4, p6.
+  - `ep07` — p4, p5. `ep08` — p1.
+  - `ep09` — coperta, p3, p5, p9. `ep10` — p1, p3, p9. `ep03` — p1.
+- Diferențe vizuale rămase după selecție
+  - Iedul are clopoțel auriu pe panglică roșie. Ambele fișe de loc includ și echipa.
+  - În `ep05/p3`, Pufi trece deja de la pijama la eșarfă. În p10 stă în picioare pe acoperiș. În `ep07/p5` se vede un rezervor și în prim-plan.
+  - În `ep09/p5` echipa se apropie de turn. În p6 nu se distinge clar dacă volumul fără text este cu susul în jos.
+- La integrarea baloanelor, verificați în special marginea treimii superioare în `ep06/p1` (balonul de jucărie), `ep08/p1–p3` (antena), `ep09/p5` (fereastra din dreapta) și `ep10/p9` (cupola). Centrul de sus este liber. Am verificat imaginile separat de joc, înaintea adăugării dialogurilor.
