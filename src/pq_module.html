@@ -203,7 +203,7 @@ let LI=0, W=null, MAIN=null, ROOMS={}, P=null, parts=[], camX=0, time=0, state='
 const keys={l:false,r:false,d:false,j:false}; let jumpPress=false, downPress=false;
 function newP(x,y){ return {x,y:y-40,w:30,h:40,vx:0,vy:0,ground:false,face:1,big:false,inv:0,rain:0,coyote:0,jumps:0,buf:0,sq:0,run:0,on:null,growT:0}; }
 function startLevel(i,keepCp){ LI=i; const L=LV(i); MAIN=L.main; ROOMS=L.rooms; W=MAIN; parts=[]; bumps={}; medals=new Set(); sc=0; hearts=3; if(!keepCp) cpX=null;
-  P=newP((cpX!=null?cpX:W.spawn.x*TS),GY*TS); state='play'; camX=Math.max(0,P.x-200); $('mapOv').hidden=true; $('winOv').hidden=true; hud(); sp(X().start(i+1,LNAME(i))); }
+  P=newP((cpX!=null?cpX:W.spawn.x*TS),GY*TS); state='play'; camX=Math.max(0,P.x-200); $('mapOv').hidden=true; $('winOv').hidden=true; hud(); sp(X().start(i+1,LNAME(i))); pqWake(); }
 function toast(t){ const e=$('toast'); e.textContent=t; e.style.opacity=1; toastT=2.6; }
 function hud(){ $('hearts').textContent='❤️'.repeat(Math.max(0,hearts))+'🤍'.repeat(Math.max(0,3-hearts)); $('stars').textContent='⭐ '+sc; $('medals').textContent=[0,1,2].map(k=>medals.has(k)?'🌟':'☆').join(''); $('lvl').textContent=X().lvl(LI+1); }
 
@@ -311,7 +311,7 @@ function camFollow(dt){ const tgt=P.x+P.w/2-VW*.4, mx=Math.max(0,W.w*TS-VW); cam
 
 /* ---------- desen ---------- */
 function resize(){ CW=innerWidth; CH=innerHeight; dpr=Math.min(devicePixelRatio||1,2); cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr); scale=Math.min(CH/(ROWS*TS),CW/(10*TS)); VW=CW/scale; offY=CH-ROWS*TS*scale; }
-addEventListener('resize',resize);
+addEventListener('resize',()=>{ resize(); try{ if(!pqLoop&&!root.hidden&&W) drawWorld(); }catch(e){} });
 function rr(x,y,w,h,r){ g2.beginPath(); if(g2.roundRect) g2.roundRect(x,y,w,h,r); else g2.rect(x,y,w,h); }
 function starPath(x,y,r,rot){ g2.beginPath(); for(let i=0;i<10;i++){ const a=(rot||0)-Math.PI/2+i*Math.PI/5, q=i%2?r*.45:r; g2.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } g2.closePath(); }
 function drawStar(x,y,r,rot,fill){ starPath(x,y,r,rot); g2.fillStyle=fill||'#FFC83D'; g2.fill(); g2.strokeStyle='#E09B12'; g2.lineWidth=2.5; g2.stroke(); }
@@ -414,13 +414,15 @@ $('mute').onclick=()=>{ muted=!muted; try{ localStorage.setItem('pq_mute',muted?
 $('exit').onclick=()=>{ state='map'; root.hidden=true; try{ speechSynthesis.cancel(); }catch(e){} };
 
 /* ---------- buclă (protejată: o eroare nu mai blochează jocul) ---------- */
-let lastT=performance.now();
+let lastT=performance.now(), wonT=0;
 function loop(now){ try{ const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
-    if(!root.hidden&&W){ if(state!=='map'){ const n=Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) step(dt/n); } else time+=dt; drawWorld(); } }
+    if(!root.hidden&&W){ if(state!=='map'){ const n=Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) step(dt/n); } else time+=dt; drawWorld(); }
+    /* meniul nivelurilor și ecranul de final acoperă lumea: desenăm un singur cadru (fundal static) și oprim bucla */
+    if(state==='map'||(state==='won'&&!$('winOv').hidden&&(wonT+=dt)>2.5)){ pqLoop=false; return; } else if(state!=='won') wonT=0; }
   catch(err){ try{ console.warn('pq',err); if(P){ unstick(P); state=state==='map'?'map':'play'; anim=null; } }catch(_){} }
   if(root.hidden||document.hidden) pqLoop=false; else requestAnimationFrame(loop); }
 /* bucla stă oprită cât jocul e ascuns (baterie); pornește din nou la deschidere sau la revenirea în aplicație */
-let pqLoop=true; const pqWake=()=>{ if(!pqLoop&&!root.hidden&&!document.hidden){ pqLoop=true; lastT=performance.now(); requestAnimationFrame(loop); } };
+let pqLoop=true; const pqWake=()=>{ if(!pqLoop&&!root.hidden&&!document.hidden){ wonT=0; pqLoop=true; lastT=performance.now(); requestAnimationFrame(loop); } };
 new MutationObserver(pqWake).observe(root,{attributes:true,attributeFilter:['hidden']}); document.addEventListener('visibilitychange',pqWake);
 resize(); MAIN=W=LV(0).main; P=newP(2*TS,GY*TS); requestAnimationFrame(loop);
 (window.__LR=window.__LR||[]).push(()=>{ if(!root.hidden&&state==='map') showMap(); });

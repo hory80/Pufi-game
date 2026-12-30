@@ -9,17 +9,18 @@
 #arch svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;-webkit-user-select:none;user-select:none}
 #arch .ar-isl{cursor:pointer}
 #arch .ar-quest{cursor:pointer}
-#arch .ar-qring{animation:arSpin 12s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
-#arch .ar-isl .ar-bob{animation:arBob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+/* animațiile decorative ale hărții merg în pași de 0,1 s (10 cadre/s): arată la fel de vii, dar harta se redesenează de 6× mai rar */
+#arch .ar-qring{animation:arSpin 12s steps(120) infinite;transform-box:fill-box;transform-origin:50% 50%}
+#arch .ar-isl .ar-bob{animation:arBob 3.2s steps(16) infinite;transform-box:fill-box;transform-origin:50% 100%}
 #arch .ar-isl:active .ar-bob,#arch .ar-isl.tap .ar-bob{animation:arTap .45s cubic-bezier(.3,1.6,.5,1)}
-#arch .ar-sw{animation:arSpin 3.5s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
-#arch .ar-glow{animation:arGlow 2.2s ease-in-out infinite}
-#arch .ar-tw{animation:arTw 1.8s ease-in-out infinite}
-#arch .ar-wv{animation:arWave 7s linear infinite}
-#arch .ar-cl{animation:arCloud 60s linear infinite}
+#arch .ar-sw{animation:arSpin 3.6s steps(36) infinite;transform-box:fill-box;transform-origin:50% 50%}
+#arch .ar-glow{animation:arGlow 2.2s steps(11) infinite}
+#arch .ar-tw{animation:arTw 1.8s steps(9) infinite}
+#arch .ar-wv{animation:arWave 8s steps(80) infinite}
+#arch .ar-cl{animation:arCloud 60s steps(600) infinite}
 #arch .ar-boat{transition:transform .75s cubic-bezier(.45,.05,.35,1)}
-#arch .ar-boat .ar-rock{animation:arRock 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
-#arch .ar-hot{animation:arHot 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+#arch .ar-boat .ar-rock{animation:arRock 2.4s steps(12) infinite;transform-box:fill-box;transform-origin:50% 90%}
+#arch .ar-hot{animation:arHot 1s steps(5) infinite;transform-box:fill-box;transform-origin:50% 50%}
 #hm-gear{font:inherit;font-size:1.3rem;border:none;background:#fff;border-radius:999px;width:46px;height:46px;box-shadow:0 4px 0 rgba(36,50,95,.18);cursor:pointer;position:relative}
 #hm-gear.hm-warn::after{content:'!';position:absolute;top:-4px;right:-4px;background:#FF5D7A;color:#fff;border-radius:50%;width:20px;height:20px;font-size:14px;font-weight:800;line-height:20px}
 #ar-portal{position:fixed;inset:0;z-index:96;pointer-events:none;clip-path:circle(0 at var(--x) var(--y));transition:clip-path .62s cubic-bezier(.6,.05,.4,1),opacity .35s ease}
@@ -44,7 +45,7 @@ body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;paddin
 .wp-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
 .wp-svg .lit{filter:drop-shadow(0 0 6px #FFD43B)}
 .wp-svg .nx{animation:wpDash 1s linear infinite}
-.wp-pufi{position:absolute;z-index:2;width:clamp(44px,7vh,64px);height:auto;pointer-events:none;animation:wpHop 1.1s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.wp-pufi{position:absolute;z-index:2;will-change:transform;width:clamp(44px,7vh,64px);height:auto;pointer-events:none;animation:wpHop 1.2s steps(6) infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
 .wbg-on .wp-host>button.wp-cur{box-shadow:0 0 0 5px #FFD43B,0 7px 0 rgba(36,50,95,.22),0 10px 22px rgba(36,50,95,.18)!important}
 .wbg-on .wp-host>button.wp-done::before{content:'✓';position:absolute;top:-10px;left:-8px;width:26px;height:26px;border-radius:50%;background:#3BC48A;color:#fff;font-weight:800;font-size:16px;line-height:26px;text-align:center;box-shadow:0 2px 0 #24935F}
 @keyframes wpDash{to{stroke-dashoffset:-28}}
@@ -58,7 +59,7 @@ body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;paddin
 .wbg-on .wm-on>.wm-st{position:absolute!important;margin:0!important;width:var(--wm-s)!important;min-width:0!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;transition:left .35s ease,top .35s ease;animation:wmPop .45s cubic-bezier(.3,1.5,.5,1) both}
 .wbg-on .wm-on>.wm-st .ic{width:var(--wm-s);height:var(--wm-s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F1F4FB);display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--wm-s)*.5)!important;line-height:1;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 5px #fff,0 10px 18px rgba(36,50,95,.25);margin:0!important}
 .wbg-on .wm-on>.wm-st.wp-done .ic{box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 6px #FFD43B,0 10px 18px rgba(36,50,95,.25)}
-.wbg-on .wm-on>.wm-st.wp-cur .ic{animation:wmCur 1.2s ease-in-out infinite;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 7px #FFB703,0 0 26px 8px rgba(255,212,59,.8)}
+.wbg-on .wm-on>.wm-st.wp-cur .ic{animation:wmCur 1.2s steps(6) infinite;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 7px #FFB703,0 0 26px 8px rgba(255,212,59,.8)}
 .wbg-on .wm-on>.wm-st.wp-cur{box-shadow:none!important}
 .wbg-on .wm-on>.wm-st::before{display:none!important}
 .wbg-on .wm-on>.wm-st .t,.wbg-on .wm-on>.wm-st .nm{background:rgba(255,255,255,.95);border-radius:999px;padding:3px 10px;font-size:clamp(.72rem,1.6vw,.95rem)!important;line-height:1.15;max-width:calc(var(--wm-s)*1.5);text-align:center;box-shadow:0 3px 0 rgba(36,50,95,.15);white-space:normal}
@@ -120,7 +121,7 @@ let por=false, boat=[0,0], busy=false, cur=null;
 
 /* un portal desenat: arcadă din piatră colorată, vârtej care se rotește, sclipiri după nivel */
 function portal(k,x,y,s,lv){ const [c,c2]=W[k], id='ap'+k; let sp='';
-  for(let i=0;i<2+lv*2;i++){ const a=-Math.PI*(.1+.8*i/(1+lv*2)), r=66+(i%2)*14; sp+=`<text class="ar-tw" x="${(Math.cos(a)*r).toFixed(1)}" y="${(Math.sin(a)*r-40).toFixed(1)}" font-size="${14+(i%3)*4}" text-anchor="middle" style="animation-delay:${(i*.37).toFixed(2)}s">✦</text>`; }
+  for(let i=0;i<2+lv*2;i++){ const a=-Math.PI*(.1+.8*i/(1+lv*2)), r=66+(i%2)*14; sp+=`<text class="ar-tw" x="${(Math.cos(a)*r).toFixed(1)}" y="${(Math.sin(a)*r-40).toFixed(1)}" font-size="${14+(i%3)*4}" text-anchor="middle" style="animation-delay:${(i*.4).toFixed(1)}s">✦</text>`; }
   return `<g transform="translate(${x} ${y}) scale(${s})">
     <defs><radialGradient id="${id}g"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
       <clipPath id="${id}c"><path d="M-34 0 V-58 A34 34 0 0 1 34 -58 V0 Z"/></clipPath></defs>
@@ -133,12 +134,12 @@ function portal(k,x,y,s,lv){ const [c,c2]=W[k], id='ap'+k; let sp='';
 
 /* insula provizorie (desen) sau imaginea insulei din task 10, dacă există */
 function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:1; let labY=center?78:62;
-  let g=`<g class="ar-isl" data-k="${k}" transform="translate(${x} ${y})"><g class="ar-bob" style="animation-delay:${(x%7)*.3}s">`;
+  let g=`<g class="ar-isl" data-k="${k}" transform="translate(${x} ${y})"><g class="ar-bob" style="animation-delay:${(Math.round(x)%7)*.3}s">`;
   if(own){ const [w,h]=dims('w-'+k), ww=SZ2[por?'por':'land'][center?1:0], hh=ww*h/w; labY=hh*.2+24;
     g+=`<image href="${own}" x="${-ww/2}" y="${-hh*.78}" width="${ww}" height="${hh}"/>`;
     if(!center){ const [fx,fy]=PF[k], px=-ww/2+fx*ww, py=-hh*.78+fy*hh, r=ww*.1, c=W[k][0];
-      g+=`<defs><radialGradient id="arpg${k}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${px}" cy="${py}" r="${r*1.6}" fill="url(#arpg${k})" class="ar-glow" style="mix-blend-mode:screen"/>`;
-      let sp=''; for(let i=0;i<2+lv*2;i++){ const a=Math.PI*2*i/(2+lv*2)-Math.PI/2, rr=r*(1.5+(i%2)*.4); sp+=`<text class="ar-tw" x="${(px+Math.cos(a)*rr).toFixed(1)}" y="${(py+Math.sin(a)*rr+6).toFixed(1)}" font-size="${16+(i%3)*5}" text-anchor="middle" style="animation-delay:${(i*.37).toFixed(2)}s">✦</text>`; }
+      g+=`<defs><radialGradient id="arpg${k}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${px}" cy="${py}" r="${r*1.6}" fill="url(#arpg${k})" class="ar-glow" opacity=".8"/>`;
+      let sp=''; for(let i=0;i<2+lv*2;i++){ const a=Math.PI*2*i/(2+lv*2)-Math.PI/2, rr=r*(1.5+(i%2)*.4); sp+=`<text class="ar-tw" x="${(px+Math.cos(a)*rr).toFixed(1)}" y="${(py+Math.sin(a)*rr+6).toFixed(1)}" font-size="${16+(i%3)*5}" text-anchor="middle" style="animation-delay:${(i*.4).toFixed(1)}s">✦</text>`; }
       g+=`<g fill="#FFF3A6" pointer-events="none">${sp}</g>`; } }
   else { g+=`<ellipse cx="0" cy="8" rx="${158*sc}" ry="${50*sc}" fill="#fff" opacity=".55" class="ar-glow"/>
       <ellipse cx="0" cy="0" rx="${148*sc}" ry="${46*sc}" fill="#F6D58A"/><ellipse cx="0" cy="-8" rx="${124*sc}" ry="${36*sc}" fill="#7BD35A"/><ellipse cx="-10" cy="-14" rx="${96*sc}" ry="${24*sc}" fill="#94E06F" opacity=".7"/>`;
@@ -156,11 +157,11 @@ function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:
 
 function sea(Wd,Hd,night){ const top=night?'#14306B':'#8EE0FF', bot=night?'#0B1A42':'#1E95D6';
   let s=`<defs><linearGradient id="arSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect x="-1200" y="-1200" width="${Wd+2400}" height="${Hd+2400}" fill="${bot}"/><rect x="-1200" y="-1200" width="${Wd+2400}" height="1200" fill="${top}"/><rect x="-1200" width="${Wd+2400}" height="${Hd}" fill="url(#arSea)"/>`;
-  for(let r=-3;r<Math.ceil(Hd/120)+3;r++){ const y=60+r*120+(r%2)*30; let d=`M-900 ${y}`; for(let x=-900;x<Wd+1100;x+=100) d+=` q25 -12 50 0 t50 0`; s+=`<path class="ar-wv" d="${d}" fill="none" stroke="#fff" stroke-opacity="${night?.12:.28}" stroke-width="4" stroke-linecap="round" style="animation-duration:${6+r%3*2}s;animation-delay:-${r*1.3}s"/>`; }
-  for(let i=0;i<(night?40:18);i++){ const x=(i*397)%Wd, y=(i*233)%Hd; s+=`<circle class="ar-tw" cx="${x}" cy="${y}" r="${night?2.5:3.5}" fill="#fff" opacity=".8" style="animation-delay:${(i*.29)%2}s"/>`; }
-  if(!night) for(let i=0;i<3;i++) s+=`<g class="ar-cl" style="animation-delay:-${i*20}s;animation-duration:${50+i*15}s" opacity=".85"><g transform="translate(0 ${60+i*Hd/3.2})"><ellipse cx="0" cy="0" rx="70" ry="26" fill="#fff"/><ellipse cx="40" cy="-16" rx="44" ry="26" fill="#fff"/><ellipse cx="-34" cy="-10" rx="36" ry="22" fill="#fff"/></g></g>`;
+  for(let r=-3;r<Math.ceil(Hd/120)+3;r++){ const y=60+r*120+(r%2)*30; let d=`M-900 ${y}`; for(let x=-900;x<Wd+1100;x+=100) d+=` q25 -12 50 0 t50 0`; s+=`<path class="ar-wv" d="${d}" fill="none" stroke="#fff" stroke-opacity="${night?.12:.28}" stroke-width="4" stroke-linecap="round" style="animation-duration:${6+r%3*2}s;animation-timing-function:steps(${(6+r%3*2)*10});animation-delay:-${(r*1.3).toFixed(1)}s"/>`; }
+  for(let i=0;i<(night?40:18);i++){ const x=(i*397)%Wd, y=(i*233)%Hd; s+=`<circle class="ar-tw" cx="${x}" cy="${y}" r="${night?2.5:3.5}" fill="#fff" opacity=".8" style="animation-delay:${((i*.3)%2).toFixed(1)}s"/>`; }
+  if(!night) for(let i=0;i<3;i++) s+=`<g class="ar-cl" style="animation-delay:-${i*20}s;animation-duration:${50+i*15}s;animation-timing-function:steps(${(50+i*15)*10})" opacity=".85"><g transform="translate(0 ${60+i*Hd/3.2})"><ellipse cx="0" cy="0" rx="70" ry="26" fill="#fff"/><ellipse cx="40" cy="-16" rx="44" ry="26" fill="#fff"/><ellipse cx="-34" cy="-10" rx="36" ry="22" fill="#fff"/></g></g>`;
   else s+=`<text x="${Wd-120}" y="120" font-size="80">🌙</text>`;
-  s+=`<text x="${Wd*.47}" y="${Hd*.28}" font-size="40" class="ar-tw" style="animation-duration:5s">🐬</text><text x="${Wd*.1}" y="${Hd*.5}" font-size="34" class="ar-tw" style="animation-duration:7s">🐟</text><text x="${Wd*.86}" y="${Hd*.5}" font-size="40" class="ar-tw" style="animation-duration:6s">🐳</text>`;
+  s+=`<text x="${Wd*.47}" y="${Hd*.28}" font-size="40" class="ar-tw" style="animation-duration:5s;animation-timing-function:steps(25)">🐬</text><text x="${Wd*.1}" y="${Hd*.5}" font-size="34" class="ar-tw" style="animation-duration:7s;animation-timing-function:steps(35)">🐟</text><text x="${Wd*.86}" y="${Hd*.5}" font-size="40" class="ar-tw" style="animation-duration:6s;animation-timing-function:steps(30)">🐳</text>`;
   return s; }
 
 function boatSVG(){ const pu=imgURL('pufi-idle'); let p=''; if(pu){ const [w,h]=dims('pufi-idle'), hh=84, ww=hh*w/h; p=`<image href="${pu}" x="${-ww/2+4}" y="${-hh-8}" width="${ww}" height="${hh}"/>`; } else p='<text x="0" y="-14" font-size="50" text-anchor="middle">🦊</text>';

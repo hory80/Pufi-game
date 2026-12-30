@@ -165,7 +165,7 @@ const AQ2={
 const T2=()=>AQ2[lang]||AQ2.en;
 let playOn=false, playP=null, placing=null;
 function decoSVG(){ return (D.deco||[]).map(d=>{ const o=DECO[d.k]; if(!o) return ''; const y=o.top?40:452; const pic=aqImg(o.im)?imgAt(o.im,d.x,o.top?o.ih-6:468,o.ih):'';
-  return (pic||`<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`)+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"><animate attributeName="cy" from="420" to="-10" dur="${2.4+i*.4}s" begin="-${i*.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${d.x};${d.x+8};${d.x-6};${d.x}" dur="1.6s" repeatCount="indefinite"/></circle>`).join(''):''); }).join(''); }
+  return (pic||`<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`)+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle class="aq-bb" data-x="${d.x}" data-y0="420" data-d="${2.4+i*.4}" data-o="${i*.7}" data-w="1" cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"/>`).join(''):''); }).join(''); }
 function decoShop(){ const host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card'; const st=(typeof stars==='number')?stars:0;
   c.innerHTML=`<div><h4>${T2().decoT}</h4><p>⭐ ${st}</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.keys(DECO).map(k=>{ const full=dOwn(k)>=DMAX, pr=dPrice(k); return `<button class="aq-food" data-k="${k}" style="flex-direction:column;min-width:96px;${full?'opacity:.5':''}"><span class="ic" style="font-size:2.2em">${decoIcon(k)}</span><span>${T2().it[k]}</span><b>${full?'✓':'⭐ '+pr}</b>${dOwn(k)?`<small>×${dOwn(k)}</small>`:''}</button>`; }).join('')}</div><div class="row"><button class="rb-b go" id="aq-dok">👍</button></div></div>`;
   host.appendChild(c); c.querySelector('#aq-dok').onclick=()=>c.remove(); sp(T2().decoT);
@@ -214,17 +214,20 @@ function build(){ cancelAnimationFrame(raf); labels(); parts=[];
     base.forEach(([k,x,yb,h])=>s+=imgAt(k,x,yb,h)); }
   else { s+=`<rect width="${W}" height="${H}" fill="url(#aq-w)"/><path d="M0 440 Q 200 420 450 440 T 900 435 L900 480 L0 480Z" fill="#E7D3A1"/>`;
   [[60,'🌿'],[150,'🪨'],[300,'🌿'],[520,'🪸'],[690,'🌿'],[830,'🪨']].forEach(([x,e],i)=>s+=`<text x="${x}" y="${470-(i%2)*6}" font-size="${e==='🪨'?50:70}" opacity=".95">${tank==='pred'&&e==='🪸'?'🌿':e}</text>`); }
-  for(let i=0;i<10;i++) s+=`<circle cx="${R(W)}" cy="${R(H)}" r="${2+R(5)}" fill="rgba(255,255,255,.35)"><animate attributeName="cy" from="${H}" to="-10" dur="${4+R(6)}s" begin="-${R(6)}s" repeatCount="indefinite"/></circle>`;
+  for(let i=0;i<10;i++){ const x=R(W); s+=`<circle class="aq-bb" data-x="${x}" data-y0="${H}" data-d="${4+R(6)}" data-o="${R(6)}" data-w="0" cx="${x}" cy="${R(H)}" r="${2+R(5)}" fill="rgba(255,255,255,.35)"/>`; }
   if(tank==='main') s+=decoSVG();
   s+=`<g id="aq-parts"></g><g id="aq-fish"></g><rect id="aq-nightr" width="${W}" height="${H}" fill="#0A1430" opacity="0" pointer-events="none" style="transition:opacity .8s"/><g id="aq-ripple" pointer-events="none"></g><g id="aq-dirt" pointer-events="none"></g></svg>`; host.innerHTML=s;
   makeDirt(); setNight(); bindTank(host.querySelector('svg'));
   const g=host.querySelector('#aq-fish'), list=D.fish.filter(f=>f.tank===tank), show=list.slice(0,18);
   if(list.length>18){ host.insertAdjacentHTML('beforeend',`<div style="position:absolute;right:12px;top:10px;font-weight:800">${T().more(list.length-18)}</div>`); }
   if(!D.fish.length) host.insertAdjacentHTML('beforeend',`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;text-align:center;padding:20px">${T().empty}</div>`);
+  bubs=[...ov.querySelectorAll('#aq-tank .aq-bb')].map(el=>({el,x:+el.dataset.x,y0:+el.dataset.y0,d:+el.dataset.d,o:+el.dataset.o,w:+el.dataset.w}));
   actors=show.map(f=>{ const s=SP[f.sp]; const el=document.createElementNS('http://www.w3.org/2000/svg','g'); el.style.cursor='pointer';
     el.innerHTML=`<g class="aq-body">${fishSVG(f.sp)}</g><text class="aq-th" x="0" y="-38" font-size="26" text-anchor="middle"></text>${f.nm?`<text x="0" y="44" font-size="20" font-weight="800" text-anchor="middle" fill="#fff" stroke="#0E2A44" stroke-width="4" paint-order="stroke">${f.nm}</text>`:''}`; g.appendChild(el);
     const a={f,el,x:60+R(W-120),y:s.bottom?400+R(30):60+R(320),tx:0,ty:0,v:30+R(30),dir:1,flee:0,pause:0}; pickT(a); el.onclick=()=>card(a); return a; });
-  let last=performance.now(); const loop=now=>{ const dt=Math.min(.12,(now-last)/1000); last=now; step(dt,now); raf=requestAnimationFrame(loop); }; raf=requestAnimationFrame(loop); }
+  let last=performance.now(); const loop=now=>{ raf=requestAnimationFrame(loop); if(document.hidden) { last=now; return; }
+    const busy=playOn||parts.length||actors.some(a=>a.flee>0||a.chomp>0); if(!busy&&now-last<38) return;
+    const dt=Math.min(.12,(now-last)/1000); last=now; step(dt,now); }; raf=requestAnimationFrame(loop); }
 function setNight(){ const r=ov&&ov.querySelector('#aq-nightr'); if(r) r.setAttribute('opacity',night?.55:0); }
 function makeDirt(){ const lvl=Math.min(3,days(D.clean||today(),today())); dirt=[]; const g=ov.querySelector('#aq-dirt'); if(!g) return; g.innerHTML='';
   for(let i=0;i<lvl*7;i++){ const d={x:40+R(W-80),y:30+R(H-90),r:18+R(26),o:.55}; const c=document.createElementNS('http://www.w3.org/2000/svg','ellipse'); c.setAttribute('cx',d.x); c.setAttribute('cy',d.y); c.setAttribute('rx',d.r); c.setAttribute('ry',d.r*.75); c.setAttribute('fill',['#6E8F3A','#8A7A3A','#5E7F45'][i%3]); c.setAttribute('opacity',d.o); d.el=c; g.appendChild(c); dirt.push(d); } }
@@ -259,13 +262,15 @@ function drop(k){ if(!(D.food[k]>0)) return; D.food[k]--; save(); pantry(); snd(
   drawParts(); }
 function drawParts(){ const g=ov&&ov.querySelector('#aq-parts'); if(!g) return;
   parts.forEach(p=>{ if(!p.el){ p.el=document.createElementNS('http://www.w3.org/2000/svg','g'); p.el.innerHTML=p.k==='plev'?`<g class="pb">${fishSVG('plev')}</g>`:`<text y="9" font-size="26" text-anchor="middle">${FOOD[p.k].em}</text>`; g.appendChild(p.el); }
-    p.el.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); if(p.k==='plev') p.el.firstChild.setAttribute('transform',`scale(${(p.tx>p.x?1:-1)*.45} .45)`); });
-  [...g.children].forEach(c=>{ if(!parts.some(p=>p.el===c)) c.remove(); }); }
+    setA(p.el,'transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); if(p.k==='plev') setA(p.el.firstChild,'transform',`scale(${(p.tx>p.x?1:-1)*.45} .45)`); });
+  if(g.children.length!==parts.length||parts.some(p=>p.el.parentNode!==g)) [...g.children].forEach(c=>{ if(!parts.some(p=>p.el===c)) c.remove(); }); }
 const bites=f=>f.bd===today()?(f.bn||0):0;
 function feed(a){ const f=a.f; if(f.fed!==today()){ f.grow=(f.grow||0)+1; } f.fed=today(); if(f.bd!==today()){ f.bd=today(); f.bn=0; } f.bn++; save(); a.excited=0; a.chomp=.4; snd(880,.08,'triangle',.08); setTimeout(()=>snd(1180,.08,'triangle',.08),90);
   a.el.querySelector('.aq-th').textContent='❤️'; setTimeout(()=>{ if(a.el) a.el.querySelector('.aq-th').textContent=''; },1500); afterFeed(f); }
 const small=f=>!SP[f.sp].pred&&!SP[f.sp].em&&stage(f)===0;
-function step(dt,now){ if(!ov) return;
+let bubs=[];
+function bubbles(now){ const t=now/1000; bubs.forEach(b=>{ const k=((t+b.o)/b.d)%1; setA(b.el,'cy',(b.y0-(b.y0+10)*k).toFixed(1)); if(b.w){ const q=(t%1.6)/1.6; setA(b.el,'cx',(b.x+(q<1/3?q*24:q<2/3?8-(q-1/3)*42:-6+(q-2/3)*18)).toFixed(1)); } }); }
+function step(dt,now){ if(!ov) return; bubbles(now);
   parts.forEach(p=>{ if(p.live){ const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy); if(d<10){ p.tx=40+R(W-80); p.ty=60+R(320); } else { p.x+=dx/d*45*dt; p.y+=dy/d*45*dt; } } else if(p.y<445) p.y+=p.vy*dt; });
   const preds=actors.filter(a=>SP[a.f.sp].pred&&hunger(a.f)>=1);
   actors.forEach(a=>{ const s=SP[a.f.sp], hg=hunger(a.f); let tx=a.tx, ty=a.ty, v=a.v;
@@ -284,11 +289,15 @@ function step(dt,now){ if(!ov) return;
     else if(d>1){ const sv=v*(hg>=2?.6:1); a.x+=dx/d*Math.min(sv*dt,d); a.y+=dy/d*Math.min(sv*dt,d); if(Math.abs(dx)>3) a.dir=dx<0?-1:1; }
     a.x=clamp2(a.x,30,W-30); a.y=clamp2(a.y,30,450);
     if(a.chomp>0) a.chomp-=dt; const sc=(s.sz||1)*[.6,.85,1.1][stage(a.f)]*(s.em?.9:1)*.9*(a.chomp>0?1+Math.sin(a.chomp*40)*.08:1), wob=Math.sin(now/300+a.f.id)*3;
-    a.el.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(a.y+wob).toFixed(1)})`);
-    a.el.querySelector('.aq-body').setAttribute('transform',`scale(${(s.em?1:a.dir)*sc} ${sc})`); a.el.querySelector('.aq-body').setAttribute('opacity',hg>=2?.7:1);
-    const th=a.el.querySelector('.aq-th'), cur=th.textContent; if(cur===''||cur==='💭🍽️'||cur==='💤') th.textContent=night&&a.f.sp!=='somn'&&!parts.length?'💤':(hg>=1&&Math.floor(now/1800+a.f.id)%3===0?'💭🍽️':''); });
+    const bd=a.bd||(a.bd=a.el.querySelector('.aq-body')), th=a.th||(a.th=a.el.querySelector('.aq-th'));
+    setA(a.el,'transform',`translate(${a.x.toFixed(1)} ${(a.y+wob).toFixed(1)})`);
+    setA(bd,'transform',`scale(${(s.em?1:a.dir)*sc} ${sc.toFixed(3)})`); setA(bd,'opacity',hg>=2?'.7':'1');
+    const cur=th.textContent; if(cur===''||cur==='💭🍽️'||cur==='💤') setTx(th,night&&a.f.sp!=='somn'&&!parts.length?'💤':(hg>=1&&Math.floor(now/1800+a.f.id)%3===0?'💭🍽️':'')); });
   drawParts(); }
 const clamp2=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* scriem în SVG doar când valoarea chiar se schimbă (memorăm ultima valoare pe element) */
+function setA(el,k,v){ const c=el.__pa||(el.__pa={}); if(c[k]!==v){ c[k]=v; el.setAttribute(k,v); } }
+function setTx(el,v){ if(el.__tx!==v){ el.__tx=v; el.textContent=v; } }
 function card(a){ const f=a.f, s=SP[f.sp], hg=hunger(f), host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card';
   const name=f.nm?f.nm+' · '+s.N[li()]:s.N[li()]; const dietStr=(s.diet||[]).map(k=>k==='plev'?'🐟':FOOD[k].em).join(' ');
   c.innerHTML=`<div><svg viewBox="-80 -55 160 110" style="width:min(260px,60vw);height:auto">${s.em?`<text x="0" y="22" font-size="80" text-anchor="middle">${s.em}</text>`:fishSVG(f.sp)}</svg>

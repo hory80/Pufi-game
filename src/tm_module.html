@@ -74,6 +74,7 @@
 @keyframes tmSnow{to{transform:translateY(460px)}}
 @keyframes tmBee{0%{transform:translate(0,0)}25%{transform:translate(40px,-20px)}50%{transform:translate(80px,10px)}75%{transform:translate(30px,25px)}100%{transform:translate(0,0)}}
 @keyframes tmPend{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+/* decorurile scenelor de la Ceas merg în pași de 0,1 s (10 cadre/s) */
 @keyframes tmBob{50%{transform:translateY(-10px)}}
 @keyframes tmCu{0%{transform:translateX(0)}40%,60%{transform:translateX(-58px)}100%{transform:translateX(0)}}
 @keyframes tmTrain{to{transform:translateX(-900px)}}
@@ -341,13 +342,13 @@ const hx=(a,b,k)=>{ const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)); cons
 function skyCols(t){ t=((t%1440)+1440)%1440; for(let i=0;i<SKY.length-1;i++){ const [a,c1,c2]=SKY[i],[b,d1,d2]=SKY[i+1]; if(t>=a&&t<=b){ const k=(t-a)/(b-a); return [hx(c1,d1,k),hx(c2,d2,k)]; } } return ['#5DB8F5','#D6F0FF']; }
 function sceneSVG(W,H,gy){ let s=`<defs><linearGradient id="tm-skg" x1="0" y1="0" x2="0" y2="1"><stop id="tm-s1" offset="0"/><stop id="tm-s2" offset="1"/></linearGradient></defs><rect width="${W}" height="${H}" rx="24" fill="url(#tm-skg)"/><g id="tm-stars">`;
   for(let i=0;i<26;i++) s+=`<circle cx="${W*.5+R(W*.5)}" cy="${R(gy-40)}" r="${1+R(3)}" fill="#fff"/>`;
-  s+=`</g><g id="tm-sun"><g style="transform-box:fill-box;transform-origin:center;animation:tmSpin 18s linear infinite">${[...Array(10)].map((_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" stroke="#FFC400" stroke-width="7" stroke-linecap="round" transform="rotate(${i*36})"/>`).join('')}</g><circle r="34" fill="#FFD54A" stroke="#FFB300" stroke-width="6"/><circle cx="-11" cy="-6" r="4" fill="#7A4A00"/><circle cx="11" cy="-6" r="4" fill="#7A4A00"/><path d="M-12 8 Q0 18 12 8" stroke="#7A4A00" stroke-width="4" fill="none" stroke-linecap="round"/></g><text id="tm-moon" font-size="56" text-anchor="middle">🌙</text>
-  <g id="tm-clouds">${[[60,40,8],[150,70,-14],[95,52,-27]].map(([y,fz,d])=>`<text x="0" y="${y}" font-size="${fz}" style="animation:tmCloud ${46+fz/2}s linear ${d}s infinite">☁️</text>`).join('')}</g>
-  <g id="tm-birds"><text x="0" y="110" font-size="26" style="animation:tmBird 14s linear infinite">🐦</text><text x="0" y="140" font-size="22" style="animation:tmBird 17s linear -6s infinite">🕊️</text></g>`;
+  s+=`</g><g id="tm-sun"><g style="transform-box:fill-box;transform-origin:center;animation:tmSpin 18s steps(180) infinite">${[...Array(10)].map((_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" stroke="#FFC400" stroke-width="7" stroke-linecap="round" transform="rotate(${i*36})"/>`).join('')}</g><circle r="34" fill="#FFD54A" stroke="#FFB300" stroke-width="6"/><circle cx="-11" cy="-6" r="4" fill="#7A4A00"/><circle cx="11" cy="-6" r="4" fill="#7A4A00"/><path d="M-12 8 Q0 18 12 8" stroke="#7A4A00" stroke-width="4" fill="none" stroke-linecap="round"/></g><text id="tm-moon" font-size="56" text-anchor="middle">🌙</text>
+  <g id="tm-clouds">${[[60,40,8],[150,70,-14],[95,52,-27]].map(([y,fz,d])=>`<text x="0" y="${y}" font-size="${fz}" style="animation:tmCloud ${46+fz/2}s steps(${(46+fz/2)*10}) ${d}s infinite">☁️</text>`).join('')}</g>
+  <g id="tm-birds"><text x="0" y="110" font-size="26" style="animation:tmBird 14s steps(140) infinite">🐦</text><text x="0" y="140" font-size="22" style="animation:tmBird 17s steps(170) -6s infinite">🕊️</text></g>`;
   s+=`<path d="M0 ${gy} Q${W*.2} ${gy-40} ${W*.42} ${gy-6} T${W} ${gy-20} V${H} H0Z" fill="#7BC96F"/><path d="M0 ${gy+30} Q${W*.3} ${gy+5} ${W*.6} ${gy+28} T${W} ${gy+20} V${H} H0Z" fill="#5DB35A"/>`;
   s+=`<rect id="tm-win" x="${W*.88-14}" y="${gy-22}" width="16" height="14" rx="3" fill="#FFE27A" opacity="0"/><text x="${W*.88}" y="${gy+10}" font-size="64" text-anchor="middle">🏡</text>
-  <g id="tm-pufiG" style="transition:transform 1.2s ease"><text id="tm-pufi" x="0" y="${gy+30}" font-size="58" text-anchor="middle" style="animation:tmBob 1.6s ease-in-out infinite">🦊</text><text id="tm-pact" x="34" y="${gy-28}" font-size="34" text-anchor="middle"></text>
-  <g id="tm-zz" opacity="0"><text x="24" y="${gy-14}" font-size="26" style="animation:tmZ 2s linear infinite">💤</text><text x="30" y="${gy-14}" font-size="20" style="animation:tmZ 2s linear 1s infinite">💤</text></g></g>`;
+  <g id="tm-pufiG" style="transition:transform 1.2s ease"><text id="tm-pufi" x="0" y="${gy+30}" font-size="58" text-anchor="middle" style="animation:tmBob 1.6s steps(8) infinite">🦊</text><text id="tm-pact" x="34" y="${gy-28}" font-size="34" text-anchor="middle"></text>
+  <g id="tm-zz" opacity="0"><text x="24" y="${gy-14}" font-size="26" style="animation:tmZ 2s steps(20) infinite">💤</text><text x="30" y="${gy-14}" font-size="20" style="animation:tmZ 2s steps(20) 1s infinite">💤</text></g></g>`;
   return s; }
 function updScene(svg,t,W,gy,x0,x1){ x0=x0==null?60:x0; x1=x1==null?W-60:x1; const [a,b]=skyCols(t); svg.querySelector('#tm-s1').setAttribute('stop-color',a); svg.querySelector('#tm-s2').setAttribute('stop-color',b);
   t=((t%1440)+1440)%1440; const sun=svg.querySelector('#tm-sun'), moon=svg.querySelector('#tm-moon'), st=svg.querySelector('#tm-stars');
@@ -531,7 +532,7 @@ function daySeq(li){ const A=X().acts, st=li===0?60:30, offs=li===0?[-60,0,60]:[
   return li===0?[[0,420],[3,480],[4,720],[6,960],[7,1080],[10,1200]]:[[0,420],[2,450],[4,750],[6,990],[8,1170],[10,1230]]; }
 function gDayClk(li){ const A=X().acts; const SEQ=fresh('dc'+li,()=>daySeq(li),3);
   let ti=0, errs=0, busy=false; const F=frame('',SEQ.length,'🌞'); const myGen=gen; const W=1000,Hh=470,gy=400;
-  F.stage.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}">${sceneSVG(W,Hh,gy)}${clockSVG('tc',300,232,182,{})}<text id="tm-act" x="760" y="300" font-size="120" text-anchor="middle" style="animation:tmBob 1.4s ease-in-out infinite"></text></svg>`;
+  F.stage.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}">${sceneSVG(W,Hh,gy)}${clockSVG('tc',300,232,182,{})}<text id="tm-act" x="760" y="300" font-size="120" text-anchor="middle" style="animation:tmBob 1.4s steps(7) infinite"></text></svg>`;
   const svg=F.stage.firstChild; const c=makeClock(svg,'tc',300,232,182,{step:li===0?60:30,onChange:t=>updScene(svg,t,W,gy,540,960)});
   let cur=SEQ[0][1]-60; c.set(cur); updScene(svg,cur,W,gy,540,960);
   function show(){ F.ctrl.innerHTML=''; const [ai,t]=SEQ[ti]; svg.querySelector('#tm-act').textContent='❔'; c.locked=false; const [h,m]=hmOf(t);
@@ -644,7 +645,7 @@ function gTree(){ const F=frame('',0,'🌳'); const myGen=gen; let s=seasonOf(ne
     const crown=[[450,170,120],[360,200,80],[540,200,85],[400,120,75],[500,115,80],[450,90,70]];
     const endTree='</g>'; if(s<3) crown.forEach(([x,y,r],i)=>{ const col=s===0?['#B9E8A8','#A8E09A'][i%2]:s===1?['#3FAE4F','#4CBB5C'][i%2]:['#F2A33A','#E4572E','#F6C445'][i%3]; h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="${s===0?.85:1}"/>`; });
     else h+=`<path d="M380 190 q-30 -10 -40 -40 M500 160 q20 -30 50 -35 M520 205 q30 0 50 -20 M445 200 q-5 -40 10 -70" stroke="#7A4A22" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M372 186 l-10 -8 M495 156 l14 -6" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
-    h+=endTree+(s===1?`<text x="110" y="90" font-size="80" style="animation:tmSpin 16s linear infinite;transform-box:fill-box;transform-origin:center">☀️</text>`:'')+(s===2?[...Array(14)].map((_,i)=>`<text x="${R(900)}" y="${-30-R(300)}" font-size="22" style="animation:tmRain ${1.4+Math.random()}s linear ${-Math.random()*2}s infinite" pointer-events="none">💧</text>`).join(''):'')+(s===0?`<text x="120" y="90" font-size="60" style="animation:tmBob 2s ease-in-out infinite">🌈</text>`:'');
+    h+=endTree+(s===1?`<text x="110" y="90" font-size="80" style="animation:tmSpin 16s steps(160) infinite;transform-box:fill-box;transform-origin:center">☀️</text>`:'')+(s===2?[...Array(14)].map((_,i)=>`<text x="${R(900)}" y="${-30-R(300)}" font-size="22" style="animation:tmRain ${1.4+Math.random()}s linear ${-Math.random()*2}s infinite" pointer-events="none">💧</text>`).join(''):'')+(s===0?`<text x="120" y="90" font-size="60" style="animation:tmBob 2s steps(10) infinite">🌈</text>`:'');
     h+=`<g id="tm-fx"></g><text x="760" y="420" font-size="64" text-anchor="middle">${s===1?'🧺':''}</text><text id="tm-bk" x="760" y="370" font-size="34" font-weight="800" text-anchor="middle" fill="#24325F"></text><g id="tm-items"></g></svg>`;
     F.stage.innerHTML=h; const svg=F.stage.firstChild, it=svg.querySelector('#tm-items'), fx=svg.querySelector('#tm-fx'); F.say(X().treeHi[s]);
     const spots=[[380,170],[420,120],[470,100],[520,140],[560,200],[330,210],[450,190],[500,210],[400,220],[350,160],[480,60],[540,100],[420,60],[590,180]];
@@ -679,7 +680,7 @@ function gDress(){ let ti=0, errs=0, busy=false; const order=shuf([0,1,2,3]); co
 /* ---------- 16. sortează pe anotimpuri ---------- */
 const SITEMS=[['🌷','🐣','🌱','🪁','🦋'],['🍦','🏖️','🍉','🌻','🩴'],['🎃','🍂','🍄','🌰','🍇'],['⛄','🛷','🎄','🧤','❄️']];
 function gSort(){ let ti=0, errs=0, busy=false; const N=8; const F=frame(X().sortTask,N,'🧺'); const myGen=gen; const pool=shuf(SITEMS.flatMap((a,s)=>a.map(e=>[e,s]))).slice(0,N); const cnt=[0,0,0,0];
-  const big=el('div',null); big.style.cssText='font-size:clamp(5rem,20vh,10rem);line-height:1;animation:tmBob 1.6s ease-in-out infinite'; F.stage.appendChild(big);
+  const big=el('div',null); big.style.cssText='font-size:clamp(5rem,20vh,10rem);line-height:1;animation:tmBob 1.6s steps(8) infinite'; F.stage.appendChild(big);
   const box=el('div','tm-sky'); box.style.gridTemplateColumns='repeat(4,1fr)'; const bs=[0,1,2,3].map(i=>{ const b=el('button',null,`<span class="e">${SEM[i]}</span>${X().seasT[i]}<span class="c">🧺 0</span>`); b.style.background=SCOL[i]; b.style.color='#24325F'; b.style.textShadow='none'; b.style.minHeight='clamp(90px,18vh,150px)'; b.onclick=()=>answer(i,b); box.appendChild(b); return b; });
   F.ctrl.appendChild(box);
   function show(){ bs.forEach(b=>b.classList.remove('no')); big.textContent=pool[ti][0]; sp(X().sortTask); }
@@ -697,7 +698,7 @@ function gWake(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,'�
     <rect id="tm-curL" x="530" y="30" width="80" height="235" rx="10" fill="#E86B8A" style="transition:transform 1s ease;transform-origin:530px 30px"/><rect id="tm-curR" x="770" y="30" width="80" height="235" rx="10" fill="#E86B8A" style="transition:transform 1s ease;transform-origin:850px 30px"/>
     <rect x="470" y="300" width="390" height="70" rx="20" fill="#7FB3FF"/><rect x="470" y="270" width="80" height="60" rx="18" fill="#FFFFFF"/><rect x="540" y="292" width="320" height="56" rx="18" fill="#FFC8D8"/>
     <g id="tm-wkP" style="transform-origin:600px 300px"><text id="tm-wkF" x="600" y="300" font-size="86" text-anchor="middle">😴</text>
-    <g id="tm-wkZ"><text x="640" y="230" font-size="34" style="animation:tmZ 2.2s linear infinite">💤</text><text x="655" y="230" font-size="26" style="animation:tmZ 2.2s linear 1.1s infinite">💤</text></g></g>
+    <g id="tm-wkZ"><text x="640" y="230" font-size="34" style="animation:tmZ 2.2s steps(22) infinite">💤</text><text x="655" y="230" font-size="26" style="animation:tmZ 2.2s steps(22) 1.1s infinite">💤</text></g></g>
     <rect x="70" y="380" width="250" height="30" rx="8" fill="#8A5A2B"/>
     <g id="tm-alarm" style="transform-origin:195px 230px"><circle cx="135" cy="80" r="26" fill="#FF5D7A"/><circle cx="255" cy="80" r="26" fill="#FF5D7A"/>${clockSVG('tc',195,230,150,{rim:'#FF5D7A',mnums:li>=3})}<line x1="120" y1="372" x2="140" y2="390" stroke="#24325F" stroke-width="10" stroke-linecap="round"/><line x1="270" y1="372" x2="250" y2="390" stroke="#24325F" stroke-width="10" stroke-linecap="round"/></g></svg>`;
   const svg=F.stage.firstChild, q=x=>svg.querySelector(x); const c=makeClock(svg,'tc',195,230,150,{step,only:step>=60?'h':null});
@@ -716,7 +717,7 @@ function gWake(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,'�
 /* ---------- 18. baloanele cu ore ---------- */
 function gBalloon(li){ let ti=0, errs=0, busy=false, tg=0; const N=6; const F=frame('',N,'🎈'); const myGen=gen; const ms=[[0],[0,30],[0,15,30,45]][li];
   const sky=el('div'); sky.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;border-radius:24px;background:linear-gradient(#8FD3FF,#E6F7FF)';
-  sky.innerHTML=`<div style="position:absolute;left:0;top:12%;font-size:60px;animation:tmCloud 40s linear infinite">☁️</div><div style="position:absolute;left:0;top:40%;font-size:44px;animation:tmCloud 55s linear -20s infinite">☁️</div>`;
+  sky.innerHTML=`<div style="position:absolute;left:0;top:12%;font-size:60px;animation:tmCloud 40s steps(400) infinite">☁️</div><div style="position:absolute;left:0;top:40%;font-size:44px;animation:tmCloud 55s steps(550) -20s infinite">☁️</div>`;
   F.stage.appendChild(sky); const lab=el('div','tm-read'); F.ctrl.appendChild(lab); const COLS=['#FF6B8A','#FFC83D','#7BD389','#6FA8FF','#B58CFF','#FF9F5A'];
   let alive=[];
   function spawn(t,slot,delay){ const b=el('div'); const col=pick(COLS); const sz='clamp(92px,15vh,140px)';

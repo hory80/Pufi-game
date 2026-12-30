@@ -385,7 +385,8 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .rd-fish2.flee{animation-duration:1.4s!important}
 .rd-fish2.flee .f{animation-duration:1.4s!important}
 .rd-fish2.up{transform:scale(.55) rotate(-25deg)}
-@keyframes rdSwim2{0%{left:2%}50%{left:calc(96% - 7em)}100%{left:2%}}
+/* peștii înoată cu transform (accelerat de placa video), nu cu left: fără recalcularea paginii la fiecare cadru; --sw = lățimea mării (setată din JS) */
+@keyframes rdSwim2{0%{transform:translateX(0)}50%{transform:translateX(calc(var(--sw,900px)*.94 - 7em))}100%{transform:translateX(0)}}
 @keyframes rdFlip{0%,49.9%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
 .rd-seaTools{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;gap:6px}
 .rd-seaTools .rd-btn{font-size:clamp(.8rem,2.2vw,1rem);padding:6px 10px;min-height:44px}
@@ -2508,6 +2509,7 @@ function gFish(fresh){
   const target=mode==='word'?(A.find(x=>x[0]===fishS.word.w[fishS.word.i])||A[0]):cands[__fresh('fish'+LG()+picMode,()=>rnd2(cands.length),Math.min(8,cands.length-3))];
   const small=Math.min(innerWidth,innerHeight)<600, nFish=Math.min(3+lv,small?5:6), others=mix(A.filter(x=>x[0]!==target[0])).slice(0,nFish-1), FK=window.RDAQ&&window.RDAQ.force?window.RDAQ.force():null, gold=!FK&&Math.random()<.15;
   const sea=el('div','rd-sea'); sea.id='rd-sea'; stg.appendChild(sea);
+  sea.style.setProperty('--sw',(sea.clientWidth||900)+'px'); try{ if(window.ResizeObserver){ window.__fishRO=window.__fishRO||new ResizeObserver(es=>es.forEach(e=>e.target.style.setProperty('--sw',(e.target.clientWidth||900)+'px'))); window.__fishRO.disconnect(); window.__fishRO.observe(sea); } }catch(e){}
   const sky=el('div','rd-sky'); sea.appendChild(sky);
   const boat=el('div','rd-boat','<span class="bt">⛵</span><span class="pf">🦊</span>'); sky.appendChild(boat);
   const fl=mode==='pic'?target[1]:mode==='sound'?'🔊':mode==='case'?target[0].toUpperCase():mode==='word'?'<span class="rd-flagpic">'+fishS.word.pic+'</span>'+[...fishS.word.w].map((c,k)=>`<span class="rd-wl${k<fishS.word.i?' got':k===fishS.word.i?' now':''}">${k<fishS.word.i?csL(c):'_'}</span>`).join(''):csL(target[0])+'<span class="rd-flagpic">'+target[1]+'</span>';
@@ -6996,8 +6998,8 @@ for(const lg in ADD){ const o=T[lg]; if(!o) continue; const a=ADD[lg]; Object.as
 .rb-cards .rb-card,.rb-grid .rb-card{box-shadow:0 7px 0 var(--zc,#B8C8EC);border-top:6px solid var(--zc,transparent)}
 .rb-cards .rb-card .ic{font-size:clamp(2.6rem,7vh,3.6rem)}
 .rb-grid .rb-card .n{font-size:1.9rem;font-weight:900;line-height:1}
-.rb-grid .rb-card.cur{outline:4px solid var(--zc,#FFC83D);animation:rbStBob 1.2s ease-in-out infinite}
-.rb-grid .rb-card.cur::after{content:'🤖';position:absolute;top:-16px;right:-8px;font-size:30px;animation:rbArr 1s ease-in-out infinite}
+.rb-grid .rb-card.cur{outline:4px solid var(--zc,#FFC83D);animation:rbStBob 1.2s steps(6) infinite}
+.rb-grid .rb-card.cur::after{content:'🤖';position:absolute;top:-16px;right:-8px;font-size:30px;animation:rbArr 1s steps(5) infinite}
 .rb-face.rbSad{animation:rbSadA .7s}@keyframes rbSadA{20%{transform:translateX(-6px) rotate(-8deg)}40%{transform:translateX(6px) rotate(8deg)}60%{transform:translateX(-4px) rotate(-5deg)}80%{transform:translateX(3px)}}
 .rb-face.rbSad svg{filter:saturate(.4)}
 .rb-face.rbJoy{animation:rbJoyA .8s}@keyframes rbJoyA{30%{transform:translateY(-14px) rotate(-6deg) scale(1.08)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-5px)}}
@@ -7018,7 +7020,7 @@ for(const lg in ADD){ const o=T[lg]; if(!o) continue; const a=ADD[lg]; Object.as
 .rb-pWho{display:flex;align-items:center;gap:8px;animation:rbRev .6s cubic-bezier(.3,1.6,.5,1)}
 .rb-pWho span{font-size:clamp(2.6rem,8vh,4rem)}
 .rb-pWho b{background:#fff;border-radius:18px;padding:8px 14px;font-size:clamp(1.1rem,3vh,1.5rem);box-shadow:0 4px 0 #E8C34A;border:3px solid #FFD23F}
-.rb-spic{font-size:clamp(2.2rem,min(10vh,14vw),5.5rem);letter-spacing:4px;white-space:nowrap;animation:rbStBob 1.6s ease-in-out infinite;text-align:center}
+.rb-spic{font-size:clamp(2.2rem,min(10vh,14vw),5.5rem);letter-spacing:4px;white-space:nowrap;animation:rbStBob 1.6s steps(8) infinite;text-align:center}
 .rb-story .rb-bubble{font-size:clamp(1.05rem,2.6vh,1.35rem);line-height:1.35;cursor:pointer}
 .rb-sbtn{font-size:1.5rem;padding:6px 12px}
 .rb-helpb{flex:0 0 auto;width:clamp(48px,7.5vh,62px);height:clamp(48px,7.5vh,62px);border-radius:50%;border:3px solid #E0A800;background:#FFE680;font-size:clamp(1.5rem,4vh,2rem);cursor:pointer;box-shadow:0 4px 0 #E0A800;padding:0}
@@ -7039,29 +7041,30 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 .rb-bolts{background:#fff;border-radius:18px;padding:6px 12px;font-weight:900;display:flex;align-items:center;gap:6px;font-size:1.15rem;box-shadow:0 4px 0 #B8C8EC}
 .rb-bbar{width:70px;height:12px;border-radius:6px;background:#E3E9F7;overflow:hidden;display:inline-block}
 .rb-bbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC83D,#FF8A3D);border-radius:6px}
-.rb-gift{animation:rbStBob 1s ease-in-out infinite}
+.rb-gift{animation:rbStBob 1s steps(5) infinite}
 .rb-map{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .rb-map svg{width:100%;height:100%;display:block}
-.rb-b.rb-play{font-size:clamp(1.4rem,3.4vh,1.9rem);padding:12px 34px;align-self:center;min-width:220px;background:var(--zc,#3BC48A);animation:rbStBob 1.6s ease-in-out infinite}
+.rb-b.rb-play{font-size:clamp(1.4rem,3.4vh,1.9rem);padding:12px 34px;align-self:center;min-width:220px;background:var(--zc,#3BC48A);animation:rbStBob 1.6s steps(8) infinite}
 .rb-play .zi{font-size:1.2em;margin-left:6px}
 .rb-st .rb-stIn,.rb-arrow,.rb-sway,.rb-sun,.rb-wave,.rb-flame{transform-box:fill-box;transform-origin:center}
-.rb-st.cur .rb-stIn{animation:rbStBob 1.2s ease-in-out infinite}
+.rb-st.cur .rb-stIn{animation:rbStBob 1.2s steps(6) infinite}
 .rb-st.pop .rb-stIn{animation:rbStPop .5s}
 @keyframes rbStBob{50%{transform:scale(1.07)}}
 @keyframes rbStPop{40%{transform:scale(.85)}}
-.rb-arrow{animation:rbArr 1s ease-in-out infinite}
+.rb-arrow{animation:rbArr 1s steps(5) infinite}
 @keyframes rbArr{50%{transform:translateY(10px)}}
-.rb-wave{animation:rbWv 4s ease-in-out infinite}@keyframes rbWv{50%{transform:translateX(18px)}}
-.rb-cloud{animation:rbCl 40s ease-in-out infinite}@keyframes rbCl{50%{transform:translateX(-260px)}}
+/* decorurile hărții RoboPufi în pași de 0,1 s (10 cadre/s); animațiile mașinilor din jocuri rămân fluide */
+.rb-wave{animation:rbWv 4s steps(20) infinite}@keyframes rbWv{50%{transform:translateX(18px)}}
+.rb-cloud{animation:rbCl 40s steps(200) infinite}@keyframes rbCl{50%{transform:translateX(-260px)}}
 .rb-sway{transform-origin:bottom center;animation:rbSw 3s ease-in-out infinite}@keyframes rbSw{50%{transform:rotate(5deg)}}
-.rb-sun{animation:rbSpin 30s linear infinite}
+.rb-sun{animation:rbSpin 30s steps(300) infinite}
 .rb-flame{transform-origin:top center;animation:rbFl .25s ease-in-out infinite alternate}@keyframes rbFl{to{transform:scaleY(.6)}}
 .rb-hubRobo .rb-look{transition:transform .25s}
 .rb-ovG{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
 .rb-gain{font-size:1.8rem;font-weight:900;color:#7A5A00;animation:rbStPop .6s}
 .rb-box{position:fixed;inset:0;z-index:60;background:#24325FD9;display:flex;align-items:center;justify-content:center;padding:16px}
 .rb-boxIn{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(440px,94vw)}
-.rb-gbox{width:min(300px,70vw);cursor:pointer;animation:rbStBob 1.4s ease-in-out infinite}
+.rb-gbox{width:min(300px,70vw);cursor:pointer;animation:rbStBob 1.4s steps(7) infinite}
 .rb-gbox.shake{animation:rbShake .45s}
 .rb-gbox .lid{transition:transform .6s ease-in}
 .rb-gbox.open .lid{transform:translate(30px,-160px) rotate(25deg)}
@@ -7094,11 +7097,11 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 .rb-slot{width:52px;height:52px;border-radius:14px;border:3px dashed #9FB0D6}
 /* robot */
 .rb-act,.rb-float,.rb-spin,.rb-armL,.rb-armR,.rb-legL,.rb-legR,.rb-eyes{transform-box:fill-box}
-.rb-float{animation:rbBob 2.4s ease-in-out infinite}
+.rb-float{animation:rbBob 2.4s steps(12) infinite}
 @keyframes rbBob{50%{transform:translateY(-3px)}}
-.rb-eyes{transform-origin:center;animation:rbBlink 4s infinite}
+.rb-eyes{transform-origin:center;animation:rbBlink 4s steps(2) infinite}
 @keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.rb-antl{animation:rbAnt 1.3s infinite}
+.rb-antl{animation:rbAnt 1.3s steps(6) infinite}
 @keyframes rbAnt{50%{opacity:.3}}
 .rb-spin{transform-origin:center}
 .go .rb-spin{animation:rbSpin .45s linear infinite}
@@ -7149,7 +7152,7 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 .rb-ra{background:#FFF3B8;animation:rbPulse 1.6s ease-in-out infinite}.rb-arr{font-size:1.6rem;font-weight:800}
 .rb-belt{animation:rbFlow .4s linear infinite}
 .rb-snow{animation:rbSmoke 2.4s linear infinite}
-.rb-sway{animation:rbSway 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes rbSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.rb-sway{animation:rbSway 1.2s steps(12) infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes rbSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .rb-flick{animation:rbAnt .2s infinite}
 .rb-spin2{animation:rbSpin .25s linear infinite;transform-box:fill-box;transform-origin:center}
 .rb-ani.happy .rb-anf{animation:rbJump .3s ease-in-out 2;transform-box:fill-box}.rb-ani.bump .rb-anf{animation:rbShake .45s;transform-box:fill-box}
@@ -8794,7 +8797,7 @@ function hubSVG(port){ const W=port?600:1000, H=port?980:620;
   const P=port?{prog:[165,790],mech:[435,690],circ:[165,580],grid:[435,475],sens:[165,370],col:[435,265],gar:[190,140]}:{prog:[150,420],mech:[310,250],circ:[480,410],grid:[620,230],sens:[780,405],col:[880,215],gar:[160,110]};
   let s=`<svg viewBox="0 0 ${W} ${H}" class="rb-hub" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FDBFF"/><stop offset="1" stop-color="#3D9BF0"/></linearGradient><radialGradient id="hbIs" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#B8EB8F"/><stop offset=".85" stop-color="#8FD46B"/><stop offset="1" stop-color="#F3DB95"/></radialGradient></defs>`;
   s+=`<rect width="${W}" height="${H}" rx="26" fill="url(#hbSea)"/>`;
-  for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${-i*.7}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
+  for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${(-i*.7).toFixed(1)}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
   const isl=port?`M60 120 Q20 40 140 40 Q300 0 470 50 Q590 90 570 260 Q600 420 560 560 Q600 760 540 900 Q480 970 300 960 Q90 970 50 860 Q0 700 40 520 Q10 330 60 120Z`:`M60 200 Q40 60 200 50 Q380 20 560 60 Q760 40 900 90 Q990 160 960 330 Q990 520 880 570 Q700 610 500 580 Q280 610 120 580 Q20 540 40 400 Q20 300 60 200Z`;
   s+=`<path d="${isl}" fill="#F3DB95" transform="translate(0 10)" opacity=".7"/><path d="${isl}" fill="url(#hbIs)" stroke="#F3DB95" stroke-width="14"/>`;
   /* drumul trece și pe la Garaj: pe orizontală îl ia de la început (e lângă Programare), pe verticală la sfârșit (e lângă Laborator) */
@@ -9556,7 +9559,7 @@ const AQ2={
 const T2=()=>AQ2[lang]||AQ2.en;
 let playOn=false, playP=null, placing=null;
 function decoSVG(){ return (D.deco||[]).map(d=>{ const o=DECO[d.k]; if(!o) return ''; const y=o.top?40:452; const pic=aqImg(o.im)?imgAt(o.im,d.x,o.top?o.ih-6:468,o.ih):'';
-  return (pic||`<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`)+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"><animate attributeName="cy" from="420" to="-10" dur="${2.4+i*.4}s" begin="-${i*.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${d.x};${d.x+8};${d.x-6};${d.x}" dur="1.6s" repeatCount="indefinite"/></circle>`).join(''):''); }).join(''); }
+  return (pic||`<text x="${d.x}" y="${y}" font-size="${o.sz}" text-anchor="middle" ${o.tilt?`transform="rotate(${o.tilt} ${d.x} ${y})"`:''}>${o.em}</text>`)+(d.k==='bubbler'?[0,1,2,3].map(i=>`<circle class="aq-bb" data-x="${d.x}" data-y0="420" data-d="${2.4+i*.4}" data-o="${i*.7}" data-w="1" cx="${d.x}" cy="420" r="${4+i%2*3}" fill="rgba(255,255,255,.6)"/>`).join(''):''); }).join(''); }
 function decoShop(){ const host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card'; const st=(typeof stars==='number')?stars:0;
   c.innerHTML=`<div><h4>${T2().decoT}</h4><p>⭐ ${st}</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Object.keys(DECO).map(k=>{ const full=dOwn(k)>=DMAX, pr=dPrice(k); return `<button class="aq-food" data-k="${k}" style="flex-direction:column;min-width:96px;${full?'opacity:.5':''}"><span class="ic" style="font-size:2.2em">${decoIcon(k)}</span><span>${T2().it[k]}</span><b>${full?'✓':'⭐ '+pr}</b>${dOwn(k)?`<small>×${dOwn(k)}</small>`:''}</button>`; }).join('')}</div><div class="row"><button class="rb-b go" id="aq-dok">👍</button></div></div>`;
   host.appendChild(c); c.querySelector('#aq-dok').onclick=()=>c.remove(); sp(T2().decoT);
@@ -9605,17 +9608,20 @@ function build(){ cancelAnimationFrame(raf); labels(); parts=[];
     base.forEach(([k,x,yb,h])=>s+=imgAt(k,x,yb,h)); }
   else { s+=`<rect width="${W}" height="${H}" fill="url(#aq-w)"/><path d="M0 440 Q 200 420 450 440 T 900 435 L900 480 L0 480Z" fill="#E7D3A1"/>`;
   [[60,'🌿'],[150,'🪨'],[300,'🌿'],[520,'🪸'],[690,'🌿'],[830,'🪨']].forEach(([x,e],i)=>s+=`<text x="${x}" y="${470-(i%2)*6}" font-size="${e==='🪨'?50:70}" opacity=".95">${tank==='pred'&&e==='🪸'?'🌿':e}</text>`); }
-  for(let i=0;i<10;i++) s+=`<circle cx="${R(W)}" cy="${R(H)}" r="${2+R(5)}" fill="rgba(255,255,255,.35)"><animate attributeName="cy" from="${H}" to="-10" dur="${4+R(6)}s" begin="-${R(6)}s" repeatCount="indefinite"/></circle>`;
+  for(let i=0;i<10;i++){ const x=R(W); s+=`<circle class="aq-bb" data-x="${x}" data-y0="${H}" data-d="${4+R(6)}" data-o="${R(6)}" data-w="0" cx="${x}" cy="${R(H)}" r="${2+R(5)}" fill="rgba(255,255,255,.35)"/>`; }
   if(tank==='main') s+=decoSVG();
   s+=`<g id="aq-parts"></g><g id="aq-fish"></g><rect id="aq-nightr" width="${W}" height="${H}" fill="#0A1430" opacity="0" pointer-events="none" style="transition:opacity .8s"/><g id="aq-ripple" pointer-events="none"></g><g id="aq-dirt" pointer-events="none"></g></svg>`; host.innerHTML=s;
   makeDirt(); setNight(); bindTank(host.querySelector('svg'));
   const g=host.querySelector('#aq-fish'), list=D.fish.filter(f=>f.tank===tank), show=list.slice(0,18);
   if(list.length>18){ host.insertAdjacentHTML('beforeend',`<div style="position:absolute;right:12px;top:10px;font-weight:800">${T().more(list.length-18)}</div>`); }
   if(!D.fish.length) host.insertAdjacentHTML('beforeend',`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;text-align:center;padding:20px">${T().empty}</div>`);
+  bubs=[...ov.querySelectorAll('#aq-tank .aq-bb')].map(el=>({el,x:+el.dataset.x,y0:+el.dataset.y0,d:+el.dataset.d,o:+el.dataset.o,w:+el.dataset.w}));
   actors=show.map(f=>{ const s=SP[f.sp]; const el=document.createElementNS('http://www.w3.org/2000/svg','g'); el.style.cursor='pointer';
     el.innerHTML=`<g class="aq-body">${fishSVG(f.sp)}</g><text class="aq-th" x="0" y="-38" font-size="26" text-anchor="middle"></text>${f.nm?`<text x="0" y="44" font-size="20" font-weight="800" text-anchor="middle" fill="#fff" stroke="#0E2A44" stroke-width="4" paint-order="stroke">${f.nm}</text>`:''}`; g.appendChild(el);
     const a={f,el,x:60+R(W-120),y:s.bottom?400+R(30):60+R(320),tx:0,ty:0,v:30+R(30),dir:1,flee:0,pause:0}; pickT(a); el.onclick=()=>card(a); return a; });
-  let last=performance.now(); const loop=now=>{ const dt=Math.min(.12,(now-last)/1000); last=now; step(dt,now); raf=requestAnimationFrame(loop); }; raf=requestAnimationFrame(loop); }
+  let last=performance.now(); const loop=now=>{ raf=requestAnimationFrame(loop); if(document.hidden) { last=now; return; }
+    const busy=playOn||parts.length||actors.some(a=>a.flee>0||a.chomp>0); if(!busy&&now-last<38) return;
+    const dt=Math.min(.12,(now-last)/1000); last=now; step(dt,now); }; raf=requestAnimationFrame(loop); }
 function setNight(){ const r=ov&&ov.querySelector('#aq-nightr'); if(r) r.setAttribute('opacity',night?.55:0); }
 function makeDirt(){ const lvl=Math.min(3,days(D.clean||today(),today())); dirt=[]; const g=ov.querySelector('#aq-dirt'); if(!g) return; g.innerHTML='';
   for(let i=0;i<lvl*7;i++){ const d={x:40+R(W-80),y:30+R(H-90),r:18+R(26),o:.55}; const c=document.createElementNS('http://www.w3.org/2000/svg','ellipse'); c.setAttribute('cx',d.x); c.setAttribute('cy',d.y); c.setAttribute('rx',d.r); c.setAttribute('ry',d.r*.75); c.setAttribute('fill',['#6E8F3A','#8A7A3A','#5E7F45'][i%3]); c.setAttribute('opacity',d.o); d.el=c; g.appendChild(c); dirt.push(d); } }
@@ -9650,13 +9656,15 @@ function drop(k){ if(!(D.food[k]>0)) return; D.food[k]--; save(); pantry(); snd(
   drawParts(); }
 function drawParts(){ const g=ov&&ov.querySelector('#aq-parts'); if(!g) return;
   parts.forEach(p=>{ if(!p.el){ p.el=document.createElementNS('http://www.w3.org/2000/svg','g'); p.el.innerHTML=p.k==='plev'?`<g class="pb">${fishSVG('plev')}</g>`:`<text y="9" font-size="26" text-anchor="middle">${FOOD[p.k].em}</text>`; g.appendChild(p.el); }
-    p.el.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); if(p.k==='plev') p.el.firstChild.setAttribute('transform',`scale(${(p.tx>p.x?1:-1)*.45} .45)`); });
-  [...g.children].forEach(c=>{ if(!parts.some(p=>p.el===c)) c.remove(); }); }
+    setA(p.el,'transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); if(p.k==='plev') setA(p.el.firstChild,'transform',`scale(${(p.tx>p.x?1:-1)*.45} .45)`); });
+  if(g.children.length!==parts.length||parts.some(p=>p.el.parentNode!==g)) [...g.children].forEach(c=>{ if(!parts.some(p=>p.el===c)) c.remove(); }); }
 const bites=f=>f.bd===today()?(f.bn||0):0;
 function feed(a){ const f=a.f; if(f.fed!==today()){ f.grow=(f.grow||0)+1; } f.fed=today(); if(f.bd!==today()){ f.bd=today(); f.bn=0; } f.bn++; save(); a.excited=0; a.chomp=.4; snd(880,.08,'triangle',.08); setTimeout(()=>snd(1180,.08,'triangle',.08),90);
   a.el.querySelector('.aq-th').textContent='❤️'; setTimeout(()=>{ if(a.el) a.el.querySelector('.aq-th').textContent=''; },1500); afterFeed(f); }
 const small=f=>!SP[f.sp].pred&&!SP[f.sp].em&&stage(f)===0;
-function step(dt,now){ if(!ov) return;
+let bubs=[];
+function bubbles(now){ const t=now/1000; bubs.forEach(b=>{ const k=((t+b.o)/b.d)%1; setA(b.el,'cy',(b.y0-(b.y0+10)*k).toFixed(1)); if(b.w){ const q=(t%1.6)/1.6; setA(b.el,'cx',(b.x+(q<1/3?q*24:q<2/3?8-(q-1/3)*42:-6+(q-2/3)*18)).toFixed(1)); } }); }
+function step(dt,now){ if(!ov) return; bubbles(now);
   parts.forEach(p=>{ if(p.live){ const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy); if(d<10){ p.tx=40+R(W-80); p.ty=60+R(320); } else { p.x+=dx/d*45*dt; p.y+=dy/d*45*dt; } } else if(p.y<445) p.y+=p.vy*dt; });
   const preds=actors.filter(a=>SP[a.f.sp].pred&&hunger(a.f)>=1);
   actors.forEach(a=>{ const s=SP[a.f.sp], hg=hunger(a.f); let tx=a.tx, ty=a.ty, v=a.v;
@@ -9675,11 +9683,15 @@ function step(dt,now){ if(!ov) return;
     else if(d>1){ const sv=v*(hg>=2?.6:1); a.x+=dx/d*Math.min(sv*dt,d); a.y+=dy/d*Math.min(sv*dt,d); if(Math.abs(dx)>3) a.dir=dx<0?-1:1; }
     a.x=clamp2(a.x,30,W-30); a.y=clamp2(a.y,30,450);
     if(a.chomp>0) a.chomp-=dt; const sc=(s.sz||1)*[.6,.85,1.1][stage(a.f)]*(s.em?.9:1)*.9*(a.chomp>0?1+Math.sin(a.chomp*40)*.08:1), wob=Math.sin(now/300+a.f.id)*3;
-    a.el.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(a.y+wob).toFixed(1)})`);
-    a.el.querySelector('.aq-body').setAttribute('transform',`scale(${(s.em?1:a.dir)*sc} ${sc})`); a.el.querySelector('.aq-body').setAttribute('opacity',hg>=2?.7:1);
-    const th=a.el.querySelector('.aq-th'), cur=th.textContent; if(cur===''||cur==='💭🍽️'||cur==='💤') th.textContent=night&&a.f.sp!=='somn'&&!parts.length?'💤':(hg>=1&&Math.floor(now/1800+a.f.id)%3===0?'💭🍽️':''); });
+    const bd=a.bd||(a.bd=a.el.querySelector('.aq-body')), th=a.th||(a.th=a.el.querySelector('.aq-th'));
+    setA(a.el,'transform',`translate(${a.x.toFixed(1)} ${(a.y+wob).toFixed(1)})`);
+    setA(bd,'transform',`scale(${(s.em?1:a.dir)*sc} ${sc.toFixed(3)})`); setA(bd,'opacity',hg>=2?'.7':'1');
+    const cur=th.textContent; if(cur===''||cur==='💭🍽️'||cur==='💤') setTx(th,night&&a.f.sp!=='somn'&&!parts.length?'💤':(hg>=1&&Math.floor(now/1800+a.f.id)%3===0?'💭🍽️':'')); });
   drawParts(); }
 const clamp2=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* scriem în SVG doar când valoarea chiar se schimbă (memorăm ultima valoare pe element) */
+function setA(el,k,v){ const c=el.__pa||(el.__pa={}); if(c[k]!==v){ c[k]=v; el.setAttribute(k,v); } }
+function setTx(el,v){ if(el.__tx!==v){ el.__tx=v; el.textContent=v; } }
 function card(a){ const f=a.f, s=SP[f.sp], hg=hunger(f), host=ov.querySelector('#aq-tank'); const c=document.createElement('div'); c.className='aq-card';
   const name=f.nm?f.nm+' · '+s.N[li()]:s.N[li()]; const dietStr=(s.diet||[]).map(k=>k==='plev'?'🐟':FOOD[k].em).join(' ');
   c.innerHTML=`<div><svg viewBox="-80 -55 160 110" style="width:min(260px,60vw);height:auto">${s.em?`<text x="0" y="22" font-size="80" text-anchor="middle">${s.em}</text>`:fishSVG(f.sp)}</svg>
@@ -10842,6 +10854,7 @@ window.__cg={startPos,legal,make,pick,gen,inCheck,attacked,rootScores,get G(){re
 @keyframes tmSnow{to{transform:translateY(460px)}}
 @keyframes tmBee{0%{transform:translate(0,0)}25%{transform:translate(40px,-20px)}50%{transform:translate(80px,10px)}75%{transform:translate(30px,25px)}100%{transform:translate(0,0)}}
 @keyframes tmPend{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+/* decorurile scenelor de la Ceas merg în pași de 0,1 s (10 cadre/s) */
 @keyframes tmBob{50%{transform:translateY(-10px)}}
 @keyframes tmCu{0%{transform:translateX(0)}40%,60%{transform:translateX(-58px)}100%{transform:translateX(0)}}
 @keyframes tmTrain{to{transform:translateX(-900px)}}
@@ -11109,13 +11122,13 @@ const hx=(a,b,k)=>{ const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)); cons
 function skyCols(t){ t=((t%1440)+1440)%1440; for(let i=0;i<SKY.length-1;i++){ const [a,c1,c2]=SKY[i],[b,d1,d2]=SKY[i+1]; if(t>=a&&t<=b){ const k=(t-a)/(b-a); return [hx(c1,d1,k),hx(c2,d2,k)]; } } return ['#5DB8F5','#D6F0FF']; }
 function sceneSVG(W,H,gy){ let s=`<defs><linearGradient id="tm-skg" x1="0" y1="0" x2="0" y2="1"><stop id="tm-s1" offset="0"/><stop id="tm-s2" offset="1"/></linearGradient></defs><rect width="${W}" height="${H}" rx="24" fill="url(#tm-skg)"/><g id="tm-stars">`;
   for(let i=0;i<26;i++) s+=`<circle cx="${W*.5+R(W*.5)}" cy="${R(gy-40)}" r="${1+R(3)}" fill="#fff"/>`;
-  s+=`</g><g id="tm-sun"><g style="transform-box:fill-box;transform-origin:center;animation:tmSpin 18s linear infinite">${[...Array(10)].map((_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" stroke="#FFC400" stroke-width="7" stroke-linecap="round" transform="rotate(${i*36})"/>`).join('')}</g><circle r="34" fill="#FFD54A" stroke="#FFB300" stroke-width="6"/><circle cx="-11" cy="-6" r="4" fill="#7A4A00"/><circle cx="11" cy="-6" r="4" fill="#7A4A00"/><path d="M-12 8 Q0 18 12 8" stroke="#7A4A00" stroke-width="4" fill="none" stroke-linecap="round"/></g><text id="tm-moon" font-size="56" text-anchor="middle">🌙</text>
-  <g id="tm-clouds">${[[60,40,8],[150,70,-14],[95,52,-27]].map(([y,fz,d])=>`<text x="0" y="${y}" font-size="${fz}" style="animation:tmCloud ${46+fz/2}s linear ${d}s infinite">☁️</text>`).join('')}</g>
-  <g id="tm-birds"><text x="0" y="110" font-size="26" style="animation:tmBird 14s linear infinite">🐦</text><text x="0" y="140" font-size="22" style="animation:tmBird 17s linear -6s infinite">🕊️</text></g>`;
+  s+=`</g><g id="tm-sun"><g style="transform-box:fill-box;transform-origin:center;animation:tmSpin 18s steps(180) infinite">${[...Array(10)].map((_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" stroke="#FFC400" stroke-width="7" stroke-linecap="round" transform="rotate(${i*36})"/>`).join('')}</g><circle r="34" fill="#FFD54A" stroke="#FFB300" stroke-width="6"/><circle cx="-11" cy="-6" r="4" fill="#7A4A00"/><circle cx="11" cy="-6" r="4" fill="#7A4A00"/><path d="M-12 8 Q0 18 12 8" stroke="#7A4A00" stroke-width="4" fill="none" stroke-linecap="round"/></g><text id="tm-moon" font-size="56" text-anchor="middle">🌙</text>
+  <g id="tm-clouds">${[[60,40,8],[150,70,-14],[95,52,-27]].map(([y,fz,d])=>`<text x="0" y="${y}" font-size="${fz}" style="animation:tmCloud ${46+fz/2}s steps(${(46+fz/2)*10}) ${d}s infinite">☁️</text>`).join('')}</g>
+  <g id="tm-birds"><text x="0" y="110" font-size="26" style="animation:tmBird 14s steps(140) infinite">🐦</text><text x="0" y="140" font-size="22" style="animation:tmBird 17s steps(170) -6s infinite">🕊️</text></g>`;
   s+=`<path d="M0 ${gy} Q${W*.2} ${gy-40} ${W*.42} ${gy-6} T${W} ${gy-20} V${H} H0Z" fill="#7BC96F"/><path d="M0 ${gy+30} Q${W*.3} ${gy+5} ${W*.6} ${gy+28} T${W} ${gy+20} V${H} H0Z" fill="#5DB35A"/>`;
   s+=`<rect id="tm-win" x="${W*.88-14}" y="${gy-22}" width="16" height="14" rx="3" fill="#FFE27A" opacity="0"/><text x="${W*.88}" y="${gy+10}" font-size="64" text-anchor="middle">🏡</text>
-  <g id="tm-pufiG" style="transition:transform 1.2s ease"><text id="tm-pufi" x="0" y="${gy+30}" font-size="58" text-anchor="middle" style="animation:tmBob 1.6s ease-in-out infinite">🦊</text><text id="tm-pact" x="34" y="${gy-28}" font-size="34" text-anchor="middle"></text>
-  <g id="tm-zz" opacity="0"><text x="24" y="${gy-14}" font-size="26" style="animation:tmZ 2s linear infinite">💤</text><text x="30" y="${gy-14}" font-size="20" style="animation:tmZ 2s linear 1s infinite">💤</text></g></g>`;
+  <g id="tm-pufiG" style="transition:transform 1.2s ease"><text id="tm-pufi" x="0" y="${gy+30}" font-size="58" text-anchor="middle" style="animation:tmBob 1.6s steps(8) infinite">🦊</text><text id="tm-pact" x="34" y="${gy-28}" font-size="34" text-anchor="middle"></text>
+  <g id="tm-zz" opacity="0"><text x="24" y="${gy-14}" font-size="26" style="animation:tmZ 2s steps(20) infinite">💤</text><text x="30" y="${gy-14}" font-size="20" style="animation:tmZ 2s steps(20) 1s infinite">💤</text></g></g>`;
   return s; }
 function updScene(svg,t,W,gy,x0,x1){ x0=x0==null?60:x0; x1=x1==null?W-60:x1; const [a,b]=skyCols(t); svg.querySelector('#tm-s1').setAttribute('stop-color',a); svg.querySelector('#tm-s2').setAttribute('stop-color',b);
   t=((t%1440)+1440)%1440; const sun=svg.querySelector('#tm-sun'), moon=svg.querySelector('#tm-moon'), st=svg.querySelector('#tm-stars');
@@ -11299,7 +11312,7 @@ function daySeq(li){ const A=X().acts, st=li===0?60:30, offs=li===0?[-60,0,60]:[
   return li===0?[[0,420],[3,480],[4,720],[6,960],[7,1080],[10,1200]]:[[0,420],[2,450],[4,750],[6,990],[8,1170],[10,1230]]; }
 function gDayClk(li){ const A=X().acts; const SEQ=fresh('dc'+li,()=>daySeq(li),3);
   let ti=0, errs=0, busy=false; const F=frame('',SEQ.length,'🌞'); const myGen=gen; const W=1000,Hh=470,gy=400;
-  F.stage.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}">${sceneSVG(W,Hh,gy)}${clockSVG('tc',300,232,182,{})}<text id="tm-act" x="760" y="300" font-size="120" text-anchor="middle" style="animation:tmBob 1.4s ease-in-out infinite"></text></svg>`;
+  F.stage.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}">${sceneSVG(W,Hh,gy)}${clockSVG('tc',300,232,182,{})}<text id="tm-act" x="760" y="300" font-size="120" text-anchor="middle" style="animation:tmBob 1.4s steps(7) infinite"></text></svg>`;
   const svg=F.stage.firstChild; const c=makeClock(svg,'tc',300,232,182,{step:li===0?60:30,onChange:t=>updScene(svg,t,W,gy,540,960)});
   let cur=SEQ[0][1]-60; c.set(cur); updScene(svg,cur,W,gy,540,960);
   function show(){ F.ctrl.innerHTML=''; const [ai,t]=SEQ[ti]; svg.querySelector('#tm-act').textContent='❔'; c.locked=false; const [h,m]=hmOf(t);
@@ -11412,7 +11425,7 @@ function gTree(){ const F=frame('',0,'🌳'); const myGen=gen; let s=seasonOf(ne
     const crown=[[450,170,120],[360,200,80],[540,200,85],[400,120,75],[500,115,80],[450,90,70]];
     const endTree='</g>'; if(s<3) crown.forEach(([x,y,r],i)=>{ const col=s===0?['#B9E8A8','#A8E09A'][i%2]:s===1?['#3FAE4F','#4CBB5C'][i%2]:['#F2A33A','#E4572E','#F6C445'][i%3]; h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="${s===0?.85:1}"/>`; });
     else h+=`<path d="M380 190 q-30 -10 -40 -40 M500 160 q20 -30 50 -35 M520 205 q30 0 50 -20 M445 200 q-5 -40 10 -70" stroke="#7A4A22" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M372 186 l-10 -8 M495 156 l14 -6" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`;
-    h+=endTree+(s===1?`<text x="110" y="90" font-size="80" style="animation:tmSpin 16s linear infinite;transform-box:fill-box;transform-origin:center">☀️</text>`:'')+(s===2?[...Array(14)].map((_,i)=>`<text x="${R(900)}" y="${-30-R(300)}" font-size="22" style="animation:tmRain ${1.4+Math.random()}s linear ${-Math.random()*2}s infinite" pointer-events="none">💧</text>`).join(''):'')+(s===0?`<text x="120" y="90" font-size="60" style="animation:tmBob 2s ease-in-out infinite">🌈</text>`:'');
+    h+=endTree+(s===1?`<text x="110" y="90" font-size="80" style="animation:tmSpin 16s steps(160) infinite;transform-box:fill-box;transform-origin:center">☀️</text>`:'')+(s===2?[...Array(14)].map((_,i)=>`<text x="${R(900)}" y="${-30-R(300)}" font-size="22" style="animation:tmRain ${1.4+Math.random()}s linear ${-Math.random()*2}s infinite" pointer-events="none">💧</text>`).join(''):'')+(s===0?`<text x="120" y="90" font-size="60" style="animation:tmBob 2s steps(10) infinite">🌈</text>`:'');
     h+=`<g id="tm-fx"></g><text x="760" y="420" font-size="64" text-anchor="middle">${s===1?'🧺':''}</text><text id="tm-bk" x="760" y="370" font-size="34" font-weight="800" text-anchor="middle" fill="#24325F"></text><g id="tm-items"></g></svg>`;
     F.stage.innerHTML=h; const svg=F.stage.firstChild, it=svg.querySelector('#tm-items'), fx=svg.querySelector('#tm-fx'); F.say(X().treeHi[s]);
     const spots=[[380,170],[420,120],[470,100],[520,140],[560,200],[330,210],[450,190],[500,210],[400,220],[350,160],[480,60],[540,100],[420,60],[590,180]];
@@ -11447,7 +11460,7 @@ function gDress(){ let ti=0, errs=0, busy=false; const order=shuf([0,1,2,3]); co
 /* ---------- 16. sortează pe anotimpuri ---------- */
 const SITEMS=[['🌷','🐣','🌱','🪁','🦋'],['🍦','🏖️','🍉','🌻','🩴'],['🎃','🍂','🍄','🌰','🍇'],['⛄','🛷','🎄','🧤','❄️']];
 function gSort(){ let ti=0, errs=0, busy=false; const N=8; const F=frame(X().sortTask,N,'🧺'); const myGen=gen; const pool=shuf(SITEMS.flatMap((a,s)=>a.map(e=>[e,s]))).slice(0,N); const cnt=[0,0,0,0];
-  const big=el('div',null); big.style.cssText='font-size:clamp(5rem,20vh,10rem);line-height:1;animation:tmBob 1.6s ease-in-out infinite'; F.stage.appendChild(big);
+  const big=el('div',null); big.style.cssText='font-size:clamp(5rem,20vh,10rem);line-height:1;animation:tmBob 1.6s steps(8) infinite'; F.stage.appendChild(big);
   const box=el('div','tm-sky'); box.style.gridTemplateColumns='repeat(4,1fr)'; const bs=[0,1,2,3].map(i=>{ const b=el('button',null,`<span class="e">${SEM[i]}</span>${X().seasT[i]}<span class="c">🧺 0</span>`); b.style.background=SCOL[i]; b.style.color='#24325F'; b.style.textShadow='none'; b.style.minHeight='clamp(90px,18vh,150px)'; b.onclick=()=>answer(i,b); box.appendChild(b); return b; });
   F.ctrl.appendChild(box);
   function show(){ bs.forEach(b=>b.classList.remove('no')); big.textContent=pool[ti][0]; sp(X().sortTask); }
@@ -11465,7 +11478,7 @@ function gWake(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,'�
     <rect id="tm-curL" x="530" y="30" width="80" height="235" rx="10" fill="#E86B8A" style="transition:transform 1s ease;transform-origin:530px 30px"/><rect id="tm-curR" x="770" y="30" width="80" height="235" rx="10" fill="#E86B8A" style="transition:transform 1s ease;transform-origin:850px 30px"/>
     <rect x="470" y="300" width="390" height="70" rx="20" fill="#7FB3FF"/><rect x="470" y="270" width="80" height="60" rx="18" fill="#FFFFFF"/><rect x="540" y="292" width="320" height="56" rx="18" fill="#FFC8D8"/>
     <g id="tm-wkP" style="transform-origin:600px 300px"><text id="tm-wkF" x="600" y="300" font-size="86" text-anchor="middle">😴</text>
-    <g id="tm-wkZ"><text x="640" y="230" font-size="34" style="animation:tmZ 2.2s linear infinite">💤</text><text x="655" y="230" font-size="26" style="animation:tmZ 2.2s linear 1.1s infinite">💤</text></g></g>
+    <g id="tm-wkZ"><text x="640" y="230" font-size="34" style="animation:tmZ 2.2s steps(22) infinite">💤</text><text x="655" y="230" font-size="26" style="animation:tmZ 2.2s steps(22) 1.1s infinite">💤</text></g></g>
     <rect x="70" y="380" width="250" height="30" rx="8" fill="#8A5A2B"/>
     <g id="tm-alarm" style="transform-origin:195px 230px"><circle cx="135" cy="80" r="26" fill="#FF5D7A"/><circle cx="255" cy="80" r="26" fill="#FF5D7A"/>${clockSVG('tc',195,230,150,{rim:'#FF5D7A',mnums:li>=3})}<line x1="120" y1="372" x2="140" y2="390" stroke="#24325F" stroke-width="10" stroke-linecap="round"/><line x1="270" y1="372" x2="250" y2="390" stroke="#24325F" stroke-width="10" stroke-linecap="round"/></g></svg>`;
   const svg=F.stage.firstChild, q=x=>svg.querySelector(x); const c=makeClock(svg,'tc',195,230,150,{step,only:step>=60?'h':null});
@@ -11484,7 +11497,7 @@ function gWake(li){ let ti=0, errs=0, busy=false, tg=0; const F=frame('',PER,'�
 /* ---------- 18. baloanele cu ore ---------- */
 function gBalloon(li){ let ti=0, errs=0, busy=false, tg=0; const N=6; const F=frame('',N,'🎈'); const myGen=gen; const ms=[[0],[0,30],[0,15,30,45]][li];
   const sky=el('div'); sky.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;border-radius:24px;background:linear-gradient(#8FD3FF,#E6F7FF)';
-  sky.innerHTML=`<div style="position:absolute;left:0;top:12%;font-size:60px;animation:tmCloud 40s linear infinite">☁️</div><div style="position:absolute;left:0;top:40%;font-size:44px;animation:tmCloud 55s linear -20s infinite">☁️</div>`;
+  sky.innerHTML=`<div style="position:absolute;left:0;top:12%;font-size:60px;animation:tmCloud 40s steps(400) infinite">☁️</div><div style="position:absolute;left:0;top:40%;font-size:44px;animation:tmCloud 55s steps(550) -20s infinite">☁️</div>`;
   F.stage.appendChild(sky); const lab=el('div','tm-read'); F.ctrl.appendChild(lab); const COLS=['#FF6B8A','#FFC83D','#7BD389','#6FA8FF','#B58CFF','#FF9F5A'];
   let alive=[];
   function spawn(t,slot,delay){ const b=el('div'); const col=pick(COLS); const sz='clamp(92px,15vh,140px)';
@@ -11741,7 +11754,7 @@ let LI=0, W=null, MAIN=null, ROOMS={}, P=null, parts=[], camX=0, time=0, state='
 const keys={l:false,r:false,d:false,j:false}; let jumpPress=false, downPress=false;
 function newP(x,y){ return {x,y:y-40,w:30,h:40,vx:0,vy:0,ground:false,face:1,big:false,inv:0,rain:0,coyote:0,jumps:0,buf:0,sq:0,run:0,on:null,growT:0}; }
 function startLevel(i,keepCp){ LI=i; const L=LV(i); MAIN=L.main; ROOMS=L.rooms; W=MAIN; parts=[]; bumps={}; medals=new Set(); sc=0; hearts=3; if(!keepCp) cpX=null;
-  P=newP((cpX!=null?cpX:W.spawn.x*TS),GY*TS); state='play'; camX=Math.max(0,P.x-200); $('mapOv').hidden=true; $('winOv').hidden=true; hud(); sp(X().start(i+1,LNAME(i))); }
+  P=newP((cpX!=null?cpX:W.spawn.x*TS),GY*TS); state='play'; camX=Math.max(0,P.x-200); $('mapOv').hidden=true; $('winOv').hidden=true; hud(); sp(X().start(i+1,LNAME(i))); pqWake(); }
 function toast(t){ const e=$('toast'); e.textContent=t; e.style.opacity=1; toastT=2.6; }
 function hud(){ $('hearts').textContent='❤️'.repeat(Math.max(0,hearts))+'🤍'.repeat(Math.max(0,3-hearts)); $('stars').textContent='⭐ '+sc; $('medals').textContent=[0,1,2].map(k=>medals.has(k)?'🌟':'☆').join(''); $('lvl').textContent=X().lvl(LI+1); }
 
@@ -11849,7 +11862,7 @@ function camFollow(dt){ const tgt=P.x+P.w/2-VW*.4, mx=Math.max(0,W.w*TS-VW); cam
 
 /* ---------- desen ---------- */
 function resize(){ CW=innerWidth; CH=innerHeight; dpr=Math.min(devicePixelRatio||1,2); cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr); scale=Math.min(CH/(ROWS*TS),CW/(10*TS)); VW=CW/scale; offY=CH-ROWS*TS*scale; }
-addEventListener('resize',resize);
+addEventListener('resize',()=>{ resize(); try{ if(!pqLoop&&!root.hidden&&W) drawWorld(); }catch(e){} });
 function rr(x,y,w,h,r){ g2.beginPath(); if(g2.roundRect) g2.roundRect(x,y,w,h,r); else g2.rect(x,y,w,h); }
 function starPath(x,y,r,rot){ g2.beginPath(); for(let i=0;i<10;i++){ const a=(rot||0)-Math.PI/2+i*Math.PI/5, q=i%2?r*.45:r; g2.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } g2.closePath(); }
 function drawStar(x,y,r,rot,fill){ starPath(x,y,r,rot); g2.fillStyle=fill||'#FFC83D'; g2.fill(); g2.strokeStyle='#E09B12'; g2.lineWidth=2.5; g2.stroke(); }
@@ -11952,13 +11965,15 @@ $('mute').onclick=()=>{ muted=!muted; try{ localStorage.setItem('pq_mute',muted?
 $('exit').onclick=()=>{ state='map'; root.hidden=true; try{ speechSynthesis.cancel(); }catch(e){} };
 
 /* ---------- buclă (protejată: o eroare nu mai blochează jocul) ---------- */
-let lastT=performance.now();
+let lastT=performance.now(), wonT=0;
 function loop(now){ try{ const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
-    if(!root.hidden&&W){ if(state!=='map'){ const n=Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) step(dt/n); } else time+=dt; drawWorld(); } }
+    if(!root.hidden&&W){ if(state!=='map'){ const n=Math.ceil(dt/(1/120)); for(let i=0;i<n;i++) step(dt/n); } else time+=dt; drawWorld(); }
+    /* meniul nivelurilor și ecranul de final acoperă lumea: desenăm un singur cadru (fundal static) și oprim bucla */
+    if(state==='map'||(state==='won'&&!$('winOv').hidden&&(wonT+=dt)>2.5)){ pqLoop=false; return; } else if(state!=='won') wonT=0; }
   catch(err){ try{ console.warn('pq',err); if(P){ unstick(P); state=state==='map'?'map':'play'; anim=null; } }catch(_){} }
   if(root.hidden||document.hidden) pqLoop=false; else requestAnimationFrame(loop); }
 /* bucla stă oprită cât jocul e ascuns (baterie); pornește din nou la deschidere sau la revenirea în aplicație */
-let pqLoop=true; const pqWake=()=>{ if(!pqLoop&&!root.hidden&&!document.hidden){ pqLoop=true; lastT=performance.now(); requestAnimationFrame(loop); } };
+let pqLoop=true; const pqWake=()=>{ if(!pqLoop&&!root.hidden&&!document.hidden){ wonT=0; pqLoop=true; lastT=performance.now(); requestAnimationFrame(loop); } };
 new MutationObserver(pqWake).observe(root,{attributes:true,attributeFilter:['hidden']}); document.addEventListener('visibilitychange',pqWake);
 resize(); MAIN=W=LV(0).main; P=newP(2*TS,GY*TS); requestAnimationFrame(loop);
 (window.__LR=window.__LR||[]).push(()=>{ if(!root.hidden&&state==='map') showMap(); });
@@ -12285,7 +12300,7 @@ window.__AQIMG={"aq-plant-tall":{"w":203,"h":300,"d":"UklGRupRAABXRUJQVlA4WAoAAA
 #sp-root .ch-btn,#sp-root .ch-pill{color:#24325f}
 .sp-body{flex:1;min-height:0;overflow:auto;width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
 .sp-hero{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border-radius:26px;padding:12px 16px}
-.sp-hero .fox{font-size:clamp(3rem,10vh,4.6rem);line-height:1;animation:spBob 2s ease-in-out infinite;position:relative}
+.sp-hero .fox{font-size:clamp(3rem,10vh,4.6rem);line-height:1;animation:spBob 2s steps(10) infinite;position:relative}
 .sp-hero .fox svg{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:76%}
 .sp-hero .who{flex:1;font-weight:800;font-size:clamp(1.05rem,2.8vw,1.5rem);line-height:1.2}
 .sp-hero .who small{display:block;font-size:.72em;opacity:.8;font-weight:700}
@@ -12293,7 +12308,7 @@ window.__AQIMG={"aq-plant-tall":{"w":203,"h":300,"d":"UklGRupRAABXRUJQVlA4WAoAAA
 .sp-shelf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .sp-shelf .bt{width:clamp(46px,8vw,70px);position:relative;opacity:.35;filter:grayscale(.6);cursor:pointer;background:none;border:none;padding:0}
 .sp-shelf .bt.got{opacity:1;filter:none}
-.sp-shelf .bt.nx{opacity:1;filter:none;animation:spPulse 1.2s ease-in-out infinite}
+.sp-shelf .bt.nx{opacity:1;filter:none;animation:spPulse 1.2s steps(6) infinite}
 .sp-shelf .bt svg{width:100%;display:block}
 @keyframes spPulse{50%{transform:scale(1.15)}}
 .sp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
@@ -13578,12 +13593,12 @@ window.addEventListener('pufi:lang',()=>{ if(!root.hidden){ $('title').textConte
 .sg-card .st{color:#F2A900;letter-spacing:2px;font-size:1.1rem}
 .sg-card.lock{opacity:.45;filter:grayscale(.7)}
 .sg-card.lock::after{content:'🔒';position:absolute;top:8px;right:10px}
-.sg-card.cur{outline:4px solid #FFD43B;animation:sgBob 1.6s ease-in-out infinite}
+.sg-card.cur{outline:4px solid #FFD43B;animation:sgBob 1.6s steps(8) infinite}
 @keyframes sgBob{50%{transform:translateY(-4px)}}
 .sg-par{font:inherit;font-weight:800;font-size:clamp(1.05rem,2.6vw,1.3rem);border:3px solid var(--ink);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer;align-self:center}
 .sg-play{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:1000px;margin:0 auto;align-items:center}
 .sg-head{display:flex;align-items:center;gap:10px;width:100%}
-.sg-owl{font-size:clamp(2.4rem,7vh,3.4rem);line-height:1;cursor:pointer;animation:sgBob 2.2s ease-in-out infinite}
+.sg-owl{font-size:clamp(2.4rem,7vh,3.4rem);line-height:1;cursor:pointer;animation:sgBob 2.2s steps(11) infinite}
 .sg-bub{flex:1;background:#fff;border-radius:20px;padding:8px 14px;font-weight:800;font-size:clamp(1.05rem,2.7vw,1.5rem);line-height:1.25;min-height:2.4em;display:flex;align-items:center;cursor:pointer;position:relative}
 .sg-bub::before{content:'';position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid #fff;border-left:0}
 .sg-dots{display:flex;gap:6px}.sg-dots span{width:15px;height:15px;border-radius:50%;background:#D5E3F2}.sg-dots span.on{background:#3ECF8E}
@@ -14908,43 +14923,44 @@ window.__ISLIMG={"a-bear":{"w":277,"h":400,"d":"UklGRgRVAABXRUJQVlA4WAoAAAAQAAAA
 .isl-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:100000;background:#fff;border:3px solid #FFB020;border-radius:999px;padding:8px 18px;font-family:var(--display);font-weight:800;font-size:clamp(1rem,2.6vw,1.3rem);color:#24325f;pointer-events:none;animation:islToast 3s ease forwards;white-space:nowrap;box-shadow:0 6px 0 rgba(36,50,95,.15)}
 @keyframes islToast{0%{opacity:0;transform:translate(-50%,-20px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
 /* animații în scenă */
-.isl-svg .cl{animation:islCloud 60s linear infinite}
-.isl-svg .cl2{animation:islCloud 85s linear infinite;animation-delay:-40s}
+/* decorurile insulei se mișcă în pași de 0,1 s (10 cadre/s), toate în aceleași momente: SVG-ul mare se redesenează rar */
+.isl-svg .cl{animation:islCloud 60s steps(600) infinite}
+.isl-svg .cl2{animation:islCloud 85s steps(850) infinite;animation-delay:-40s}
 @keyframes islCloud{from{transform:translateX(-300px)}to{transform:translateX(1850px)}}
-.isl-svg .boat{animation:islBoat 70s linear infinite}
+.isl-svg .boat{animation:islBoat 70s steps(700) infinite}
 @keyframes islBoat{from{transform:translateX(-120px)}to{transform:translateX(1680px)}}
-.isl-svg .bob{animation:islBob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.isl-svg .bob{animation:islBob 2.4s steps(12) infinite;transform-box:fill-box;transform-origin:center}
 @keyframes islBob{50%{transform:translateY(-4px) rotate(-3deg)}}
-.isl-svg .wave{animation:islWave 6s linear infinite}
-.isl-svg .wave2{animation:islWave 9s linear infinite reverse}
+.isl-svg .wave{animation:islWave 6s steps(60) infinite}
+.isl-svg .wave2{animation:islWave 9s steps(90) infinite reverse}
 @keyframes islWave{from{transform:translateX(0)}to{transform:translateX(-80px)}}
-.isl-svg .palm{animation:islSway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+.isl-svg .palm{animation:islSway 4s steps(20) infinite;transform-box:fill-box;transform-origin:bottom center}
 @keyframes islSway{50%{transform:rotate(4deg)}}
-.isl-svg .tw{animation:islTw 2s ease-in-out infinite}
+.isl-svg .tw{animation:islTw 2s steps(10) infinite}
 @keyframes islTw{50%{opacity:.2}}
-.isl-svg .spin{animation:islSpin 6s linear infinite;transform-box:fill-box;transform-origin:center}
+.isl-svg .spin{animation:islSpin 6s steps(60) infinite;transform-box:fill-box;transform-origin:center}
 @keyframes islSpin{to{transform:rotate(360deg)}}
-.isl-svg .smoke{animation:islSmoke 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.isl-svg .smoke{animation:islSmoke 3s steps(10) infinite;transform-box:fill-box;transform-origin:center}
 @keyframes islSmoke{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.85}100%{opacity:0;transform:translate(14px,-46px) scale(1.5)}}
-.isl-svg .flag{animation:islFlag 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+.isl-svg .flag{animation:islFlag 1.2s steps(6) infinite;transform-box:fill-box;transform-origin:left center}
 @keyframes islFlag{50%{transform:scaleX(.8) skewY(4deg)}}
-.isl-svg .hop{animation:islHop 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
+.isl-svg .hop{animation:islHop 1.6s steps(5) infinite;transform-box:fill-box;transform-origin:bottom center}
 @keyframes islHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
-.isl-svg .beam{animation:islBeam 5s ease-in-out infinite;transform-box:fill-box;transform-origin:right center}
+.isl-svg .beam{animation:islBeam 5s steps(25) infinite;transform-box:fill-box;transform-origin:right center}
 @keyframes islBeam{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
 .isl-svg .an{transition:transform 2.6s linear}
 .isl-svg .egg{animation:islEgg 2s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom center}
-.isl-svg .egg.rdy{animation:islEggR .6s ease-in-out infinite}
+.isl-svg .egg.rdy{animation:islEggR .6s steps(2) infinite}
 @keyframes islEgg{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-8deg)}92%{transform:rotate(8deg)}}
 @keyframes islEggR{25%{transform:rotate(-10deg) translateY(-3px)}75%{transform:rotate(10deg) translateY(-3px)}}
 .isl-svg .grow{animation:islGrow 1.3s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:bottom center}
 @keyframes islGrow{0%{transform:scale(.15,.05);opacity:0}60%{transform:scale(1.08,1.12);opacity:1}100%{transform:scale(1)}}
 .isl-svg .pf{animation:islPf 1.4s ease-out forwards;transform-box:fill-box;transform-origin:center}
 @keyframes islPf{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.4)}}
-.isl-svg .tap{animation:islTapH 1.2s ease-in-out infinite}
+.isl-svg .tap{animation:islTapH 1.2s steps(6) infinite}
 @keyframes islTapH{50%{transform:translateY(-6px)}}
 #isl-stage svg image{-webkit-user-drag:none}
-.isl-svg .sn{animation:islSnow 10s linear infinite}
+.isl-svg .sn{animation:islSnow 10s steps(100) infinite}
 @keyframes islSnow{from{transform:translate(0,-40px)}to{transform:translate(60px,1080px)}}
 #isl-root .isl-tb{white-space:nowrap}
 #isl-root .isl-tb.hot{background:#FFD43B;animation:islPulse 1s ease-in-out infinite}
@@ -14974,7 +14990,7 @@ window.__ISLIMG={"a-bear":{"w":277,"h":400,"d":"UklGRgRVAABXRUJQVlA4WAoAAAAQAAAA
 .isl-svg .ai{transform-box:fill-box;transform-origin:bottom center;transition:transform .3s}
 .isl-svg .hopn{animation:islHopN .6s ease-out}
 @keyframes islHopN{0%{translate:0 0}35%{translate:0 -60px}70%{translate:0 0}85%{translate:0 -12px}100%{translate:0 0}}
-.isl-svg .glow{animation:islGlow 3s ease-in-out infinite}
+.isl-svg .glow{animation:islGlow 3s steps(15) infinite}
 @keyframes islGlow{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.isl-svg *{animation-duration:0s!important;transition:none!important}}
 </style>
@@ -15138,7 +15154,7 @@ function scene(o){ o=o||{}; const h=hour(), ph=phase(h), n=ph==='night';
   const cloud=(y,sc,cls)=>`<g class="${cls}"><g transform="translate(0 ${y}) scale(${sc})" opacity="${n?.3:.92}"><ellipse cx="0" cy="0" rx="70" ry="30" fill="#fff"/><ellipse cx="48" cy="-18" rx="48" ry="34" fill="#fff"/><ellipse cx="-42" cy="-8" rx="38" ry="26" fill="#fff"/></g></g>`;
   s+=cloud(150,1,'cl')+cloud(90,.75,'cl2');
   s+=`<g class="boat"><g transform="translate(0 262)"><g class="bob"><path d="M-34 0 H34 L24 16 H-24z" fill="#C0603A"/><line x1="0" y1="0" x2="0" y2="-46" stroke="#5A3A1E" stroke-width="3"/><path d="M3 -44 L30 -6 H3z" fill="#FFF6E5"/><path d="M-3 -38 L-24 -6 H-3z" fill="#FF6B6B"/></g></g></g>`;
-  for(let i=0;i<9;i++){ const x=(i*197+90)%1536, y=880+(i*37)%120; s+=`<ellipse class="tw" cx="${x}" cy="${y}" rx="14" ry="3" fill="#fff" opacity=".7" style="animation-delay:${-i*.37}s"/>`; }
+  for(let i=0;i<9;i++){ const x=(i*197+90)%1536, y=880+(i*37)%120; s+=`<ellipse class="tw" cx="${x}" cy="${y}" rx="14" ry="3" fill="#fff" opacity=".7" style="animation-delay:${(-i*.4).toFixed(1)}s"/>`; }
   const items=ORDER.map(k=>({y:BLD[k].y,k}));
   const es=eggState(); if(es!=='done'&&!o.noEgg) items.push({y:745,egg:1});
   decos().forEach((d,i)=>items.push({y:d.y,deco:d,i}));
@@ -15153,7 +15169,7 @@ function scene(o){ o=o||{}; const h=hour(), ph=phase(h), n=ph==='night';
     s+=`<g class="isl-b" data-b="${k}" transform="translate(${B.x} ${B.y})"${n?` filter="url(#islN${o.id||''})"`:''}><rect x="${-B.h*.45}" y="${-B.h*1.02}" width="${B.h*.9}" height="${B.h*1.06}" fill="transparent"/><g class="bb${anim?' grow':''}">${bldSVG(k,l,false)}</g></g>`;
     if(n&&l){ const hh=B.h*SC[l]; let g2=k==='world'?`<g transform="translate(0 ${(-hh*.72).toFixed(1)})"><polygon class="beam" points="0,0 -420,-70 -420,70" fill="url(#islBeam)" opacity=".85"/><circle class="tw" r="30" fill="#FFE27A" opacity=".7"/></g>`:`<ellipse class="glow" cx="0" cy="${(-hh*.42).toFixed(1)}" rx="${(hh*.24).toFixed(1)}" ry="${(hh*.2).toFixed(1)}" fill="url(#islWin)"/>`;
       s+=`<g transform="translate(${B.x} ${B.y})" pointer-events="none">${g2}</g>`; } });
-  if(winter()){ for(let i=0;i<46;i++){ const x=(i*131+37)%1536, r=2+(i%4)*1.3, du=7+(i*7)%9; s+=`<circle class="sn" cx="${x}" cy="${-(i*97)%1000}" r="${r}" fill="#fff" opacity=".9" style="animation-duration:${du}s;animation-delay:${-(i*1.7)%du}s"/>`; } }
+  if(winter()){ for(let i=0;i<46;i++){ const x=(i*131+37)%1536, r=2+(i%4)*1.3, du=7+(i*7)%9; s+=`<circle class="sn" cx="${x}" cy="${-(i*97)%1000}" r="${r}" fill="#fff" opacity=".9" style="animation-duration:${du}s;animation-timing-function:steps(${du*10});animation-delay:${(-(i*1.7)%du).toFixed(1)}s"/>`; } }
   if(ph==='dawn'||ph==='dusk') s+=`<rect width="1536" height="1024" fill="${ph==='dawn'?'#FF9A6B':'#7E57C2'}" opacity=".16" pointer-events="none"/>`;
   s+=`<g id="isl-ani${o.id||''}"></g></svg>`; return s; }
 /* animalele și Pufi se plimbă prin fața clădirilor */
@@ -15864,6 +15880,77 @@ const stop=e=>{ try{ e.preventDefault(); }catch(_){} };
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,stop,{passive:false}));
 document.addEventListener('dblclick',stop,{passive:false});
 document.addEventListener('touchmove',e=>{ if(e.touches&&e.touches.length>1) stop(e); },{passive:false});
+})();
+</script>
+<!-- Consum de energie: doar scena vizibilă desenează.
+     1) Orice scenă (harta, ecranele jocurilor) complet acoperită de altă scenă își oprește animațiile CSS/SVG (animation-play-state: paused);
+        la descoperire le reia din același punct. Detectarea se face prin „ce se vede de fapt” (elementFromPoint), nu prin atributul hidden.
+     2) Când aplicația trece în fundal, toate animațiile se opresc.
+     3) Harta, Insula lui Pufi și hărțile cu stații din lumi: după ~6 s fără atingere intră în modul economic — animațiile decorative rulează în „respirații” scurte (≈2,5 s la ≈9 s);
+        prima atingere reactivează imediat totul, fără să consume atingerea copilului.
+     Nu atinge temporizatoarele logicii jocurilor; buclele de desenare JS se opresc în modulele lor. -->
+<style>
+/* :not(#pf-x) ridică specificitatea peste regulile „animation:… !important” din module */
+.pf-cov:not(#pf-x),.pf-cov *:not(#pf-x),.pf-cov *:not(#pf-x)::before,.pf-cov *:not(#pf-x)::after{animation-play-state:paused!important}
+html.pf-bg *:not(#pf-x),html.pf-bg *:not(#pf-x)::before,html.pf-bg *:not(#pf-x)::after{animation-play-state:paused!important}
+/* modul economic al hărții și al insulei (decorurile se opresc între „respirații”) */
+.pf-idle *:not(#pf-x){animation-play-state:paused!important}
+</style>
+<script>
+(()=>{
+const SCN=()=>{ const l=[...document.querySelectorAll('body>[id$="-root"]')]; const a=document.getElementById('arch'); if(a) l.push(a); const w=document.getElementById('wrap'); if(w) l.push(w); return l; };
+const VW=()=>innerWidth, VH=()=>innerHeight;
+/* scena e „acoperită” dacă niciun punct de probă din partea ei vizibilă nu nimerește un element din ea */
+function covered(el){ if(el.hidden) return null; const r=el.getBoundingClientRect(); if(!r.width||!r.height) return null;
+  const x0=Math.max(0,r.left), x1=Math.min(VW(),r.right), y0=Math.max(0,r.top), y1=Math.min(VH(),r.bottom); if(x1-x0<4||y1-y0<4) return true;
+  for(const [fx,fy] of [[.5,.5],[.22,.25],[.78,.25],[.22,.78],[.78,.78]]){ const h=document.elementFromPoint(x0+(x1-x0)*fx,y0+(y1-y0)*fy); if(h&&(h===el||el.contains(h))) return false; }
+  return true; }
+let lastCheck=0;
+function check(){ lastCheck=performance.now(); if(document.hidden) return; for(const el of SCN()){ const c=covered(el); if(c===null){ el.classList.remove('pf-cov'); continue; } el.classList.toggle('pf-cov',c); }
+  idleTick(); }
+window.__pfCheck=check;
+/* fundal */
+function vis(){ document.documentElement.classList.toggle('pf-bg',document.hidden); if(!document.hidden){ setTimeout(check,60); poke(); } }
+/* doar visibilitychange (iOS îl trimite la trecerea în fundal); pe pagehide nu umblăm la stiluri: întârzia descărcarea paginii și se pierdeau ultimele salvări */
+document.addEventListener('visibilitychange',vis);
+/* verificări: după fiecare atingere/tastă (inclusiv după tranziția portalului) și rar, periodic, pentru schimbările făcute din cod */
+const soon=()=>{ setTimeout(check,40); setTimeout(check,420); setTimeout(check,1300); };
+['click','pointerup','keyup'].forEach(e=>document.addEventListener(e,soon,true));
+addEventListener('resize',()=>setTimeout(check,200));
+setInterval(()=>{ if(!document.hidden&&performance.now()-lastCheck>700) check(); },800);
+/* ---- harta: modul economic ---- */
+const IDLE_MS=6000, BREATH_ON=2600, BREATH_OFF=6800; let lastAct=performance.now(), phaseT=0, phaseOn=false;
+/* doar decorurile: harta mare, insula, hărțile cu stații din lumi (nu și jocurile propriu-zise) */
+const AMB=()=>[document.getElementById('arch'),document.querySelector('#isl-root .isl-svg'),document.querySelector('#rb-root svg.rb-hub'),...document.querySelectorAll('.wm-on')].filter(Boolean);
+function poke(){ lastAct=performance.now(); AMB().forEach(a=>a.classList.remove('pf-idle')); }
+['pointerdown','touchstart','keydown','wheel'].forEach(e=>document.addEventListener(e,poke,{capture:true,passive:true}));
+window.__archPoke=poke;
+let idleOn=false;
+function idleTick(){ const now=performance.now(), L=AMB(); if(!L.length||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(now-lastAct<IDLE_MS){ idleOn=false; phaseOn=false; phaseT=now; L.forEach(a=>a.classList.remove('pf-idle')); return; }
+  /* respirații: puțină viață din când în când, apoi pauză */
+  if(!idleOn){ idleOn=true; phaseOn=false; phaseT=now; }
+  else if(phaseOn&&now-phaseT>BREATH_ON){ phaseOn=false; phaseT=now; }
+  else if(!phaseOn&&now-phaseT>BREATH_OFF){ phaseOn=true; phaseT=now; }
+  L.forEach(a=>a.classList.toggle('pf-idle',!phaseOn)); }
+setTimeout(check,300);
+/* ---- sunetele Web Audio: fiecare joc are propriul AudioContext; un context pornit ține procesorul audio activ chiar și în liniște.
+   Îl suspendăm după ~6 s fără sunet și îl reluăm automat la următorul sunet (în aplicație redarea nu cere atingere). Muzica (sursă în buclă) nu e atinsă. */
+(()=>{ try{
+  const B=window.BaseAudioContext||window.AudioContext||window.webkitAudioContext; if(!B||!B.prototype) return;
+  const L=new Set(), now=()=>performance.now();
+  const reg=c=>{ if(c&&!c.__pf){ c.__pf={act:0,last:now(),us:false}; L.add(c); } return c&&c.__pf; };
+  ['createOscillator','createBufferSource','createGain','createConstantSource'].forEach(m=>{ const f=B.prototype[m]; if(typeof f!=='function') return; B.prototype[m]=function(){ reg(this); return f.apply(this,arguments); }; });
+  const wake=c=>{ const s=reg(c); if(!s) return; s.last=now(); if(s.us&&c.state==='suspended'){ s.us=false; try{ c.resume(); }catch(e){} } };
+  [window.OscillatorNode,window.AudioBufferSourceNode,window.ConstantSourceNode].forEach(K=>{ if(!K||!K.prototype||typeof K.prototype.start!=='function') return; const st=K.prototype.start;
+    K.prototype.start=function(){ const c=this.context; wake(c); const s=c&&c.__pf; if(s){ s.act++; let done=false; try{ this.addEventListener('ended',()=>{ if(done) return; done=true; s.act=Math.max(0,s.act-1); s.last=now(); }); }catch(e){} }
+      return st.apply(this,arguments); }; });
+  const allowed=()=>!!window.native||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
+  const nap=(c,force)=>{ const s=c.__pf; if(c.state!=='running') return; if(!force&&(s.act>0||now()-s.last<6000)) return; s.us=true; try{ c.suspend(); }catch(e){} };
+  setInterval(()=>{ if(!allowed()) return; L.forEach(c=>{ if(c.state==='closed'){ L.delete(c); return; } nap(c,false); }); },4000);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) L.forEach(c=>{ if(c.__pf.act===0) nap(c,true); }); });
+  window.__pfAudio=()=>[...L].map(c=>({state:c.state,act:c.__pf.act,us:c.__pf.us}));
+}catch(e){} })();
 })();
 </script>
 <script>
@@ -17139,17 +17226,18 @@ setInterval(()=>{ if(document.hidden||Date.now()-lastTouch<12000) return; if(hom
 #arch svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;-webkit-user-select:none;user-select:none}
 #arch .ar-isl{cursor:pointer}
 #arch .ar-quest{cursor:pointer}
-#arch .ar-qring{animation:arSpin 12s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
-#arch .ar-isl .ar-bob{animation:arBob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+/* animațiile decorative ale hărții merg în pași de 0,1 s (10 cadre/s): arată la fel de vii, dar harta se redesenează de 6× mai rar */
+#arch .ar-qring{animation:arSpin 12s steps(120) infinite;transform-box:fill-box;transform-origin:50% 50%}
+#arch .ar-isl .ar-bob{animation:arBob 3.2s steps(16) infinite;transform-box:fill-box;transform-origin:50% 100%}
 #arch .ar-isl:active .ar-bob,#arch .ar-isl.tap .ar-bob{animation:arTap .45s cubic-bezier(.3,1.6,.5,1)}
-#arch .ar-sw{animation:arSpin 3.5s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
-#arch .ar-glow{animation:arGlow 2.2s ease-in-out infinite}
-#arch .ar-tw{animation:arTw 1.8s ease-in-out infinite}
-#arch .ar-wv{animation:arWave 7s linear infinite}
-#arch .ar-cl{animation:arCloud 60s linear infinite}
+#arch .ar-sw{animation:arSpin 3.6s steps(36) infinite;transform-box:fill-box;transform-origin:50% 50%}
+#arch .ar-glow{animation:arGlow 2.2s steps(11) infinite}
+#arch .ar-tw{animation:arTw 1.8s steps(9) infinite}
+#arch .ar-wv{animation:arWave 8s steps(80) infinite}
+#arch .ar-cl{animation:arCloud 60s steps(600) infinite}
 #arch .ar-boat{transition:transform .75s cubic-bezier(.45,.05,.35,1)}
-#arch .ar-boat .ar-rock{animation:arRock 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
-#arch .ar-hot{animation:arHot 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+#arch .ar-boat .ar-rock{animation:arRock 2.4s steps(12) infinite;transform-box:fill-box;transform-origin:50% 90%}
+#arch .ar-hot{animation:arHot 1s steps(5) infinite;transform-box:fill-box;transform-origin:50% 50%}
 #hm-gear{font:inherit;font-size:1.3rem;border:none;background:#fff;border-radius:999px;width:46px;height:46px;box-shadow:0 4px 0 rgba(36,50,95,.18);cursor:pointer;position:relative}
 #hm-gear.hm-warn::after{content:'!';position:absolute;top:-4px;right:-4px;background:#FF5D7A;color:#fff;border-radius:50%;width:20px;height:20px;font-size:14px;font-weight:800;line-height:20px}
 #ar-portal{position:fixed;inset:0;z-index:96;pointer-events:none;clip-path:circle(0 at var(--x) var(--y));transition:clip-path .62s cubic-bezier(.6,.05,.4,1),opacity .35s ease}
@@ -17174,7 +17262,7 @@ body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;paddin
 .wp-svg{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
 .wp-svg .lit{filter:drop-shadow(0 0 6px #FFD43B)}
 .wp-svg .nx{animation:wpDash 1s linear infinite}
-.wp-pufi{position:absolute;z-index:2;width:clamp(44px,7vh,64px);height:auto;pointer-events:none;animation:wpHop 1.1s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.wp-pufi{position:absolute;z-index:2;will-change:transform;width:clamp(44px,7vh,64px);height:auto;pointer-events:none;animation:wpHop 1.2s steps(6) infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
 .wbg-on .wp-host>button.wp-cur{box-shadow:0 0 0 5px #FFD43B,0 7px 0 rgba(36,50,95,.22),0 10px 22px rgba(36,50,95,.18)!important}
 .wbg-on .wp-host>button.wp-done::before{content:'✓';position:absolute;top:-10px;left:-8px;width:26px;height:26px;border-radius:50%;background:#3BC48A;color:#fff;font-weight:800;font-size:16px;line-height:26px;text-align:center;box-shadow:0 2px 0 #24935F}
 @keyframes wpDash{to{stroke-dashoffset:-28}}
@@ -17188,7 +17276,7 @@ body.wbg-flags .flagq{background:rgba(255,255,255,.85);border-radius:22px;paddin
 .wbg-on .wm-on>.wm-st{position:absolute!important;margin:0!important;width:var(--wm-s)!important;min-width:0!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;transition:left .35s ease,top .35s ease;animation:wmPop .45s cubic-bezier(.3,1.5,.5,1) both}
 .wbg-on .wm-on>.wm-st .ic{width:var(--wm-s);height:var(--wm-s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F1F4FB);display:flex!important;align-items:center;justify-content:center;font-size:calc(var(--wm-s)*.5)!important;line-height:1;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 5px #fff,0 10px 18px rgba(36,50,95,.25);margin:0!important}
 .wbg-on .wm-on>.wm-st.wp-done .ic{box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 6px #FFD43B,0 10px 18px rgba(36,50,95,.25)}
-.wbg-on .wm-on>.wm-st.wp-cur .ic{animation:wmCur 1.2s ease-in-out infinite;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 7px #FFB703,0 0 26px 8px rgba(255,212,59,.8)}
+.wbg-on .wm-on>.wm-st.wp-cur .ic{animation:wmCur 1.2s steps(6) infinite;box-shadow:0 6px 0 rgba(36,50,95,.25),0 0 0 7px #FFB703,0 0 26px 8px rgba(255,212,59,.8)}
 .wbg-on .wm-on>.wm-st.wp-cur{box-shadow:none!important}
 .wbg-on .wm-on>.wm-st::before{display:none!important}
 .wbg-on .wm-on>.wm-st .t,.wbg-on .wm-on>.wm-st .nm{background:rgba(255,255,255,.95);border-radius:999px;padding:3px 10px;font-size:clamp(.72rem,1.6vw,.95rem)!important;line-height:1.15;max-width:calc(var(--wm-s)*1.5);text-align:center;box-shadow:0 3px 0 rgba(36,50,95,.15);white-space:normal}
@@ -17250,7 +17338,7 @@ let por=false, boat=[0,0], busy=false, cur=null;
 
 /* un portal desenat: arcadă din piatră colorată, vârtej care se rotește, sclipiri după nivel */
 function portal(k,x,y,s,lv){ const [c,c2]=W[k], id='ap'+k; let sp='';
-  for(let i=0;i<2+lv*2;i++){ const a=-Math.PI*(.1+.8*i/(1+lv*2)), r=66+(i%2)*14; sp+=`<text class="ar-tw" x="${(Math.cos(a)*r).toFixed(1)}" y="${(Math.sin(a)*r-40).toFixed(1)}" font-size="${14+(i%3)*4}" text-anchor="middle" style="animation-delay:${(i*.37).toFixed(2)}s">✦</text>`; }
+  for(let i=0;i<2+lv*2;i++){ const a=-Math.PI*(.1+.8*i/(1+lv*2)), r=66+(i%2)*14; sp+=`<text class="ar-tw" x="${(Math.cos(a)*r).toFixed(1)}" y="${(Math.sin(a)*r-40).toFixed(1)}" font-size="${14+(i%3)*4}" text-anchor="middle" style="animation-delay:${(i*.4).toFixed(1)}s">✦</text>`; }
   return `<g transform="translate(${x} ${y}) scale(${s})">
     <defs><radialGradient id="${id}g"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
       <clipPath id="${id}c"><path d="M-34 0 V-58 A34 34 0 0 1 34 -58 V0 Z"/></clipPath></defs>
@@ -17263,12 +17351,12 @@ function portal(k,x,y,s,lv){ const [c,c2]=W[k], id='ap'+k; let sp='';
 
 /* insula provizorie (desen) sau imaginea insulei din task 10, dacă există */
 function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:1; let labY=center?78:62;
-  let g=`<g class="ar-isl" data-k="${k}" transform="translate(${x} ${y})"><g class="ar-bob" style="animation-delay:${(x%7)*.3}s">`;
+  let g=`<g class="ar-isl" data-k="${k}" transform="translate(${x} ${y})"><g class="ar-bob" style="animation-delay:${(Math.round(x)%7)*.3}s">`;
   if(own){ const [w,h]=dims('w-'+k), ww=SZ2[por?'por':'land'][center?1:0], hh=ww*h/w; labY=hh*.2+24;
     g+=`<image href="${own}" x="${-ww/2}" y="${-hh*.78}" width="${ww}" height="${hh}"/>`;
     if(!center){ const [fx,fy]=PF[k], px=-ww/2+fx*ww, py=-hh*.78+fy*hh, r=ww*.1, c=W[k][0];
-      g+=`<defs><radialGradient id="arpg${k}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${px}" cy="${py}" r="${r*1.6}" fill="url(#arpg${k})" class="ar-glow" style="mix-blend-mode:screen"/>`;
-      let sp=''; for(let i=0;i<2+lv*2;i++){ const a=Math.PI*2*i/(2+lv*2)-Math.PI/2, rr=r*(1.5+(i%2)*.4); sp+=`<text class="ar-tw" x="${(px+Math.cos(a)*rr).toFixed(1)}" y="${(py+Math.sin(a)*rr+6).toFixed(1)}" font-size="${16+(i%3)*5}" text-anchor="middle" style="animation-delay:${(i*.37).toFixed(2)}s">✦</text>`; }
+      g+=`<defs><radialGradient id="arpg${k}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="${px}" cy="${py}" r="${r*1.6}" fill="url(#arpg${k})" class="ar-glow" opacity=".8"/>`;
+      let sp=''; for(let i=0;i<2+lv*2;i++){ const a=Math.PI*2*i/(2+lv*2)-Math.PI/2, rr=r*(1.5+(i%2)*.4); sp+=`<text class="ar-tw" x="${(px+Math.cos(a)*rr).toFixed(1)}" y="${(py+Math.sin(a)*rr+6).toFixed(1)}" font-size="${16+(i%3)*5}" text-anchor="middle" style="animation-delay:${(i*.4).toFixed(1)}s">✦</text>`; }
       g+=`<g fill="#FFF3A6" pointer-events="none">${sp}</g>`; } }
   else { g+=`<ellipse cx="0" cy="8" rx="${158*sc}" ry="${50*sc}" fill="#fff" opacity=".55" class="ar-glow"/>
       <ellipse cx="0" cy="0" rx="${148*sc}" ry="${46*sc}" fill="#F6D58A"/><ellipse cx="0" cy="-8" rx="${124*sc}" ry="${36*sc}" fill="#7BD35A"/><ellipse cx="-10" cy="-14" rx="${96*sc}" ry="${24*sc}" fill="#94E06F" opacity=".7"/>`;
@@ -17286,11 +17374,11 @@ function island(k,x,y,lv,name,center){ const own=imgURL('w-'+k), sc=center?1.25:
 
 function sea(Wd,Hd,night){ const top=night?'#14306B':'#8EE0FF', bot=night?'#0B1A42':'#1E95D6';
   let s=`<defs><linearGradient id="arSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect x="-1200" y="-1200" width="${Wd+2400}" height="${Hd+2400}" fill="${bot}"/><rect x="-1200" y="-1200" width="${Wd+2400}" height="1200" fill="${top}"/><rect x="-1200" width="${Wd+2400}" height="${Hd}" fill="url(#arSea)"/>`;
-  for(let r=-3;r<Math.ceil(Hd/120)+3;r++){ const y=60+r*120+(r%2)*30; let d=`M-900 ${y}`; for(let x=-900;x<Wd+1100;x+=100) d+=` q25 -12 50 0 t50 0`; s+=`<path class="ar-wv" d="${d}" fill="none" stroke="#fff" stroke-opacity="${night?.12:.28}" stroke-width="4" stroke-linecap="round" style="animation-duration:${6+r%3*2}s;animation-delay:-${r*1.3}s"/>`; }
-  for(let i=0;i<(night?40:18);i++){ const x=(i*397)%Wd, y=(i*233)%Hd; s+=`<circle class="ar-tw" cx="${x}" cy="${y}" r="${night?2.5:3.5}" fill="#fff" opacity=".8" style="animation-delay:${(i*.29)%2}s"/>`; }
-  if(!night) for(let i=0;i<3;i++) s+=`<g class="ar-cl" style="animation-delay:-${i*20}s;animation-duration:${50+i*15}s" opacity=".85"><g transform="translate(0 ${60+i*Hd/3.2})"><ellipse cx="0" cy="0" rx="70" ry="26" fill="#fff"/><ellipse cx="40" cy="-16" rx="44" ry="26" fill="#fff"/><ellipse cx="-34" cy="-10" rx="36" ry="22" fill="#fff"/></g></g>`;
+  for(let r=-3;r<Math.ceil(Hd/120)+3;r++){ const y=60+r*120+(r%2)*30; let d=`M-900 ${y}`; for(let x=-900;x<Wd+1100;x+=100) d+=` q25 -12 50 0 t50 0`; s+=`<path class="ar-wv" d="${d}" fill="none" stroke="#fff" stroke-opacity="${night?.12:.28}" stroke-width="4" stroke-linecap="round" style="animation-duration:${6+r%3*2}s;animation-timing-function:steps(${(6+r%3*2)*10});animation-delay:-${(r*1.3).toFixed(1)}s"/>`; }
+  for(let i=0;i<(night?40:18);i++){ const x=(i*397)%Wd, y=(i*233)%Hd; s+=`<circle class="ar-tw" cx="${x}" cy="${y}" r="${night?2.5:3.5}" fill="#fff" opacity=".8" style="animation-delay:${((i*.3)%2).toFixed(1)}s"/>`; }
+  if(!night) for(let i=0;i<3;i++) s+=`<g class="ar-cl" style="animation-delay:-${i*20}s;animation-duration:${50+i*15}s;animation-timing-function:steps(${(50+i*15)*10})" opacity=".85"><g transform="translate(0 ${60+i*Hd/3.2})"><ellipse cx="0" cy="0" rx="70" ry="26" fill="#fff"/><ellipse cx="40" cy="-16" rx="44" ry="26" fill="#fff"/><ellipse cx="-34" cy="-10" rx="36" ry="22" fill="#fff"/></g></g>`;
   else s+=`<text x="${Wd-120}" y="120" font-size="80">🌙</text>`;
-  s+=`<text x="${Wd*.47}" y="${Hd*.28}" font-size="40" class="ar-tw" style="animation-duration:5s">🐬</text><text x="${Wd*.1}" y="${Hd*.5}" font-size="34" class="ar-tw" style="animation-duration:7s">🐟</text><text x="${Wd*.86}" y="${Hd*.5}" font-size="40" class="ar-tw" style="animation-duration:6s">🐳</text>`;
+  s+=`<text x="${Wd*.47}" y="${Hd*.28}" font-size="40" class="ar-tw" style="animation-duration:5s;animation-timing-function:steps(25)">🐬</text><text x="${Wd*.1}" y="${Hd*.5}" font-size="34" class="ar-tw" style="animation-duration:7s;animation-timing-function:steps(35)">🐟</text><text x="${Wd*.86}" y="${Hd*.5}" font-size="40" class="ar-tw" style="animation-duration:6s;animation-timing-function:steps(30)">🐳</text>`;
   return s; }
 
 function boatSVG(){ const pu=imgURL('pufi-idle'); let p=''; if(pu){ const [w,h]=dims('pufi-idle'), hh=84, ww=hh*w/h; p=`<image href="${pu}" x="${-ww/2+4}" y="${-hh-8}" width="${ww}" height="${hh}"/>`; } else p='<text x="0" y="-14" font-size="50" text-anchor="middle">🦊</text>';

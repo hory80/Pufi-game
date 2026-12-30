@@ -13,11 +13,11 @@ await chk('light 1',()=>window.__rb.SFN.light(0)); await chk('light 2',()=>windo
 await chk('shirts',()=>window.__rb.shirts());
 await p.evaluate(()=>document.querySelector('.pl-ov [data-a=par]').click()); await p.waitForTimeout(500);
 console.log('buton',await p.evaluate(()=>[...document.querySelectorAll('.pl-box button')].map(b=>b.textContent).join(' | ')));
-await p.screenshot({path:'pay.png'});
+await p.screenshot({path:'/tmp/pay.png'});
 // comics: ep1 opens, ep2 paywall, badge on daily card
 await p.evaluate(()=>{ document.querySelectorAll('.pl-ov').forEach(o=>o.remove()); document.getElementById('rb-root').hidden=true; window.openComics&&window.openComics(); }); await p.waitForTimeout(700);
 console.log('cm locks',await p.evaluate(()=>[...document.querySelectorAll('[data-lk^="cm:ep"]')].map(c=>c.dataset.lk.slice(5)+(c.classList.contains('pl-lock')?'🔒':c.classList.contains('pl-today')?'🎁':'')).join(' ')));
-await p.screenshot({path:'cm.png'});
+await p.screenshot({path:'/tmp/cm.png'});
 console.log('raport',await p.evaluate(()=>window.__lockReport().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')));
 for(const lg of ['de','en','hu','uk']){ await p.evaluate(l=>{ lang=l; },lg); console.log(lg,await p.evaluate(()=>window.__lockReport().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,90))); }
 console.log('errs',errs);

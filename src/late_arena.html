@@ -7,7 +7,7 @@
 #sp-root .ch-btn,#sp-root .ch-pill{color:#24325f}
 .sp-body{flex:1;min-height:0;overflow:auto;width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
 .sp-hero{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border-radius:26px;padding:12px 16px}
-.sp-hero .fox{font-size:clamp(3rem,10vh,4.6rem);line-height:1;animation:spBob 2s ease-in-out infinite;position:relative}
+.sp-hero .fox{font-size:clamp(3rem,10vh,4.6rem);line-height:1;animation:spBob 2s steps(10) infinite;position:relative}
 .sp-hero .fox svg{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:76%}
 .sp-hero .who{flex:1;font-weight:800;font-size:clamp(1.05rem,2.8vw,1.5rem);line-height:1.2}
 .sp-hero .who small{display:block;font-size:.72em;opacity:.8;font-weight:700}
@@ -15,7 +15,7 @@
 .sp-shelf{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .sp-shelf .bt{width:clamp(46px,8vw,70px);position:relative;opacity:.35;filter:grayscale(.6);cursor:pointer;background:none;border:none;padding:0}
 .sp-shelf .bt.got{opacity:1;filter:none}
-.sp-shelf .bt.nx{opacity:1;filter:none;animation:spPulse 1.2s ease-in-out infinite}
+.sp-shelf .bt.nx{opacity:1;filter:none;animation:spPulse 1.2s steps(6) infinite}
 .sp-shelf .bt svg{width:100%;display:block}
 @keyframes spPulse{50%{transform:scale(1.15)}}
 .sp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}

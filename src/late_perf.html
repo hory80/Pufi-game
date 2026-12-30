@@ -1,0 +1,71 @@
+<!-- Consum de energie: doar scena vizibilă desenează.
+     1) Orice scenă (harta, ecranele jocurilor) complet acoperită de altă scenă își oprește animațiile CSS/SVG (animation-play-state: paused);
+        la descoperire le reia din același punct. Detectarea se face prin „ce se vede de fapt” (elementFromPoint), nu prin atributul hidden.
+     2) Când aplicația trece în fundal, toate animațiile se opresc.
+     3) Harta, Insula lui Pufi și hărțile cu stații din lumi: după ~6 s fără atingere intră în modul economic — animațiile decorative rulează în „respirații” scurte (≈2,5 s la ≈9 s);
+        prima atingere reactivează imediat totul, fără să consume atingerea copilului.
+     Nu atinge temporizatoarele logicii jocurilor; buclele de desenare JS se opresc în modulele lor. -->
+<style>
+/* :not(#pf-x) ridică specificitatea peste regulile „animation:… !important” din module */
+.pf-cov:not(#pf-x),.pf-cov *:not(#pf-x),.pf-cov *:not(#pf-x)::before,.pf-cov *:not(#pf-x)::after{animation-play-state:paused!important}
+html.pf-bg *:not(#pf-x),html.pf-bg *:not(#pf-x)::before,html.pf-bg *:not(#pf-x)::after{animation-play-state:paused!important}
+/* modul economic al hărții și al insulei (decorurile se opresc între „respirații”) */
+.pf-idle *:not(#pf-x){animation-play-state:paused!important}
+</style>
+<script>
+(()=>{
+const SCN=()=>{ const l=[...document.querySelectorAll('body>[id$="-root"]')]; const a=document.getElementById('arch'); if(a) l.push(a); const w=document.getElementById('wrap'); if(w) l.push(w); return l; };
+const VW=()=>innerWidth, VH=()=>innerHeight;
+/* scena e „acoperită” dacă niciun punct de probă din partea ei vizibilă nu nimerește un element din ea */
+function covered(el){ if(el.hidden) return null; const r=el.getBoundingClientRect(); if(!r.width||!r.height) return null;
+  const x0=Math.max(0,r.left), x1=Math.min(VW(),r.right), y0=Math.max(0,r.top), y1=Math.min(VH(),r.bottom); if(x1-x0<4||y1-y0<4) return true;
+  for(const [fx,fy] of [[.5,.5],[.22,.25],[.78,.25],[.22,.78],[.78,.78]]){ const h=document.elementFromPoint(x0+(x1-x0)*fx,y0+(y1-y0)*fy); if(h&&(h===el||el.contains(h))) return false; }
+  return true; }
+let lastCheck=0;
+function check(){ lastCheck=performance.now(); if(document.hidden) return; for(const el of SCN()){ const c=covered(el); if(c===null){ el.classList.remove('pf-cov'); continue; } el.classList.toggle('pf-cov',c); }
+  idleTick(); }
+window.__pfCheck=check;
+/* fundal */
+function vis(){ document.documentElement.classList.toggle('pf-bg',document.hidden); if(!document.hidden){ setTimeout(check,60); poke(); } }
+/* doar visibilitychange (iOS îl trimite la trecerea în fundal); pe pagehide nu umblăm la stiluri: întârzia descărcarea paginii și se pierdeau ultimele salvări */
+document.addEventListener('visibilitychange',vis);
+/* verificări: după fiecare atingere/tastă (inclusiv după tranziția portalului) și rar, periodic, pentru schimbările făcute din cod */
+const soon=()=>{ setTimeout(check,40); setTimeout(check,420); setTimeout(check,1300); };
+['click','pointerup','keyup'].forEach(e=>document.addEventListener(e,soon,true));
+addEventListener('resize',()=>setTimeout(check,200));
+setInterval(()=>{ if(!document.hidden&&performance.now()-lastCheck>700) check(); },800);
+/* ---- harta: modul economic ---- */
+const IDLE_MS=6000, BREATH_ON=2600, BREATH_OFF=6800; let lastAct=performance.now(), phaseT=0, phaseOn=false;
+/* doar decorurile: harta mare, insula, hărțile cu stații din lumi (nu și jocurile propriu-zise) */
+const AMB=()=>[document.getElementById('arch'),document.querySelector('#isl-root .isl-svg'),document.querySelector('#rb-root svg.rb-hub'),...document.querySelectorAll('.wm-on')].filter(Boolean);
+function poke(){ lastAct=performance.now(); AMB().forEach(a=>a.classList.remove('pf-idle')); }
+['pointerdown','touchstart','keydown','wheel'].forEach(e=>document.addEventListener(e,poke,{capture:true,passive:true}));
+window.__archPoke=poke;
+let idleOn=false;
+function idleTick(){ const now=performance.now(), L=AMB(); if(!L.length||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(now-lastAct<IDLE_MS){ idleOn=false; phaseOn=false; phaseT=now; L.forEach(a=>a.classList.remove('pf-idle')); return; }
+  /* respirații: puțină viață din când în când, apoi pauză */
+  if(!idleOn){ idleOn=true; phaseOn=false; phaseT=now; }
+  else if(phaseOn&&now-phaseT>BREATH_ON){ phaseOn=false; phaseT=now; }
+  else if(!phaseOn&&now-phaseT>BREATH_OFF){ phaseOn=true; phaseT=now; }
+  L.forEach(a=>a.classList.toggle('pf-idle',!phaseOn)); }
+setTimeout(check,300);
+/* ---- sunetele Web Audio: fiecare joc are propriul AudioContext; un context pornit ține procesorul audio activ chiar și în liniște.
+   Îl suspendăm după ~6 s fără sunet și îl reluăm automat la următorul sunet (în aplicație redarea nu cere atingere). Muzica (sursă în buclă) nu e atinsă. */
+(()=>{ try{
+  const B=window.BaseAudioContext||window.AudioContext||window.webkitAudioContext; if(!B||!B.prototype) return;
+  const L=new Set(), now=()=>performance.now();
+  const reg=c=>{ if(c&&!c.__pf){ c.__pf={act:0,last:now(),us:false}; L.add(c); } return c&&c.__pf; };
+  ['createOscillator','createBufferSource','createGain','createConstantSource'].forEach(m=>{ const f=B.prototype[m]; if(typeof f!=='function') return; B.prototype[m]=function(){ reg(this); return f.apply(this,arguments); }; });
+  const wake=c=>{ const s=reg(c); if(!s) return; s.last=now(); if(s.us&&c.state==='suspended'){ s.us=false; try{ c.resume(); }catch(e){} } };
+  [window.OscillatorNode,window.AudioBufferSourceNode,window.ConstantSourceNode].forEach(K=>{ if(!K||!K.prototype||typeof K.prototype.start!=='function') return; const st=K.prototype.start;
+    K.prototype.start=function(){ const c=this.context; wake(c); const s=c&&c.__pf; if(s){ s.act++; let done=false; try{ this.addEventListener('ended',()=>{ if(done) return; done=true; s.act=Math.max(0,s.act-1); s.last=now(); }); }catch(e){} }
+      return st.apply(this,arguments); }; });
+  const allowed=()=>!!window.native||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
+  const nap=(c,force)=>{ const s=c.__pf; if(c.state!=='running') return; if(!force&&(s.act>0||now()-s.last<6000)) return; s.us=true; try{ c.suspend(); }catch(e){} };
+  setInterval(()=>{ if(!allowed()) return; L.forEach(c=>{ if(c.state==='closed'){ L.delete(c); return; } nap(c,false); }); },4000);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) L.forEach(c=>{ if(c.__pf.act===0) nap(c,true); }); });
+  window.__pfAudio=()=>[...L].map(c=>({state:c.state,act:c.__pf.act,us:c.__pf.us}));
+}catch(e){} })();
+})();
+</script>

@@ -23,8 +23,8 @@
 .rb-cards .rb-card,.rb-grid .rb-card{box-shadow:0 7px 0 var(--zc,#B8C8EC);border-top:6px solid var(--zc,transparent)}
 .rb-cards .rb-card .ic{font-size:clamp(2.6rem,7vh,3.6rem)}
 .rb-grid .rb-card .n{font-size:1.9rem;font-weight:900;line-height:1}
-.rb-grid .rb-card.cur{outline:4px solid var(--zc,#FFC83D);animation:rbStBob 1.2s ease-in-out infinite}
-.rb-grid .rb-card.cur::after{content:'🤖';position:absolute;top:-16px;right:-8px;font-size:30px;animation:rbArr 1s ease-in-out infinite}
+.rb-grid .rb-card.cur{outline:4px solid var(--zc,#FFC83D);animation:rbStBob 1.2s steps(6) infinite}
+.rb-grid .rb-card.cur::after{content:'🤖';position:absolute;top:-16px;right:-8px;font-size:30px;animation:rbArr 1s steps(5) infinite}
 .rb-face.rbSad{animation:rbSadA .7s}@keyframes rbSadA{20%{transform:translateX(-6px) rotate(-8deg)}40%{transform:translateX(6px) rotate(8deg)}60%{transform:translateX(-4px) rotate(-5deg)}80%{transform:translateX(3px)}}
 .rb-face.rbSad svg{filter:saturate(.4)}
 .rb-face.rbJoy{animation:rbJoyA .8s}@keyframes rbJoyA{30%{transform:translateY(-14px) rotate(-6deg) scale(1.08)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-5px)}}
@@ -45,7 +45,7 @@
 .rb-pWho{display:flex;align-items:center;gap:8px;animation:rbRev .6s cubic-bezier(.3,1.6,.5,1)}
 .rb-pWho span{font-size:clamp(2.6rem,8vh,4rem)}
 .rb-pWho b{background:#fff;border-radius:18px;padding:8px 14px;font-size:clamp(1.1rem,3vh,1.5rem);box-shadow:0 4px 0 #E8C34A;border:3px solid #FFD23F}
-.rb-spic{font-size:clamp(2.2rem,min(10vh,14vw),5.5rem);letter-spacing:4px;white-space:nowrap;animation:rbStBob 1.6s ease-in-out infinite;text-align:center}
+.rb-spic{font-size:clamp(2.2rem,min(10vh,14vw),5.5rem);letter-spacing:4px;white-space:nowrap;animation:rbStBob 1.6s steps(8) infinite;text-align:center}
 .rb-story .rb-bubble{font-size:clamp(1.05rem,2.6vh,1.35rem);line-height:1.35;cursor:pointer}
 .rb-sbtn{font-size:1.5rem;padding:6px 12px}
 .rb-helpb{flex:0 0 auto;width:clamp(48px,7.5vh,62px);height:clamp(48px,7.5vh,62px);border-radius:50%;border:3px solid #E0A800;background:#FFE680;font-size:clamp(1.5rem,4vh,2rem);cursor:pointer;box-shadow:0 4px 0 #E0A800;padding:0}
@@ -66,29 +66,30 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 .rb-bolts{background:#fff;border-radius:18px;padding:6px 12px;font-weight:900;display:flex;align-items:center;gap:6px;font-size:1.15rem;box-shadow:0 4px 0 #B8C8EC}
 .rb-bbar{width:70px;height:12px;border-radius:6px;background:#E3E9F7;overflow:hidden;display:inline-block}
 .rb-bbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC83D,#FF8A3D);border-radius:6px}
-.rb-gift{animation:rbStBob 1s ease-in-out infinite}
+.rb-gift{animation:rbStBob 1s steps(5) infinite}
 .rb-map{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .rb-map svg{width:100%;height:100%;display:block}
-.rb-b.rb-play{font-size:clamp(1.4rem,3.4vh,1.9rem);padding:12px 34px;align-self:center;min-width:220px;background:var(--zc,#3BC48A);animation:rbStBob 1.6s ease-in-out infinite}
+.rb-b.rb-play{font-size:clamp(1.4rem,3.4vh,1.9rem);padding:12px 34px;align-self:center;min-width:220px;background:var(--zc,#3BC48A);animation:rbStBob 1.6s steps(8) infinite}
 .rb-play .zi{font-size:1.2em;margin-left:6px}
 .rb-st .rb-stIn,.rb-arrow,.rb-sway,.rb-sun,.rb-wave,.rb-flame{transform-box:fill-box;transform-origin:center}
-.rb-st.cur .rb-stIn{animation:rbStBob 1.2s ease-in-out infinite}
+.rb-st.cur .rb-stIn{animation:rbStBob 1.2s steps(6) infinite}
 .rb-st.pop .rb-stIn{animation:rbStPop .5s}
 @keyframes rbStBob{50%{transform:scale(1.07)}}
 @keyframes rbStPop{40%{transform:scale(.85)}}
-.rb-arrow{animation:rbArr 1s ease-in-out infinite}
+.rb-arrow{animation:rbArr 1s steps(5) infinite}
 @keyframes rbArr{50%{transform:translateY(10px)}}
-.rb-wave{animation:rbWv 4s ease-in-out infinite}@keyframes rbWv{50%{transform:translateX(18px)}}
-.rb-cloud{animation:rbCl 40s ease-in-out infinite}@keyframes rbCl{50%{transform:translateX(-260px)}}
+/* decorurile hărții RoboPufi în pași de 0,1 s (10 cadre/s); animațiile mașinilor din jocuri rămân fluide */
+.rb-wave{animation:rbWv 4s steps(20) infinite}@keyframes rbWv{50%{transform:translateX(18px)}}
+.rb-cloud{animation:rbCl 40s steps(200) infinite}@keyframes rbCl{50%{transform:translateX(-260px)}}
 .rb-sway{transform-origin:bottom center;animation:rbSw 3s ease-in-out infinite}@keyframes rbSw{50%{transform:rotate(5deg)}}
-.rb-sun{animation:rbSpin 30s linear infinite}
+.rb-sun{animation:rbSpin 30s steps(300) infinite}
 .rb-flame{transform-origin:top center;animation:rbFl .25s ease-in-out infinite alternate}@keyframes rbFl{to{transform:scaleY(.6)}}
 .rb-hubRobo .rb-look{transition:transform .25s}
 .rb-ovG{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
 .rb-gain{font-size:1.8rem;font-weight:900;color:#7A5A00;animation:rbStPop .6s}
 .rb-box{position:fixed;inset:0;z-index:60;background:#24325FD9;display:flex;align-items:center;justify-content:center;padding:16px}
 .rb-boxIn{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(440px,94vw)}
-.rb-gbox{width:min(300px,70vw);cursor:pointer;animation:rbStBob 1.4s ease-in-out infinite}
+.rb-gbox{width:min(300px,70vw);cursor:pointer;animation:rbStBob 1.4s steps(7) infinite}
 .rb-gbox.shake{animation:rbShake .45s}
 .rb-gbox .lid{transition:transform .6s ease-in}
 .rb-gbox.open .lid{transform:translate(30px,-160px) rotate(25deg)}
@@ -121,11 +122,11 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 .rb-slot{width:52px;height:52px;border-radius:14px;border:3px dashed #9FB0D6}
 /* robot */
 .rb-act,.rb-float,.rb-spin,.rb-armL,.rb-armR,.rb-legL,.rb-legR,.rb-eyes{transform-box:fill-box}
-.rb-float{animation:rbBob 2.4s ease-in-out infinite}
+.rb-float{animation:rbBob 2.4s steps(12) infinite}
 @keyframes rbBob{50%{transform:translateY(-3px)}}
-.rb-eyes{transform-origin:center;animation:rbBlink 4s infinite}
+.rb-eyes{transform-origin:center;animation:rbBlink 4s steps(2) infinite}
 @keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.rb-antl{animation:rbAnt 1.3s infinite}
+.rb-antl{animation:rbAnt 1.3s steps(6) infinite}
 @keyframes rbAnt{50%{opacity:.3}}
 .rb-spin{transform-origin:center}
 .go .rb-spin{animation:rbSpin .45s linear infinite}
@@ -176,7 +177,7 @@ g.rb-hint,text.rb-hint,circle.rb-hint{outline:none;filter:drop-shadow(0 0 8px #F
 .rb-ra{background:#FFF3B8;animation:rbPulse 1.6s ease-in-out infinite}.rb-arr{font-size:1.6rem;font-weight:800}
 .rb-belt{animation:rbFlow .4s linear infinite}
 .rb-snow{animation:rbSmoke 2.4s linear infinite}
-.rb-sway{animation:rbSway 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes rbSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.rb-sway{animation:rbSway 1.2s steps(12) infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes rbSway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .rb-flick{animation:rbAnt .2s infinite}
 .rb-spin2{animation:rbSpin .25s linear infinite;transform-box:fill-box;transform-origin:center}
 .rb-ani.happy .rb-anf{animation:rbJump .3s ease-in-out 2;transform-box:fill-box}.rb-ani.bump .rb-anf{animation:rbShake .45s;transform-box:fill-box}
@@ -1821,7 +1822,7 @@ function hubSVG(port){ const W=port?600:1000, H=port?980:620;
   const P=port?{prog:[165,790],mech:[435,690],circ:[165,580],grid:[435,475],sens:[165,370],col:[435,265],gar:[190,140]}:{prog:[150,420],mech:[310,250],circ:[480,410],grid:[620,230],sens:[780,405],col:[880,215],gar:[160,110]};
   let s=`<svg viewBox="0 0 ${W} ${H}" class="rb-hub" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="hbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FDBFF"/><stop offset="1" stop-color="#3D9BF0"/></linearGradient><radialGradient id="hbIs" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#B8EB8F"/><stop offset=".85" stop-color="#8FD46B"/><stop offset="1" stop-color="#F3DB95"/></radialGradient></defs>`;
   s+=`<rect width="${W}" height="${H}" rx="26" fill="url(#hbSea)"/>`;
-  for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${-i*.7}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
+  for(let i=0;i<7;i++){ const y=40+i*(H/7); s+=`<path class="rb-wave" style="animation-delay:${(-i*.7).toFixed(1)}s" d="M${-40+(i%2)*60} ${y} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; s+=`<path class="rb-wave" style="animation-delay:${-i*.4}s" d="M${W-160+(i%2)*40} ${y+30} q20 -10 40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45"/>`; }
   const isl=port?`M60 120 Q20 40 140 40 Q300 0 470 50 Q590 90 570 260 Q600 420 560 560 Q600 760 540 900 Q480 970 300 960 Q90 970 50 860 Q0 700 40 520 Q10 330 60 120Z`:`M60 200 Q40 60 200 50 Q380 20 560 60 Q760 40 900 90 Q990 160 960 330 Q990 520 880 570 Q700 610 500 580 Q280 610 120 580 Q20 540 40 400 Q20 300 60 200Z`;
   s+=`<path d="${isl}" fill="#F3DB95" transform="translate(0 10)" opacity=".7"/><path d="${isl}" fill="url(#hbIs)" stroke="#F3DB95" stroke-width="14"/>`;
   /* drumul trece și pe la Garaj: pe orizontală îl ia de la început (e lângă Programare), pe verticală la sfârșit (e lângă Laborator) */

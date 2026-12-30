@@ -14,12 +14,12 @@
 .sg-card .st{color:#F2A900;letter-spacing:2px;font-size:1.1rem}
 .sg-card.lock{opacity:.45;filter:grayscale(.7)}
 .sg-card.lock::after{content:'🔒';position:absolute;top:8px;right:10px}
-.sg-card.cur{outline:4px solid #FFD43B;animation:sgBob 1.6s ease-in-out infinite}
+.sg-card.cur{outline:4px solid #FFD43B;animation:sgBob 1.6s steps(8) infinite}
 @keyframes sgBob{50%{transform:translateY(-4px)}}
 .sg-par{font:inherit;font-weight:800;font-size:clamp(1.05rem,2.6vw,1.3rem);border:3px solid var(--ink);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer;align-self:center}
 .sg-play{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:1000px;margin:0 auto;align-items:center}
 .sg-head{display:flex;align-items:center;gap:10px;width:100%}
-.sg-owl{font-size:clamp(2.4rem,7vh,3.4rem);line-height:1;cursor:pointer;animation:sgBob 2.2s ease-in-out infinite}
+.sg-owl{font-size:clamp(2.4rem,7vh,3.4rem);line-height:1;cursor:pointer;animation:sgBob 2.2s steps(11) infinite}
 .sg-bub{flex:1;background:#fff;border-radius:20px;padding:8px 14px;font-weight:800;font-size:clamp(1.05rem,2.7vw,1.5rem);line-height:1.25;min-height:2.4em;display:flex;align-items:center;cursor:pointer;position:relative}
 .sg-bub::before{content:'';position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid #fff;border-left:0}
 .sg-dots{display:flex;gap:6px}.sg-dots span{width:15px;height:15px;border-radius:50%;background:#D5E3F2}.sg-dots span.on{background:#3ECF8E}

@@ -377,7 +377,8 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .rd-fish2.flee{animation-duration:1.4s!important}
 .rd-fish2.flee .f{animation-duration:1.4s!important}
 .rd-fish2.up{transform:scale(.55) rotate(-25deg)}
-@keyframes rdSwim2{0%{left:2%}50%{left:calc(96% - 7em)}100%{left:2%}}
+/* peștii înoată cu transform (accelerat de placa video), nu cu left: fără recalcularea paginii la fiecare cadru; --sw = lățimea mării (setată din JS) */
+@keyframes rdSwim2{0%{transform:translateX(0)}50%{transform:translateX(calc(var(--sw,900px)*.94 - 7em))}100%{transform:translateX(0)}}
 @keyframes rdFlip{0%,49.9%{transform:scaleX(-1)}50%,100%{transform:scaleX(1)}}
 .rd-seaTools{position:absolute;left:10px;bottom:10px;z-index:4;display:flex;gap:6px}
 .rd-seaTools .rd-btn{font-size:clamp(.8rem,2.2vw,1rem);padding:6px 10px;min-height:44px}
@@ -2497,6 +2498,7 @@ function gFish(fresh){
   const target=mode==='word'?(A.find(x=>x[0]===fishS.word.w[fishS.word.i])||A[0]):cands[__fresh('fish'+LG()+picMode,()=>rnd2(cands.length),Math.min(8,cands.length-3))];
   const small=Math.min(innerWidth,innerHeight)<600, nFish=Math.min(3+lv,small?5:6), others=mix(A.filter(x=>x[0]!==target[0])).slice(0,nFish-1), FK=window.RDAQ&&window.RDAQ.force?window.RDAQ.force():null, gold=!FK&&Math.random()<.15;
   const sea=el('div','rd-sea'); sea.id='rd-sea'; stg.appendChild(sea);
+  sea.style.setProperty('--sw',(sea.clientWidth||900)+'px'); try{ if(window.ResizeObserver){ window.__fishRO=window.__fishRO||new ResizeObserver(es=>es.forEach(e=>e.target.style.setProperty('--sw',(e.target.clientWidth||900)+'px'))); window.__fishRO.disconnect(); window.__fishRO.observe(sea); } }catch(e){}
   const sky=el('div','rd-sky'); sea.appendChild(sky);
   const boat=el('div','rd-boat','<span class="bt">⛵</span><span class="pf">🦊</span>'); sky.appendChild(boat);
   const fl=mode==='pic'?target[1]:mode==='sound'?'🔊':mode==='case'?target[0].toUpperCase():mode==='word'?'<span class="rd-flagpic">'+fishS.word.pic+'</span>'+[...fishS.word.w].map((c,k)=>`<span class="rd-wl${k<fishS.word.i?' got':k===fishS.word.i?' now':''}">${k<fishS.word.i?csL(c):'_'}</span>`).join(''):csL(target[0])+'<span class="rd-flagpic">'+target[1]+'</span>';
