@@ -94,7 +94,9 @@ final class GameUITests: XCTestCase {
             springboard.alerts.buttons["Allow"].tap()
         }
         if expectsMissingInput {
-            let failed = app.staticTexts["Recording did not start. Check microphone permission."]
+            let failed = app.staticTexts[
+                "Recording did not start. Check that Pufi may use the microphone and that no other app is using it."
+            ]
             XCTAssertTrue(failed.waitForExistence(timeout: 5))
             XCTAssertTrue(record.isEnabled)
             XCTAssertTrue(app.buttons["✖ Close"].isHittable)

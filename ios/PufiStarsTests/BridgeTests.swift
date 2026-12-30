@@ -69,6 +69,44 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(price, "")
     }
 
+    func testCoveredMapAndFishingPauseAndResume() async throws {
+        // Exercise the bundled game in WebKit. A low count alone can also mean
+        // the scene never loaded, or the map went idle during a slow test.
+        let reducedMotion = try await js("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        try XCTSkipIf(reducedMotion as? Bool == true, "Decorative motion disabled by iOS")
+        try await waitFor("!!document.querySelector('#arch .ar-isl[data-k=read]')")
+        let mapRunning = "document.querySelector('#arch').getAnimations({subtree:true}).some(a => a.playState === 'running')"
+        let fishRunning = "document.querySelector('#rd-sea').getAnimations({subtree:true}).some(a => a.playState === 'running')"
+        let wake = "document.dispatchEvent(new KeyboardEvent('keydown', {key:'Shift'}))"
+        _ = try await js("\(wake); true")
+        try await waitFor(mapRunning)
+        _ = try await js("""
+            document.querySelector('#arch .ar-isl[data-k=read]')
+                .dispatchEvent(new MouseEvent('click', {bubbles:true})); true
+            """)
+        try await waitFor("!document.querySelector('#ar-portal') && document.querySelector('#rd-g-fish')?.offsetWidth > 0")
+        _ = try await js("document.querySelector('#rd-g-fish').click(); true")
+        try await waitFor("!!document.querySelector('#rd-sea') && \(fishRunning)")
+        try await waitFor("!\(mapRunning)")
+
+        _ = try await js("document.querySelector('#rd-aquaBtn').click(); true")
+        try await waitFor("document.querySelector('#aq-tank')?.offsetWidth > 0 && !\(fishRunning)")
+        // A new interaction normally wakes the decorations. Both covered
+        // scenes must stay paused even when the idle timer resets.
+        _ = try await js("\(wake); true")
+        let hiddenMotion = try await js("\(mapRunning) || \(fishRunning)") as? Bool
+        XCTAssertEqual(hiddenMotion, false)
+
+        _ = try await js("document.querySelector('#aq-close').click(); true")
+        try await waitFor("!document.querySelector('#aq-tank') && \(fishRunning)")
+        _ = try await js("""
+            document.querySelector('#rd-backBtn').click();
+            document.querySelector('#rd-backBtn').click();
+            \(wake); true
+            """)
+        try await waitFor("document.querySelector('#rd-root').hidden && \(mapRunning)")
+    }
+
     func testStoreAndGateRoundTrip() async throws {
         let old = ProgressStore().load()
         defer { UserDefaults.standard.set(old, forKey: "pufi.localStorage.snapshot") }
