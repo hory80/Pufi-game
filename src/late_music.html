@@ -66,10 +66,14 @@ const RW={mw:'math',sa:'math',rd:'read',tm:'time',gm:'shapes',cg:'chess',ch:'che
 function where(){ const e=document.elementFromPoint(innerWidth/2,innerHeight*.55); if(!e) return null; if(e.closest('.pa-overlay,#pt-ov,#pw,#ar-portal')) return cur; if(e.closest('#tl-ov')) return 'chess'; const r=e.closest('[id$="-root"]'); if(r) return RW[r.id.replace('-root','')]||null;
   try{ return (typeof game!=='undefined'&&game==='abacus')?'math':'world'; }catch(_){ return 'world'; } }
 let started=false;
-function update(){ if(!started||!ac) return; if(document.hidden){ try{ ac.suspend(); }catch(e){} return; } try{ if(ac.state!=='running') ac.resume(); }catch(e){}
-  if(!cfg().on){ setLevel(.3); if(cur) setTimeout(()=>{ if(!cfg().on) stop(); },800); return; }
+/* cu muzica oprită nu repornim contextul audio: după estompare oprim sursele și îl suspendăm */
+let offT=0;
+function update(){ if(!started||!ac) return; if(document.hidden){ try{ ac.suspend(); }catch(e){} return; }
+  if(!cfg().on){ if(cur||sea){ if(!offT){ setLevel(.3); offT=setTimeout(()=>{ offT=0; if(!cfg().on){ stop(); try{ ac.suspend(); }catch(e){} } },800); } }
+    else if(ac.state==='running'&&!offT){ try{ ac.suspend(); }catch(e){} } return; }
+  try{ if(ac.state!=='running') ac.resume(); }catch(e){}
   const w=where(); if(w&&w!==cur){ const old=cur; if(old){ master.gain.setTargetAtTime(0,ac.currentTime,.25); setTimeout(()=>{ cur=null; play(w); setLevel(1.2); },700); } else { play(w); setLevel(1.5); } } else setLevel(.6); }
-document.addEventListener('pointerdown',()=>{ if(!started){ started=true; ensure(); } try{ if(ac&&ac.state!=='running') ac.resume(); }catch(e){} setTimeout(update,300); },true);
+document.addEventListener('pointerdown',()=>{ started=true; if(!cfg().on) return; ensure(); try{ if(ac&&ac.state!=='running') ac.resume(); }catch(e){} setTimeout(update,300); },true);
 setInterval(update,2000); document.addEventListener('visibilitychange',update);
 /* coborârea volumului cât vorbește vocea */
 const duckOn=()=>{ if(!duck) return; speaking++; duck.gain.setTargetAtTime(.22,ac.currentTime,.08); };

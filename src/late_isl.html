@@ -390,7 +390,7 @@ function openIsland(){ try{ if(typeof ensureStart==='function') ensureStart(); }
   if(grow.length){ const sv=$('stage').querySelector('svg'); grow.forEach(k=>{ const g=sv.querySelector(`[data-b="${k}"]`); if(g) g.insertAdjacentHTML('beforeend',burst(0,-BLD[k].h*.6)); }); try{ confetti&&confetti(20); }catch(e){}
     sayT(grow.length===1?T().up(T().b[grow[0]],lvOf(grow[0])):T().title+'! '+T().sub); }
   else if(eggState()==='ready') sayT(T().eggReady); else sayT(T().title+'. '+T().sub);
-  clearInterval(tick); tick=setInterval(()=>{ if(root.hidden) return; walk(); if(++walkT%8===0) clockHands(root); $('stars').textContent='⭐ '+curStars(); },2700); setTimeout(walk,400); }
+  clearInterval(tick); tick=setInterval(()=>{ if(root.hidden) return; /* în modul economic (sau acoperită) personajele stau pe loc: plimbările sunt tranziții, pe care pauza CSS nu le oprește */ const sv=root.querySelector('.isl-svg'); if(!document.hidden&&!(sv&&(sv.classList.contains('pf-idle')||root.classList.contains('pf-cov')))) walk(); if(++walkT%8===0) clockHands(root); $('stars').textContent='⭐ '+curStars(); },2700); setTimeout(walk,400); }
 function close(){ placing=null; $('shop').hidden=true; root.hidden=true; clearInterval(tick); walkers=[]; try{ speechSynthesis.cancel(); }catch(e){} banner(); }
 $('back').onclick=close; $('shopb').onclick=shop; $('q').onclick=questPop;
 window.openIsland=openIsland; window.__islBanner=banner;
